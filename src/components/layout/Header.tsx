@@ -1,5 +1,7 @@
-import { BookOpen, GraduationCap, LayoutDashboard, LogIn } from 'lucide-react';
-import { NavLink } from 'react-router-dom';
+import { BookOpen, GraduationCap, LayoutDashboard, LogIn, LogOut } from 'lucide-react';
+import { NavLink, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../hooks/useAuth';
+import { getRoleHome } from '../../lib/auth/roles';
 
 const navItems = [
   { label: 'Home', href: '/' },
@@ -11,6 +13,14 @@ const navItems = [
 ];
 
 export function Header() {
+  const { isAuthenticated, loading, profile, signOut } = useAuth();
+  const navigate = useNavigate();
+
+  async function handleLogout() {
+    await signOut();
+    navigate('/', { replace: true });
+  }
+
   return (
     <header className="border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
@@ -41,13 +51,33 @@ export function Header() {
               {item.label}
             </NavLink>
           ))}
-          <NavLink
-            to="/login"
-            className="inline-flex items-center gap-2 rounded bg-brand-700 px-4 py-2 text-white transition hover:bg-brand-600"
-          >
-            <LogIn className="h-4 w-4" aria-hidden="true" />
-            Login
-          </NavLink>
+          {isAuthenticated ? (
+            <>
+              <NavLink
+                to={getRoleHome(profile?.role)}
+                className="rounded border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+              >
+                {profile?.role ?? 'Account'}
+              </NavLink>
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={loading}
+                className="inline-flex items-center gap-2 rounded bg-brand-700 px-4 py-2 text-white transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+                Logout
+              </button>
+            </>
+          ) : (
+            <NavLink
+              to="/login"
+              className="inline-flex items-center gap-2 rounded bg-brand-700 px-4 py-2 text-white transition hover:bg-brand-600"
+            >
+              <LogIn className="h-4 w-4" aria-hidden="true" />
+              Login
+            </NavLink>
+          )}
         </nav>
       </div>
       <div className="border-t border-slate-100 bg-slate-50">

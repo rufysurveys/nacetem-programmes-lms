@@ -9,6 +9,8 @@ import { ApplyPage } from '../pages/public/ApplyPage';
 import { HomePage } from '../pages/public/HomePage';
 import { ProgrammeDetailsPage } from '../pages/public/ProgrammeDetailsPage';
 import { ProgrammesPage } from '../pages/public/ProgrammesPage';
+import { AuthRedirect } from '../routes/AuthRedirect';
+import { ProtectedRoute } from '../routes/ProtectedRoute';
 
 export const router = createBrowserRouter([
   {
@@ -33,23 +35,43 @@ export const router = createBrowserRouter([
       },
       {
         path: 'login',
-        element: <LoginPage />,
+        element: (
+          <AuthRedirect>
+            <LoginPage />
+          </AuthRedirect>
+        ),
       },
       {
         path: 'register',
-        element: <RegisterPage />,
+        element: (
+          <AuthRedirect>
+            <RegisterPage />
+          </AuthRedirect>
+        ),
       },
       {
         path: 'applicant',
-        element: <ApplicantDashboardPage />,
+        element: (
+          <ProtectedRoute allowedRoles={['applicant', 'student', 'admin']}>
+            <ApplicantDashboardPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'admin',
-        element: <AdminDashboardPage />,
+        element: (
+          <ProtectedRoute allowedRoles={['admin']}>
+            <AdminDashboardPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'lms',
-        element: <LmsDashboardPage />,
+        element: (
+          <ProtectedRoute allowedRoles={['student']}>
+            <LmsDashboardPage />
+          </ProtectedRoute>
+        ),
       },
     ],
   },
