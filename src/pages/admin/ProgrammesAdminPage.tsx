@@ -204,7 +204,13 @@ export function ProgrammesAdminPage() {
       const cleanFaqs = formValues.faqs.filter(
         (faq) => faq.question.trim().length > 0 && faq.answer.trim().length > 0,
       );
-      const payload = { ...formValues, slug: slugify(formValues.slug), faqs: cleanFaqs };
+      const normalizedSlug = slugify(formValues.slug || formValues.title);
+
+      if (!normalizedSlug) {
+        throw new Error('Programme slug is required.');
+      }
+
+      const payload = { ...formValues, slug: normalizedSlug, faqs: cleanFaqs };
       const savedProgramme = selectedProgramme
         ? await updateProgramme(selectedProgramme.id, payload)
         : await createProgramme(payload);

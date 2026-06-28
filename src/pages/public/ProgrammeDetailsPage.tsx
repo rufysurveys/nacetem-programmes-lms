@@ -44,6 +44,12 @@ export function ProgrammeDetailsPage() {
     return (
       <section className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <Alert>This programme is not published or could not be found.</Alert>
+        <Link
+          to="/programmes"
+          className="mt-5 inline-flex rounded bg-brand-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-600"
+        >
+          Back to Programmes
+        </Link>
       </section>
     );
   }
