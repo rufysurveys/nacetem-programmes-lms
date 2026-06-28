@@ -15,6 +15,7 @@ export type Programme = {
   target_audience: string[];
   learning_outcomes: string[];
   career_opportunities: string[];
+  application_process: string[];
   faqs: ProgrammeFaq[];
   hero_image_url: string | null;
   is_published: boolean;
@@ -33,6 +34,7 @@ export type ProgrammeFormValues = {
   target_audience: string[];
   learning_outcomes: string[];
   career_opportunities: string[];
+  application_process: string[];
   faqs: ProgrammeFaq[];
   hero_image_url: string;
   is_published: boolean;

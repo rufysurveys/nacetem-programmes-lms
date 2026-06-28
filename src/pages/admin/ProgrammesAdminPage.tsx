@@ -20,6 +20,7 @@ const emptyProgrammeForm: ProgrammeFormValues = {
   target_audience: [],
   learning_outcomes: [],
   career_opportunities: [],
+  application_process: [],
   faqs: [],
   hero_image_url: '',
   is_published: false,
@@ -48,6 +49,7 @@ function toFormValues(programme: Programme): ProgrammeFormValues {
     target_audience: programme.target_audience,
     learning_outcomes: programme.learning_outcomes,
     career_opportunities: programme.career_opportunities,
+    application_process: programme.application_process,
     faqs: programme.faqs,
     hero_image_url: programme.hero_image_url ?? '',
     is_published: programme.is_published,
@@ -416,6 +418,11 @@ export function ProgrammesAdminPage() {
                 label="Career opportunities"
                 value={formValues.career_opportunities}
                 onChange={(items) => updateField('career_opportunities', items)}
+              />
+              <TextareaListField
+                label="Application process"
+                value={formValues.application_process}
+                onChange={(items) => updateField('application_process', items)}
               />
             </div>
 

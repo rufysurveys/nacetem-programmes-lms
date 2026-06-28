@@ -2,7 +2,7 @@ import { supabase } from '../lib/supabase/client';
 import type { Programme, ProgrammeFormValues } from '../types/programme';
 
 const selectProgrammeFields =
-  'id,title,slug,description,duration,application_fee,tuition_fee,admission_requirements,target_audience,learning_outcomes,career_opportunities,faqs,hero_image_url,is_published,created_at,updated_at';
+  'id,title,slug,description,duration,application_fee,tuition_fee,admission_requirements,target_audience,learning_outcomes,career_opportunities,application_process,faqs,hero_image_url,is_published,created_at,updated_at';
 
 function requireSupabase() {
   if (!supabase) {
@@ -32,6 +32,7 @@ function normalizeProgrammePayload(values: ProgrammeFormValues) {
     target_audience: values.target_audience,
     learning_outcomes: values.learning_outcomes,
     career_opportunities: values.career_opportunities,
+    application_process: values.application_process,
     faqs: values.faqs,
     hero_image_url: values.hero_image_url.trim() || null,
     is_published: values.is_published,

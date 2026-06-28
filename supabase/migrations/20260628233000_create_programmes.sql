@@ -10,6 +10,7 @@ create table public.programmes (
   target_audience text[] not null default '{}',
   learning_outcomes text[] not null default '{}',
   career_opportunities text[] not null default '{}',
+  application_process text[] not null default '{}',
   faqs jsonb not null default '[]'::jsonb,
   hero_image_url text,
   is_published boolean not null default false,
@@ -59,6 +60,7 @@ insert into public.programmes (
   target_audience,
   learning_outcomes,
   career_opportunities,
+  application_process,
   faqs,
   hero_image_url,
   is_published
@@ -91,6 +93,12 @@ insert into public.programmes (
     'Innovation programme coordinator',
     'Policy and research analyst',
     'Project manager'
+  ],
+  array[
+    'Create an applicant account',
+    'Complete the online application form',
+    'Pay the application fee securely',
+    'Track admissions review and next steps from the applicant dashboard'
   ],
   '[
     {
@@ -134,6 +142,12 @@ insert into public.programmes (
     'Research and development manager',
     'STI policy advisor'
   ],
+  array[
+    'Create an applicant account',
+    'Submit academic and professional details',
+    'Pay the application fee securely',
+    'Await admissions review and tuition instructions if accepted'
+  ],
   '[
     {
       "question": "Who should apply for the professional masters?",
@@ -175,6 +189,12 @@ insert into public.programmes (
     'Research and innovation officer',
     'Advanced materials analyst',
     'Technology commercialization associate'
+  ],
+  array[
+    'Create an applicant account',
+    'Complete the programme application',
+    'Pay the application fee securely',
+    'Follow admissions updates from the applicant dashboard'
   ],
   '[
     {
