@@ -1,9 +1,8 @@
+import { Link } from 'react-router-dom';
 import { PageShell } from '../../components/layout/PageShell';
 import { PlaceholderCard } from '../../components/ui/PlaceholderCard';
 
 const modules = [
-  'Programmes',
-  'Landing Page Content',
   'Applications',
   'Admissions Review',
   'Payments',
@@ -20,6 +19,23 @@ export function AdminDashboardPage() {
       title="Admin dashboard"
       description="Administrative modules will manage content, admissions, payments, LMS records, and users with role-based access control."
     >
+      <div className="mb-6 rounded border border-brand-100 bg-brand-50 p-5">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-lg font-semibold text-brand-900">Programme CMS</h2>
+            <p className="mt-1 text-sm text-brand-900/75">
+              Manage programme landing page content, fees, FAQs, hero images, and publishing.
+            </p>
+          </div>
+          <Link
+            to="/admin/programmes"
+            className="rounded bg-brand-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-600"
+          >
+            Manage Programmes
+          </Link>
+        </div>
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {modules.map((module) => (
           <PlaceholderCard

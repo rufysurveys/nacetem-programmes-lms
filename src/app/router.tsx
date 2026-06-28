@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { MainLayout } from '../components/layout/MainLayout';
 import { AdminDashboardPage } from '../pages/admin/AdminDashboardPage';
+import { ProgrammesAdminPage } from '../pages/admin/ProgrammesAdminPage';
 import { ApplicantDashboardPage } from '../pages/applicant/ApplicantDashboardPage';
 import { LoginPage } from '../pages/auth/LoginPage';
 import { RegisterPage } from '../pages/auth/RegisterPage';
@@ -62,6 +63,14 @@ export const router = createBrowserRouter([
         element: (
           <ProtectedRoute allowedRoles={['admin']}>
             <AdminDashboardPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'admin/programmes',
+        element: (
+          <ProtectedRoute allowedRoles={['admin']}>
+            <ProgrammesAdminPage />
           </ProtectedRoute>
         ),
       },

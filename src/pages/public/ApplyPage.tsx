@@ -18,7 +18,7 @@ export function ApplyPage() {
         />
         <PlaceholderCard
           title="Application Fee"
-          description="The ₦5,000 application fee workflow is intentionally not implemented in Phase 1."
+          description="The application fee workflow is intentionally not implemented yet."
         />
       </div>
     </PageShell>
