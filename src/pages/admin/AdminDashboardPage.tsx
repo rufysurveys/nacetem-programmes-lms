@@ -40,6 +40,23 @@ export function AdminDashboardPage() {
         </div>
       </div>
 
+      <div className="mb-6 rounded border border-slate-200 bg-white p-5 shadow-soft">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-lg font-semibold text-slate-950">LMS Course Management</h2>
+            <p className="mt-1 text-sm text-slate-600">
+              Manage programme courses, modules, lessons, manuals, and video links.
+            </p>
+          </div>
+          <Link
+            to="/admin/lms"
+            className="rounded bg-brand-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-600"
+          >
+            Manage LMS
+          </Link>
+        </div>
+      </div>
+
       {isAdmissionsReviewerRole(profile?.role) ? (
         <div className="mb-6 rounded border border-accent-500/30 bg-white p-5 shadow-soft">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

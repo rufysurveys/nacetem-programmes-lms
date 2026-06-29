@@ -3,6 +3,7 @@ import { MainLayout } from '../components/layout/MainLayout';
 import { AdminDashboardPage } from '../pages/admin/AdminDashboardPage';
 import { AdmissionsReviewPage } from '../pages/admin/AdmissionsReviewPage';
 import { FinancePaymentsPage } from '../pages/admin/FinancePaymentsPage';
+import { LmsAdminPage } from '../pages/admin/LmsAdminPage';
 import { ProgrammesAdminPage } from '../pages/admin/ProgrammesAdminPage';
 import { ApplicantDashboardPage } from '../pages/applicant/ApplicantDashboardPage';
 import { EnrollmentPaymentPage } from '../pages/applicant/EnrollmentPaymentPage';
@@ -10,6 +11,7 @@ import { TuitionReceiptPage } from '../pages/applicant/TuitionReceiptPage';
 import { LoginPage } from '../pages/auth/LoginPage';
 import { RegisterPage } from '../pages/auth/RegisterPage';
 import { LmsDashboardPage } from '../pages/lms/LmsDashboardPage';
+import { LmsCourseDetailPage } from '../pages/lms/LmsCourseDetailPage';
 import { ApplyPage } from '../pages/public/ApplyPage';
 import { HomePage } from '../pages/public/HomePage';
 import { ProgrammeDetailsPage } from '../pages/public/ProgrammeDetailsPage';
@@ -115,10 +117,26 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: 'admin/lms',
+        element: (
+          <ProtectedRoute allowedRoles={['admin']}>
+            <LmsAdminPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
         path: 'lms',
         element: (
           <ProtectedRoute allowedRoles={['student']}>
             <LmsDashboardPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'lms/courses/:courseId',
+        element: (
+          <ProtectedRoute allowedRoles={['student']}>
+            <LmsCourseDetailPage />
           </ProtectedRoute>
         ),
       },
