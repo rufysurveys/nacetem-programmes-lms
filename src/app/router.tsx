@@ -32,7 +32,11 @@ export const router = createBrowserRouter([
       },
       {
         path: 'apply/:programmeSlug',
-        element: <ApplyPage />,
+        element: (
+          <ProtectedRoute allowedRoles={['applicant']}>
+            <ApplyPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'login',

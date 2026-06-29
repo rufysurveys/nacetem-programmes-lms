@@ -1,26 +1,481 @@
-import { useParams } from 'react-router-dom';
+import type { ChangeEvent, FormEvent } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { PageShell } from '../../components/layout/PageShell';
-import { PlaceholderCard } from '../../components/ui/PlaceholderCard';
+import { Alert } from '../../components/ui/Alert';
+import { LoadingState } from '../../components/ui/LoadingState';
+import {
+  getDraftApplicationForProgramme,
+  initializeApplicationPayment,
+  saveApplicationDraft,
+  uploadApplicationDocument,
+  verifyApplicationPayment,
+} from '../../services/applications.service';
+import { usePublishedProgramme } from '../../hooks/useProgrammes';
+import { formatCurrency } from '../../lib/utils/format';
+import type {
+  ApplicantApplication,
+  ApplicationDocument,
+  ApplicationFormData,
+} from '../../types/application';
+
+const emptyFormData: ApplicationFormData = {
+  first_name: '',
+  last_name: '',
+  phone: '',
+  address: '',
+  highest_qualification: '',
+  institution: '',
+  graduation_year: '',
+  employment_status: '',
+  employer: '',
+  statement_of_purpose: '',
+};
+
+const documentRequirements = [
+  { key: 'academic_certificate', label: 'Academic certificate' },
+  { key: 'academic_transcript', label: 'Academic transcript' },
+  { key: 'cv', label: 'Current CV' },
+  { key: 'valid_id', label: 'Valid means of identification' },
+  { key: 'nysc_certificate', label: 'NYSC certificate or exemption, if applicable' },
+];
+
+function mergeFormData(data: unknown): ApplicationFormData {
+  return { ...emptyFormData, ...(data as Partial<ApplicationFormData>) };
+}
 
 export function ApplyPage() {
   const { programmeSlug } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { data: programme, error: programmeError, loading: programmeLoading } =
+    usePublishedProgramme(programmeSlug);
+  const [application, setApplication] = useState<ApplicantApplication | null>(null);
+  const [formData, setFormData] = useState<ApplicationFormData>(emptyFormData);
+  const [files, setFiles] = useState<Record<string, File | null>>({});
+  const [loadingDraft, setLoadingDraft] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [verifying, setVerifying] = useState(false);
+  const [attemptedReference, setAttemptedReference] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const existingDocumentTypes = useMemo(
+    () => new Set((application?.documents ?? []).map((document) => document.document_type)),
+    [application],
+  );
+
+  useEffect(() => {
+    const currentProgramme = programme;
+
+    if (!currentProgramme) {
+      return;
+    }
+
+    const currentProgrammeId = currentProgramme.id;
+    let mounted = true;
+
+    async function loadDraft() {
+      setLoadingDraft(true);
+      setError(null);
+
+      try {
+        const draft = await getDraftApplicationForProgramme(currentProgrammeId);
+
+        if (!mounted) {
+          return;
+        }
+
+        setApplication(draft);
+
+        if (draft) {
+          setFormData(mergeFormData(draft.form_data));
+        }
+      } catch (loadError) {
+        if (mounted) {
+          setError(loadError instanceof Error ? loadError.message : 'Unable to load application.');
+        }
+      } finally {
+        if (mounted) {
+          setLoadingDraft(false);
+        }
+      }
+    }
+
+    loadDraft();
+
+    return () => {
+      mounted = false;
+    };
+  }, [programme]);
+
+  useEffect(() => {
+    const reference = searchParams.get('reference') ?? searchParams.get('trxref');
+
+    if (!reference || verifying || attemptedReference === reference) {
+      return;
+    }
+
+    async function verifyReference(paymentReference: string) {
+      setVerifying(true);
+      setAttemptedReference(paymentReference);
+      setError(null);
+      setMessage(null);
+
+      try {
+        const result = await verifyApplicationPayment(paymentReference);
+        setApplication({ ...result.application, documents: application?.documents ?? [] });
+        setMessage('Payment verified. Your application has been submitted and marked as paid.');
+        setSearchParams({}, { replace: true });
+      } catch (verifyError) {
+        setError(
+          verifyError instanceof Error
+            ? verifyError.message
+            : 'Unable to verify application payment.',
+        );
+      } finally {
+        setVerifying(false);
+      }
+    }
+
+    verifyReference(reference);
+  }, [application?.documents, attemptedReference, searchParams, setSearchParams, verifying]);
+
+  function updateField<Key extends keyof ApplicationFormData>(key: Key, value: ApplicationFormData[Key]) {
+    setFormData((current) => ({ ...current, [key]: value }));
+  }
+
+  function updateFile(documentType: string, event: ChangeEvent<HTMLInputElement>) {
+    setFiles((current) => ({
+      ...current,
+      [documentType]: event.target.files?.[0] ?? null,
+    }));
+  }
+
+  async function saveDraft() {
+    if (!programme) {
+      throw new Error('Programme is required.');
+    }
+
+    const saved = await saveApplicationDraft({
+      programme_id: programme.id,
+      programme_slug: programme.slug,
+      programme_title: programme.title,
+      application_fee: programme.application_fee,
+      form_data: formData,
+    });
+
+    const uploadedDocuments: ApplicationDocument[] = [];
+
+    for (const requirement of documentRequirements) {
+      const file = files[requirement.key];
+
+      if (file) {
+        uploadedDocuments.push(await uploadApplicationDocument(saved.id, requirement.key, file));
+      }
+    }
+
+    setFiles({});
+    const previousDocuments = application?.documents ?? [];
+    const nextDocuments = [
+      ...previousDocuments.filter(
+        (document) =>
+          !uploadedDocuments.some((uploaded) => uploaded.document_type === document.document_type),
+      ),
+      ...uploadedDocuments,
+    ];
+    const nextApplication = { ...saved, documents: nextDocuments };
+    setApplication(nextApplication);
+    return nextApplication;
+  }
+
+  async function handleSaveDraft(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true);
+    setError(null);
+    setMessage(null);
+
+    try {
+      await saveDraft();
+      setMessage('Draft saved. You can return to complete payment later.');
+    } catch (saveError) {
+      setError(saveError instanceof Error ? saveError.message : 'Unable to save draft.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleSubmitAndPay() {
+    setSubmitting(true);
+    setError(null);
+    setMessage(null);
+
+    try {
+      const savedApplication = await saveDraft();
+      const missingDocuments = documentRequirements.filter(
+        (requirement) =>
+          requirement.key !== 'nysc_certificate' &&
+          !savedApplication.documents.some((document) => document.document_type === requirement.key),
+      );
+
+      if (missingDocuments.length > 0) {
+        throw new Error(
+          `Upload required documents before payment: ${missingDocuments
+            .map((item) => item.label)
+            .join(', ')}.`,
+        );
+      }
+
+      const payment = await initializeApplicationPayment(
+        savedApplication.id,
+        `${window.location.origin}/apply/${savedApplication.programme_slug}`,
+      );
+      window.location.href = payment.authorization_url;
+    } catch (submitError) {
+      setError(submitError instanceof Error ? submitError.message : 'Unable to start payment.');
+      setSubmitting(false);
+    }
+  }
+
+  if (programmeLoading || loadingDraft) {
+    return <LoadingState title="Loading application" description="Preparing your application form." />;
+  }
+
+  if (programmeError) {
+    return (
+      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <Alert tone="error">{programmeError}</Alert>
+      </section>
+    );
+  }
+
+  if (!programme) {
+    return (
+      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <Alert>This programme is not available for applications.</Alert>
+        <Link
+          to="/programmes"
+          className="mt-5 inline-flex rounded bg-brand-700 px-5 py-3 text-sm font-semibold text-white"
+        >
+          Back to programmes
+        </Link>
+      </section>
+    );
+  }
+
+  const locked = application?.status !== undefined && application.status !== 'draft';
 
   return (
     <PageShell
       eyebrow="Application"
-      title="Application form"
-      description={`Placeholder application form for ${programmeSlug ?? 'selected programme'}. Payment and database submission will be added in later phases.`}
+      title={`Apply for ${programme.title}`}
+      description="Complete your application, upload supporting documents, then pay the application fee securely."
     >
-      <div className="grid gap-5 lg:grid-cols-2">
-        <PlaceholderCard
-          title="Applicant Information"
-          description="Personal details, academic history, employment history, document uploads, and declaration fields will be built here."
-        />
-        <PlaceholderCard
-          title="Application Fee"
-          description="The application fee workflow is intentionally not implemented yet."
-        />
-      </div>
+      <form onSubmit={handleSaveDraft} className="space-y-8">
+        {error ? <Alert tone="error">{error}</Alert> : null}
+        {message ? <Alert tone="success">{message}</Alert> : null}
+        {verifying ? (
+          <Alert>Verifying your payment reference. Please keep this page open.</Alert>
+        ) : null}
+
+        <section className="rounded border border-brand-100 bg-brand-50 p-5">
+          <div className="grid gap-4 md:grid-cols-3">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">
+                Selected Programme
+              </p>
+              <p className="mt-1 text-sm font-bold text-brand-900">{programme.title}</p>
+            </div>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">
+                Application Fee
+              </p>
+              <p className="mt-1 text-sm font-bold text-brand-900">
+                {formatCurrency(programme.application_fee)}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">
+                Processing Time
+              </p>
+              <p className="mt-1 text-sm font-bold text-brand-900">
+                Applications are processed within 5 to 10 business days.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {locked ? (
+          <Alert tone="success">
+            This application has been submitted. You can track the latest status from your
+            applicant dashboard.
+          </Alert>
+        ) : null}
+
+        <section className="rounded border border-slate-200 bg-white p-5 shadow-soft">
+          <h2 className="text-xl font-bold text-slate-950">Applicant information</h2>
+          <div className="mt-5 grid gap-5 md:grid-cols-2">
+            <label className="block">
+              <span className="text-sm font-semibold text-slate-700">First name</span>
+              <input
+                value={formData.first_name}
+                onChange={(event) => updateField('first_name', event.target.value)}
+                disabled={locked}
+                required
+                className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100"
+              />
+            </label>
+            <label className="block">
+              <span className="text-sm font-semibold text-slate-700">Last name</span>
+              <input
+                value={formData.last_name}
+                onChange={(event) => updateField('last_name', event.target.value)}
+                disabled={locked}
+                required
+                className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100"
+              />
+            </label>
+            <label className="block">
+              <span className="text-sm font-semibold text-slate-700">Phone number</span>
+              <input
+                value={formData.phone}
+                onChange={(event) => updateField('phone', event.target.value)}
+                disabled={locked}
+                required
+                className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100"
+              />
+            </label>
+            <label className="block">
+              <span className="text-sm font-semibold text-slate-700">Highest qualification</span>
+              <input
+                value={formData.highest_qualification}
+                onChange={(event) => updateField('highest_qualification', event.target.value)}
+                disabled={locked}
+                required
+                className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100"
+              />
+            </label>
+            <label className="block">
+              <span className="text-sm font-semibold text-slate-700">Institution attended</span>
+              <input
+                value={formData.institution}
+                onChange={(event) => updateField('institution', event.target.value)}
+                disabled={locked}
+                required
+                className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100"
+              />
+            </label>
+            <label className="block">
+              <span className="text-sm font-semibold text-slate-700">Graduation year</span>
+              <input
+                value={formData.graduation_year}
+                onChange={(event) => updateField('graduation_year', event.target.value)}
+                disabled={locked}
+                required
+                className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100"
+              />
+            </label>
+            <label className="block">
+              <span className="text-sm font-semibold text-slate-700">Employment status</span>
+              <input
+                value={formData.employment_status}
+                onChange={(event) => updateField('employment_status', event.target.value)}
+                disabled={locked}
+                className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100"
+              />
+            </label>
+            <label className="block">
+              <span className="text-sm font-semibold text-slate-700">Employer</span>
+              <input
+                value={formData.employer}
+                onChange={(event) => updateField('employer', event.target.value)}
+                disabled={locked}
+                className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100"
+              />
+            </label>
+          </div>
+          <label className="mt-5 block">
+            <span className="text-sm font-semibold text-slate-700">Contact address</span>
+            <textarea
+              value={formData.address}
+              onChange={(event) => updateField('address', event.target.value)}
+              disabled={locked}
+              required
+              rows={3}
+              className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100"
+            />
+          </label>
+          <label className="mt-5 block">
+            <span className="text-sm font-semibold text-slate-700">Statement of purpose</span>
+            <textarea
+              value={formData.statement_of_purpose}
+              onChange={(event) => updateField('statement_of_purpose', event.target.value)}
+              disabled={locked}
+              required
+              rows={5}
+              className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100"
+            />
+          </label>
+        </section>
+
+        <section className="rounded border border-slate-200 bg-white p-5 shadow-soft">
+          <h2 className="text-xl font-bold text-slate-950">Supporting documents</h2>
+          <p className="mt-2 text-sm leading-6 text-slate-500">
+            Upload PDF, JPG, PNG, DOC, or DOCX files. Each file should be 10MB or less.
+          </p>
+          <div className="mt-5 grid gap-5 md:grid-cols-2">
+            {documentRequirements.map((requirement) => (
+              <label key={requirement.key} className="block rounded border border-slate-200 p-4">
+                <span className="text-sm font-semibold text-slate-700">{requirement.label}</span>
+                <input
+                  type="file"
+                  accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                  onChange={(event) => updateFile(requirement.key, event)}
+                  disabled={locked}
+                  className="mt-3 block w-full text-sm text-slate-600 file:mr-4 file:rounded file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-700"
+                />
+                {existingDocumentTypes.has(requirement.key) ? (
+                  <span className="mt-2 block text-xs font-semibold text-emerald-700">
+                    Uploaded
+                  </span>
+                ) : null}
+              </label>
+            ))}
+          </div>
+        </section>
+
+        <section className="rounded border border-slate-200 bg-white p-5 shadow-soft">
+          <h2 className="text-xl font-bold text-slate-950">Application fee</h2>
+          <p className="mt-2 text-sm leading-6 text-slate-600">
+            Submit your application by paying the {formatCurrency(programme.application_fee)}
+            application fee. Your application will only be marked submitted and paid after secure
+            Paystack verification.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <button
+              type="submit"
+              disabled={saving || submitting || locked}
+              className="rounded border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {saving ? 'Saving...' : 'Save Draft'}
+            </button>
+            <button
+              type="button"
+              onClick={handleSubmitAndPay}
+              disabled={saving || submitting || locked}
+              className="rounded bg-brand-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {submitting ? 'Starting payment...' : `Submit & Pay ${formatCurrency(programme.application_fee)}`}
+            </button>
+            <Link
+              to="/applicant"
+              className="rounded border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+            >
+              Applicant Dashboard
+            </Link>
+          </div>
+        </section>
+      </form>
     </PageShell>
   );
 }
