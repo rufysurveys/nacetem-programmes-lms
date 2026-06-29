@@ -2,8 +2,11 @@ import { createBrowserRouter } from 'react-router-dom';
 import { MainLayout } from '../components/layout/MainLayout';
 import { AdminDashboardPage } from '../pages/admin/AdminDashboardPage';
 import { AdmissionsReviewPage } from '../pages/admin/AdmissionsReviewPage';
+import { FinancePaymentsPage } from '../pages/admin/FinancePaymentsPage';
 import { ProgrammesAdminPage } from '../pages/admin/ProgrammesAdminPage';
 import { ApplicantDashboardPage } from '../pages/applicant/ApplicantDashboardPage';
+import { EnrollmentPaymentPage } from '../pages/applicant/EnrollmentPaymentPage';
+import { TuitionReceiptPage } from '../pages/applicant/TuitionReceiptPage';
 import { LoginPage } from '../pages/auth/LoginPage';
 import { RegisterPage } from '../pages/auth/RegisterPage';
 import { LmsDashboardPage } from '../pages/lms/LmsDashboardPage';
@@ -64,6 +67,22 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: 'enrollment/:applicationId',
+        element: (
+          <ProtectedRoute allowedRoles={['applicant', 'student']}>
+            <EnrollmentPaymentPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'payments/tuition/:reference',
+        element: (
+          <ProtectedRoute allowedRoles={['applicant', 'student', 'finance_officer', 'super_admin']}>
+            <TuitionReceiptPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
         path: 'admin',
         element: (
           <ProtectedRoute allowedRoles={['admin']}>
@@ -84,6 +103,14 @@ export const router = createBrowserRouter([
         element: (
           <ProtectedRoute allowedRoles={['super_admin', 'admissions_officer']}>
             <AdmissionsReviewPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'admin/finance',
+        element: (
+          <ProtectedRoute allowedRoles={['super_admin', 'finance_officer']}>
+            <FinancePaymentsPage />
           </ProtectedRoute>
         ),
       },

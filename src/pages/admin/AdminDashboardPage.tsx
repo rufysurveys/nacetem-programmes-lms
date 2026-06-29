@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { PageShell } from '../../components/layout/PageShell';
 import { PlaceholderCard } from '../../components/ui/PlaceholderCard';
 import { useAuth } from '../../hooks/useAuth';
-import { isAdmissionsReviewerRole } from '../../lib/auth/roles';
+import { isAdmissionsReviewerRole, isFinanceRole } from '../../lib/auth/roles';
 
 const modules = [
   'Applications',
@@ -54,6 +54,25 @@ export function AdminDashboardPage() {
               className="rounded bg-accent-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent-600"
             >
               Review Applications
+            </Link>
+          </div>
+        </div>
+      ) : null}
+
+      {isFinanceRole(profile?.role) ? (
+        <div className="mb-6 rounded border border-emerald-500/30 bg-white p-5 shadow-soft">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-lg font-semibold text-slate-950">Tuition Payments</h2>
+              <p className="mt-1 text-sm text-slate-600">
+                View tuition payment references, verification status, and enrollment records.
+              </p>
+            </div>
+            <Link
+              to="/admin/finance"
+              className="rounded bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-600"
+            >
+              View Payments
             </Link>
           </div>
         </div>

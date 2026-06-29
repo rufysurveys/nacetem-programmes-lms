@@ -134,9 +134,15 @@ export function ApplicantDashboardPage() {
                   {application.status === 'accepted' ? (
                     <div className="rounded border border-emerald-100 bg-emerald-50 p-4 md:col-span-3">
                       <p className="text-sm font-semibold text-emerald-800">
-                        Acceptance confirmed. Admissions has accepted your application. Tuition
-                        payment and enrollment instructions will be provided in a later phase.
+                        Acceptance confirmed. Admissions has accepted your application. Complete
+                        tuition payment to activate enrollment and LMS access.
                       </p>
+                      <Link
+                        to={`/enrollment/${application.id}`}
+                        className="mt-3 inline-flex rounded bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-600"
+                      >
+                        Continue to Enrollment
+                      </Link>
                     </div>
                   ) : null}
                   {application.status === 'correction_requested' ? (

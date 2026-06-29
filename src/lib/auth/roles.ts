@@ -6,6 +6,7 @@ export const ROLE_HOME: Record<UserRole, string> = {
   admin: '/admin',
   super_admin: '/admin',
   admissions_officer: '/admin/admissions',
+  finance_officer: '/admin/finance',
 };
 
 export function getRoleHome(role?: UserRole | null) {
@@ -18,4 +19,8 @@ export function isAdminRole(role?: UserRole | null) {
 
 export function isAdmissionsReviewerRole(role?: UserRole | null) {
   return role === 'super_admin' || role === 'admissions_officer';
+}
+
+export function isFinanceRole(role?: UserRole | null) {
+  return role === 'super_admin' || role === 'finance_officer';
 }

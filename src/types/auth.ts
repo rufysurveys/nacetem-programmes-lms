@@ -1,6 +1,12 @@
 import type { User } from '@supabase/supabase-js';
 
-export type UserRole = 'applicant' | 'student' | 'admin' | 'super_admin' | 'admissions_officer';
+export type UserRole =
+  | 'applicant'
+  | 'student'
+  | 'admin'
+  | 'super_admin'
+  | 'admissions_officer'
+  | 'finance_officer';
 
 export type Profile = {
   id: string;
