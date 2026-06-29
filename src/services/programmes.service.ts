@@ -2,7 +2,7 @@ import { supabase } from '../lib/supabase/client';
 import type { Programme, ProgrammeFormValues } from '../types/programme';
 
 const selectProgrammeFields =
-  'id,title,slug,description,duration,application_fee,tuition_fee,admission_requirements,target_audience,learning_outcomes,career_opportunities,application_process,faqs,hero_image_url,is_published,created_at,updated_at';
+  'id,title,slug,description,hero_headline,hero_subheading,overview,positioning,duration,study_mode,application_fee,tuition_fee,application_processing_time,why_choose,admission_requirements,target_audience,learning_outcomes,graduation_requirements,curriculum_highlights,career_opportunities,professional_value,application_process,faqs,hero_image_url,is_published,created_at,updated_at';
 
 function requireSupabase() {
   if (!supabase) {
@@ -25,13 +25,23 @@ function normalizeProgrammePayload(values: ProgrammeFormValues) {
     title: values.title.trim(),
     slug: values.slug.trim(),
     description: values.description.trim(),
+    hero_headline: values.hero_headline.trim(),
+    hero_subheading: values.hero_subheading.trim(),
+    overview: values.overview.trim(),
+    positioning: values.positioning.trim(),
     duration: values.duration.trim(),
+    study_mode: values.study_mode.trim(),
     application_fee: values.application_fee,
     tuition_fee: values.tuition_fee,
+    application_processing_time: values.application_processing_time.trim(),
+    why_choose: values.why_choose,
     admission_requirements: values.admission_requirements,
     target_audience: values.target_audience,
     learning_outcomes: values.learning_outcomes,
+    graduation_requirements: values.graduation_requirements,
+    curriculum_highlights: values.curriculum_highlights,
     career_opportunities: values.career_opportunities,
+    professional_value: values.professional_value.trim(),
     application_process: values.application_process,
     faqs: values.faqs,
     hero_image_url: values.hero_image_url.trim() || null,

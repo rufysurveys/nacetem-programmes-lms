@@ -7,19 +7,35 @@ import { LoadingState } from '../../components/ui/LoadingState';
 import { useAdminProgrammes } from '../../hooks/useProgrammes';
 import { formatCurrency, slugify } from '../../lib/utils/format';
 import { createProgramme, updateProgramme } from '../../services/programmes.service';
-import type { Programme, ProgrammeFaq, ProgrammeFormValues } from '../../types/programme';
+import type {
+  Programme,
+  ProgrammeCurriculumSection,
+  ProgrammeFaq,
+  ProgrammeFormValues,
+} from '../../types/programme';
 
 const emptyProgrammeForm: ProgrammeFormValues = {
   title: '',
   slug: '',
   description: '',
+  hero_headline: '',
+  hero_subheading: '',
+  overview: '',
+  positioning: '',
   duration: '',
+  study_mode: '',
   application_fee: 500000,
   tuition_fee: 0,
+  application_processing_time:
+    'Applications are processed within 5 to 10 business days after successful application fee payment.',
+  why_choose: [],
   admission_requirements: [],
   target_audience: [],
   learning_outcomes: [],
+  graduation_requirements: [],
+  curriculum_highlights: [],
   career_opportunities: [],
+  professional_value: '',
   application_process: [],
   faqs: [],
   hero_image_url: '',
@@ -42,13 +58,23 @@ function toFormValues(programme: Programme): ProgrammeFormValues {
     title: programme.title,
     slug: programme.slug,
     description: programme.description,
+    hero_headline: programme.hero_headline,
+    hero_subheading: programme.hero_subheading,
+    overview: programme.overview,
+    positioning: programme.positioning,
     duration: programme.duration,
+    study_mode: programme.study_mode,
     application_fee: programme.application_fee,
     tuition_fee: programme.tuition_fee,
+    application_processing_time: programme.application_processing_time,
+    why_choose: programme.why_choose,
     admission_requirements: programme.admission_requirements,
     target_audience: programme.target_audience,
     learning_outcomes: programme.learning_outcomes,
+    graduation_requirements: programme.graduation_requirements,
+    curriculum_highlights: programme.curriculum_highlights,
     career_opportunities: programme.career_opportunities,
+    professional_value: programme.professional_value,
     application_process: programme.application_process,
     faqs: programme.faqs,
     hero_image_url: programme.hero_image_url ?? '',
@@ -56,8 +82,68 @@ function toFormValues(programme: Programme): ProgrammeFormValues {
   };
 }
 
+function toCurriculumJson(value: ProgrammeCurriculumSection[]) {
+  return JSON.stringify(value, null, 2);
+}
+
+function fromCurriculumJson(value: string) {
+  const parsed = JSON.parse(value) as ProgrammeCurriculumSection[];
+
+  if (!Array.isArray(parsed)) {
+    throw new Error('Curriculum highlights must be a JSON array.');
+  }
+
+  return parsed
+    .map((section) => ({
+      title: String(section.title ?? '').trim(),
+      items: Array.isArray(section.items)
+        ? section.items.map((item) => String(item).trim()).filter(Boolean)
+        : [],
+    }))
+    .filter((section) => section.title && section.items.length > 0);
+}
+
 function moneyToNaira(kobo: number) {
   return String(Math.round(kobo / 100));
+}
+
+type CurriculumEditorProps = {
+  value: ProgrammeCurriculumSection[];
+  onChange: (items: ProgrammeCurriculumSection[]) => void;
+};
+
+function CurriculumEditor({ value, onChange }: CurriculumEditorProps) {
+  const [draft, setDraft] = useState(toCurriculumJson(value));
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setDraft(toCurriculumJson(value));
+  }, [value]);
+
+  function handleChange(nextValue: string) {
+    setDraft(nextValue);
+
+    try {
+      onChange(fromCurriculumJson(nextValue));
+      setError(null);
+    } catch (parseError) {
+      setError(parseError instanceof Error ? parseError.message : 'Invalid curriculum JSON.');
+    }
+  }
+
+  return (
+    <label className="block">
+      <span className="text-sm font-semibold text-slate-700">Curriculum highlights</span>
+      <textarea
+        value={draft}
+        onChange={(event) => handleChange(event.target.value)}
+        rows={12}
+        className="mt-2 w-full rounded border border-slate-300 px-4 py-3 font-mono text-xs outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100"
+        placeholder='[{"title":"First Semester","items":["Course one","Course two"]}]'
+      />
+      {error ? <p className="mt-2 text-xs font-semibold text-red-700">{error}</p> : null}
+    </label>
+  );
 }
 
 function nairaToKobo(value: string) {
@@ -352,6 +438,52 @@ export function ProgrammesAdminPage() {
               />
             </label>
 
+            <div className="grid gap-5 md:grid-cols-2">
+              <label className="block">
+                <span className="text-sm font-semibold text-slate-700">Hero headline</span>
+                <input
+                  type="text"
+                  value={formValues.hero_headline}
+                  onChange={(event) => updateField('hero_headline', event.target.value)}
+                  required
+                  className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100"
+                />
+              </label>
+              <label className="block">
+                <span className="text-sm font-semibold text-slate-700">Hero subheading</span>
+                <textarea
+                  value={formValues.hero_subheading}
+                  onChange={(event) => updateField('hero_subheading', event.target.value)}
+                  required
+                  rows={3}
+                  className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100"
+                />
+              </label>
+            </div>
+
+            <div className="grid gap-5 md:grid-cols-2">
+              <label className="block">
+                <span className="text-sm font-semibold text-slate-700">Programme overview</span>
+                <textarea
+                  value={formValues.overview}
+                  onChange={(event) => updateField('overview', event.target.value)}
+                  required
+                  rows={5}
+                  className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100"
+                />
+              </label>
+              <label className="block">
+                <span className="text-sm font-semibold text-slate-700">Positioning</span>
+                <textarea
+                  value={formValues.positioning}
+                  onChange={(event) => updateField('positioning', event.target.value)}
+                  required
+                  rows={5}
+                  className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100"
+                />
+              </label>
+            </div>
+
             <div className="grid gap-5 md:grid-cols-3">
               <label className="block">
                 <span className="text-sm font-semibold text-slate-700">Duration</span>
@@ -362,6 +494,17 @@ export function ProgrammesAdminPage() {
                   required
                   className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100"
                   placeholder="12 months"
+                />
+              </label>
+              <label className="block">
+                <span className="text-sm font-semibold text-slate-700">Study mode</span>
+                <input
+                  type="text"
+                  value={formValues.study_mode}
+                  onChange={(event) => updateField('study_mode', event.target.value)}
+                  required
+                  className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100"
+                  placeholder="Part-time programme"
                 />
               </label>
               <label className="block">
@@ -398,7 +541,23 @@ export function ProgrammesAdminPage() {
               />
             </label>
 
+            <label className="block">
+              <span className="text-sm font-semibold text-slate-700">Application processing time</span>
+              <input
+                type="text"
+                value={formValues.application_processing_time}
+                onChange={(event) => updateField('application_processing_time', event.target.value)}
+                required
+                className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100"
+              />
+            </label>
+
             <div className="grid gap-5 md:grid-cols-2">
+              <TextareaListField
+                label="Why choose this programme"
+                value={formValues.why_choose}
+                onChange={(items) => updateField('why_choose', items)}
+              />
               <TextareaListField
                 label="Admission requirements"
                 value={formValues.admission_requirements}
@@ -415,6 +574,11 @@ export function ProgrammesAdminPage() {
                 onChange={(items) => updateField('learning_outcomes', items)}
               />
               <TextareaListField
+                label="Graduation requirements"
+                value={formValues.graduation_requirements}
+                onChange={(items) => updateField('graduation_requirements', items)}
+              />
+              <TextareaListField
                 label="Career opportunities"
                 value={formValues.career_opportunities}
                 onChange={(items) => updateField('career_opportunities', items)}
@@ -425,6 +589,24 @@ export function ProgrammesAdminPage() {
                 onChange={(items) => updateField('application_process', items)}
               />
             </div>
+
+            <label className="block">
+              <span className="text-sm font-semibold text-slate-700">
+                Career/professional value
+              </span>
+              <textarea
+                value={formValues.professional_value}
+                onChange={(event) => updateField('professional_value', event.target.value)}
+                required
+                rows={4}
+                className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100"
+              />
+            </label>
+
+            <CurriculumEditor
+              value={formValues.curriculum_highlights}
+              onChange={(items) => updateField('curriculum_highlights', items)}
+            />
 
             <FaqEditor faqs={formValues.faqs} onChange={(faqs) => updateField('faqs', faqs)} />
 

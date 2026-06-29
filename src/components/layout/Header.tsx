@@ -6,7 +6,7 @@ import { getRoleHome } from '../../lib/auth/roles';
 const navItems = [
   { label: 'Home', href: '/' },
   { label: 'Programmes', href: '/programmes' },
-  { label: 'Apply', href: '/apply/postgraduate-diploma-technology-management' },
+  { label: 'Apply', href: '/apply/pgd-technology-management' },
   { label: 'Applicant', href: '/applicant' },
   { label: 'Admin', href: '/admin' },
   { label: 'LMS', href: '/lms' },

@@ -1,4 +1,4 @@
-import { ArrowRight, Clock, CreditCard, GraduationCap } from 'lucide-react';
+import { ArrowRight, Clock, CreditCard, GraduationCap, MapPinned, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Alert } from '../../components/ui/Alert';
 import { LoadingState } from '../../components/ui/LoadingState';
@@ -22,22 +22,41 @@ export function ProgrammesPage() {
             className="h-full w-full object-cover"
           />
         </div>
-        <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-          <div className="max-w-3xl">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(184,138,46,0.28),transparent_34%),linear-gradient(135deg,rgba(6,52,46,0.96),rgba(15,23,42,0.9))]" />
+        <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_0.72fr] lg:px-8 lg:py-20">
+          <div>
             <p className="text-sm font-semibold uppercase tracking-wide text-accent-500">
-              NACETEM Programmes
+              NACETEM Admissions
             </p>
-            <h1 className="mt-4 text-4xl font-bold sm:text-5xl">
-              Build the capability to lead technology, innovation, and emerging science.
+            <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">
+              Professional programmes for technology, innovation, and advanced science leadership.
             </h1>
-            <p className="mt-5 text-lg leading-8 text-white/80">
-              Explore published programmes managed directly from the programme CMS.
+            <p className="mt-5 max-w-3xl text-lg leading-8 text-white/80">
+              Explore database-managed postgraduate and professional programmes, then apply online
+              when you find the right fit.
             </p>
+          </div>
+
+          <div className="grid content-start gap-4 sm:grid-cols-2 lg:grid-cols-1">
+            <div className="rounded border border-white/15 bg-white/10 p-5 backdrop-blur">
+              <Sparkles className="h-6 w-6 text-accent-500" aria-hidden="true" />
+              <p className="mt-4 text-sm font-semibold uppercase tracking-wide text-white/70">
+                Application Fee
+              </p>
+              <p className="mt-1 text-2xl font-bold">{formatCurrency(500000)}</p>
+            </div>
+            <div className="rounded border border-white/15 bg-white/10 p-5 backdrop-blur">
+              <Clock className="h-6 w-6 text-accent-500" aria-hidden="true" />
+              <p className="mt-4 text-sm font-semibold uppercase tracking-wide text-white/70">
+                Admissions Review
+              </p>
+              <p className="mt-1 text-lg font-bold">5 to 10 business days after fee payment</p>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         {error ? <Alert tone="error">{error}</Alert> : null}
 
         {!error && programmes.length === 0 ? (
@@ -47,7 +66,7 @@ export function ProgrammesPage() {
             {programmes.map((programme) => (
               <article
                 key={programme.id}
-                className="group overflow-hidden rounded border border-slate-200 bg-white shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+                className="group flex h-full flex-col overflow-hidden rounded border border-slate-200 bg-white shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-xl"
               >
                 <div className="relative aspect-[16/11] overflow-hidden bg-slate-100">
                   {programme.hero_image_url ? (
@@ -66,11 +85,15 @@ export function ProgrammesPage() {
                   </div>
                 </div>
 
-                <div className="p-6">
+                <div className="flex flex-1 flex-col p-6">
                   <div className="flex flex-wrap gap-3 text-xs font-semibold text-slate-600">
                     <span className="inline-flex items-center gap-2 rounded bg-slate-100 px-3 py-2">
                       <Clock className="h-4 w-4 text-brand-700" aria-hidden="true" />
                       {programme.duration}
+                    </span>
+                    <span className="inline-flex items-center gap-2 rounded bg-slate-100 px-3 py-2">
+                      <MapPinned className="h-4 w-4 text-brand-700" aria-hidden="true" />
+                      {programme.study_mode}
                     </span>
                     <span className="inline-flex items-center gap-2 rounded bg-slate-100 px-3 py-2">
                       <CreditCard className="h-4 w-4 text-accent-600" aria-hidden="true" />
@@ -82,10 +105,14 @@ export function ProgrammesPage() {
                     {programme.title}
                   </h2>
                   <p className="mt-3 line-clamp-4 text-sm leading-6 text-slate-600">
-                    {programme.description}
+                    {programme.hero_subheading || programme.description}
                   </p>
 
-                  <div className="mt-6 flex flex-wrap gap-3">
+                  <div className="mt-5 rounded bg-brand-50 p-4 text-sm leading-6 text-brand-900/75">
+                    {programme.application_processing_time}
+                  </div>
+
+                  <div className="mt-auto flex flex-wrap gap-3 pt-6">
                     <Link
                       to={`/programmes/${programme.slug}`}
                       className="inline-flex items-center gap-2 rounded bg-brand-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-600"
