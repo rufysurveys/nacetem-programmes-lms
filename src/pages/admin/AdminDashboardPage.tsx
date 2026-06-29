@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import { PageShell } from '../../components/layout/PageShell';
 import { PlaceholderCard } from '../../components/ui/PlaceholderCard';
+import { useAuth } from '../../hooks/useAuth';
+import { isAdmissionsReviewerRole } from '../../lib/auth/roles';
 
 const modules = [
   'Applications',
@@ -13,6 +15,8 @@ const modules = [
 ];
 
 export function AdminDashboardPage() {
+  const { profile } = useAuth();
+
   return (
     <PageShell
       eyebrow="Admin"
@@ -35,6 +39,25 @@ export function AdminDashboardPage() {
           </Link>
         </div>
       </div>
+
+      {isAdmissionsReviewerRole(profile?.role) ? (
+        <div className="mb-6 rounded border border-accent-500/30 bg-white p-5 shadow-soft">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-lg font-semibold text-slate-950">Admissions Review</h2>
+              <p className="mt-1 text-sm text-slate-600">
+                Review submitted applications, inspect uploaded documents, and record decisions.
+              </p>
+            </div>
+            <Link
+              to="/admin/admissions"
+              className="rounded bg-accent-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent-600"
+            >
+              Review Applications
+            </Link>
+          </div>
+        </div>
+      ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {modules.map((module) => (

@@ -12,6 +12,8 @@ const statusLabels: Record<ApplicationStatus, string> = {
   under_review: 'Under review',
   accepted: 'Accepted',
   rejected: 'Rejected',
+  correction_requested: 'Correction requested',
+  on_hold: 'On hold',
 };
 
 const paymentLabels: Record<ApplicationPaymentStatus, string> = {
@@ -28,6 +30,10 @@ function statusTone(status: ApplicationStatus) {
 
   if (status === 'rejected') {
     return 'bg-red-50 text-red-700 border-red-100';
+  }
+
+  if (status === 'correction_requested' || status === 'on_hold') {
+    return 'bg-amber-50 text-amber-700 border-amber-100';
   }
 
   return 'bg-slate-100 text-slate-700 border-slate-200';
@@ -125,6 +131,22 @@ export function ApplicantDashboardPage() {
                 </div>
 
                 <div className="mt-5 grid gap-4 border-t border-slate-200 pt-5 md:grid-cols-3">
+                  {application.status === 'accepted' ? (
+                    <div className="rounded border border-emerald-100 bg-emerald-50 p-4 md:col-span-3">
+                      <p className="text-sm font-semibold text-emerald-800">
+                        Acceptance confirmed. Admissions has accepted your application. Tuition
+                        payment and enrollment instructions will be provided in a later phase.
+                      </p>
+                    </div>
+                  ) : null}
+                  {application.status === 'correction_requested' ? (
+                    <div className="rounded border border-amber-100 bg-amber-50 p-4 md:col-span-3">
+                      <p className="text-sm font-semibold text-amber-800">
+                        Correction requested. Please watch for admissions instructions before the
+                        next action.
+                      </p>
+                    </div>
+                  ) : null}
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                       Documents

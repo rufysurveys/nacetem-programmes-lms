@@ -1,4 +1,11 @@
-export type ApplicationStatus = 'draft' | 'submitted' | 'under_review' | 'accepted' | 'rejected';
+export type ApplicationStatus =
+  | 'draft'
+  | 'submitted'
+  | 'under_review'
+  | 'accepted'
+  | 'rejected'
+  | 'correction_requested'
+  | 'on_hold';
 
 export type ApplicationPaymentStatus = 'unpaid' | 'pending' | 'paid' | 'failed';
 
@@ -42,6 +49,39 @@ export type ApplicationDocument = {
 
 export type ApplicantApplication = ApplicationRecord & {
   documents: ApplicationDocument[];
+};
+
+export type ApplicationReviewer = {
+  id: string;
+  full_name: string | null;
+  email: string;
+};
+
+export type ApplicationReviewNote = {
+  id: string;
+  application_id: string;
+  reviewer_id: string;
+  note: string;
+  created_at: string;
+  reviewer?: ApplicationReviewer | null;
+};
+
+export type ApplicationAuditLog = {
+  id: string;
+  application_id: string;
+  actor_id: string | null;
+  previous_status: ApplicationStatus | null;
+  new_status: ApplicationStatus;
+  note: string | null;
+  created_at: string;
+  actor?: ApplicationReviewer | null;
+};
+
+export type AdmissionsApplication = ApplicationRecord & {
+  applicant?: ApplicationReviewer | null;
+  documents: ApplicationDocument[];
+  review_notes: ApplicationReviewNote[];
+  audit_logs: ApplicationAuditLog[];
 };
 
 export type ApplicationDraftInput = {

@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { MainLayout } from '../components/layout/MainLayout';
 import { AdminDashboardPage } from '../pages/admin/AdminDashboardPage';
+import { AdmissionsReviewPage } from '../pages/admin/AdmissionsReviewPage';
 import { ProgrammesAdminPage } from '../pages/admin/ProgrammesAdminPage';
 import { ApplicantDashboardPage } from '../pages/applicant/ApplicantDashboardPage';
 import { LoginPage } from '../pages/auth/LoginPage';
@@ -75,6 +76,14 @@ export const router = createBrowserRouter([
         element: (
           <ProtectedRoute allowedRoles={['admin']}>
             <ProgrammesAdminPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'admin/admissions',
+        element: (
+          <ProtectedRoute allowedRoles={['super_admin', 'admissions_officer']}>
+            <AdmissionsReviewPage />
           </ProtectedRoute>
         ),
       },
