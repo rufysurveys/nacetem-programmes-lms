@@ -172,7 +172,7 @@ insert into public.programmes (
       "answer": "Yes. Applicants should create an account, fill the application form, upload required documents, and pay the application fee online."
     }
   ]'::jsonb,
-  'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1600&q=80',
+  '/images/programmes/pgd-technology-management.png',
   true
 ),
 (
@@ -296,7 +296,7 @@ insert into public.programmes (
       "answer": "Yes. Programme fees, dates, venues, and requirements should be editable by authorised admin users."
     }
   ]'::jsonb,
-  'https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1600&q=80',
+  '/images/programmes/professional-master-technology-management.png',
   true
 ),
 (
@@ -436,7 +436,7 @@ insert into public.programmes (
       "answer": "Yes. Applicants should create an account, fill the application form, upload required documents, and pay the application fee online."
     }
   ]'::jsonb,
-  'https://images.unsplash.com/photo-1581093458791-9f3c3a9531f4?auto=format&fit=crop&w=1600&q=80',
+  '/images/programmes/professional-mtech-nanoscience-nanotechnology.png',
   true
 )
 on conflict (slug) do update set

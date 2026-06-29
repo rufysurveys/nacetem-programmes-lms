@@ -20,6 +20,7 @@ import { Alert } from '../../components/ui/Alert';
 import { LoadingState } from '../../components/ui/LoadingState';
 import { usePublishedProgramme } from '../../hooks/useProgrammes';
 import { formatCurrency } from '../../lib/utils/format';
+import { getProgrammeImageUrl } from '../../lib/utils/programmeImages';
 
 type SectionHeadingProps = {
   eyebrow: string;
@@ -124,13 +125,14 @@ export function ProgrammeDetailsPage() {
 
   const tuitionFee =
     programme.tuition_fee > 0 ? formatCurrency(programme.tuition_fee) : 'To be updated';
+  const programmeImageUrl = getProgrammeImageUrl(programme);
 
   return (
     <>
       <section className="relative overflow-hidden bg-brand-900 text-white">
-        {programme.hero_image_url ? (
+        {programmeImageUrl ? (
           <img
-            src={programme.hero_image_url}
+            src={programmeImageUrl}
             alt=""
             className="absolute inset-0 h-full w-full object-cover opacity-25"
           />

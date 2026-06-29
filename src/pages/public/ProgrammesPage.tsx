@@ -4,6 +4,7 @@ import { Alert } from '../../components/ui/Alert';
 import { LoadingState } from '../../components/ui/LoadingState';
 import { usePublishedProgrammes } from '../../hooks/useProgrammes';
 import { formatCurrency } from '../../lib/utils/format';
+import { getProgrammeImageUrl } from '../../lib/utils/programmeImages';
 
 export function ProgrammesPage() {
   const { data: programmes, error, loading } = usePublishedProgrammes();
@@ -17,7 +18,7 @@ export function ProgrammesPage() {
       <section className="relative overflow-hidden bg-brand-900 text-white">
         <div className="absolute inset-0 opacity-20">
           <img
-            src="https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1800&q=80"
+            src="/images/programmes/professional-master-technology-management.png"
             alt=""
             className="h-full w-full object-cover"
           />
@@ -69,9 +70,9 @@ export function ProgrammesPage() {
                 className="group flex h-full flex-col overflow-hidden rounded border border-slate-200 bg-white shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-xl"
               >
                 <div className="relative aspect-[16/11] overflow-hidden bg-slate-100">
-                  {programme.hero_image_url ? (
+                  {getProgrammeImageUrl(programme) ? (
                     <img
-                      src={programme.hero_image_url}
+                      src={getProgrammeImageUrl(programme) ?? ''}
                       alt=""
                       className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                     />
