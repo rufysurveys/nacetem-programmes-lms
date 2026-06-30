@@ -45,15 +45,24 @@ export function AdminDashboardPage() {
           <div>
             <h2 className="text-lg font-semibold text-slate-950">LMS Course Management</h2>
             <p className="mt-1 text-sm text-slate-600">
-              Manage programme courses, modules, lessons, manuals, and video links.
+              Manage programme courses, modules, lessons, manuals, video links, quizzes, and
+              certificates.
             </p>
           </div>
-          <Link
-            to="/admin/lms"
-            className="rounded bg-brand-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-600"
-          >
-            Manage LMS
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              to="/admin/lms"
+              className="rounded bg-brand-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-600"
+            >
+              Manage LMS
+            </Link>
+            <Link
+              to="/admin/certificates"
+              className="rounded border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+            >
+              View Certificates
+            </Link>
+          </div>
         </div>
       </div>
 

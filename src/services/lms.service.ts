@@ -4,8 +4,12 @@ import type {
   LmsCourse,
   LmsCourseProgress,
   LmsCourseWithModules,
+  LmsCertificate,
   LmsLesson,
   LmsModule,
+  LmsQuiz,
+  LmsQuizAttempt,
+  LmsQuizQuestion,
 } from '../types/lms';
 
 function requireSupabase() {
@@ -90,7 +94,7 @@ export async function getStudentCourseDetail(courseId: string) {
   const { data, error } = await client
     .from('lms_courses')
     .select(
-      'id,programme_id,title,description,is_published,sort_order,created_at,updated_at, modules:lms_modules(id,course_id,title,description,sort_order,created_at,updated_at, lessons:lms_lessons(id,module_id,title,content,video_url,manual_file_name,manual_storage_path,sort_order,created_at,updated_at))',
+      'id,programme_id,title,description,is_published,sort_order,created_at,updated_at, modules:lms_modules(id,course_id,title,description,sort_order,created_at,updated_at, lessons:lms_lessons(id,module_id,title,content,video_url,manual_file_name,manual_storage_path,sort_order,created_at,updated_at)), quizzes:lms_quizzes(id,course_id,title,pass_mark,is_published,created_at,updated_at, questions:lms_quiz_questions(id,quiz_id,question,options,points,sort_order,created_at))',
     )
     .eq('id', courseId)
     .eq('is_published', true)
@@ -122,6 +126,55 @@ export async function getStudentCourseDetail(courseId: string) {
   return {
     course: { ...data, modules } as LmsCourseWithModules,
     completedLessonIds: new Set((completions ?? []).map((completion) => completion.lesson_id)),
+  };
+}
+
+export async function getStudentQuiz(courseId: string, quizId: string) {
+  const client = requireSupabase();
+  const courseContext = await getStudentCourseDetail(courseId);
+
+  if (!courseContext) {
+    return null;
+  }
+
+  const quiz = (courseContext.course.quizzes ?? []).find((item) => item.id === quizId) ?? null;
+
+  if (!quiz) {
+    return null;
+  }
+
+  const totalLessons = courseContext.course.modules.flatMap((module) => module.lessons).length;
+  const completedLessons = courseContext.completedLessonIds.size;
+  const canTakeQuiz = totalLessons > 0 && completedLessons >= totalLessons;
+
+  const { data: attempts, error: attemptsError } = await client
+    .from('lms_quiz_attempts')
+    .select('*')
+    .eq('quiz_id', quizId)
+    .order('submitted_at', { ascending: false });
+
+  if (attemptsError) {
+    throw attemptsError;
+  }
+
+  const { data: certificates, error: certificateError } = await client
+    .from('lms_certificates')
+    .select('id,student_id,enrollment_id,course_id,programme_id,certificate_number,verification_code,issued_at, course:lms_courses(id,title), programme:programmes(id,title)')
+    .eq('course_id', courseId)
+    .order('issued_at', { ascending: false });
+
+  if (certificateError) {
+    throw certificateError;
+  }
+
+  return {
+    course: courseContext.course,
+    quiz: quiz as LmsQuiz & { questions: LmsQuizQuestion[] },
+    canTakeQuiz,
+    totalLessons,
+    completedLessons,
+    attempts: (attempts ?? []) as LmsQuizAttempt[],
+    certificate: ((certificates ?? [])[0] ?? null) as unknown as LmsCertificate | null,
   };
 }
 
@@ -167,7 +220,7 @@ export async function getAdminLmsCourses() {
   const { data, error } = await client
     .from('lms_courses')
     .select(
-      'id,programme_id,title,description,is_published,sort_order,created_at,updated_at, programme:programmes(id,title), modules:lms_modules(id,course_id,title,description,sort_order,created_at,updated_at, lessons:lms_lessons(id,module_id,title,content,video_url,manual_file_name,manual_storage_path,sort_order,created_at,updated_at))',
+      'id,programme_id,title,description,is_published,sort_order,created_at,updated_at, programme:programmes(id,title), modules:lms_modules(id,course_id,title,description,sort_order,created_at,updated_at, lessons:lms_lessons(id,module_id,title,content,video_url,manual_file_name,manual_storage_path,sort_order,created_at,updated_at)), quizzes:lms_quizzes(id,course_id,title,pass_mark,is_published,created_at,updated_at, questions:lms_quiz_questions(id,quiz_id,question,options,points,sort_order,created_at))',
     )
     .order('sort_order', { ascending: true });
 
@@ -283,4 +336,114 @@ export async function createLmsLesson(values: {
   }
 
   return data as LmsLesson;
+}
+
+export async function createLmsQuiz(values: {
+  course_id: string;
+  title: string;
+  pass_mark: number;
+  is_published: boolean;
+}) {
+  const client = requireSupabase();
+  const { data, error } = await client.from('lms_quizzes').insert(values).select('*').single();
+
+  if (error) {
+    throw error;
+  }
+
+  return data as LmsQuiz;
+}
+
+export async function createLmsQuizQuestion(values: {
+  quiz_id: string;
+  question: string;
+  options: string[];
+  correct_option_index: number;
+  points: number;
+  sort_order: number;
+}) {
+  const client = requireSupabase();
+  const { data: question, error } = await client
+    .from('lms_quiz_questions')
+    .insert({
+      quiz_id: values.quiz_id,
+      question: values.question,
+      options: values.options,
+      points: values.points,
+      sort_order: values.sort_order,
+    })
+    .select('*')
+    .single();
+
+  if (error) {
+    throw error;
+  }
+
+  const { error: answerError } = await client.from('lms_quiz_answer_keys').insert({
+    question_id: question.id,
+    correct_option_index: values.correct_option_index,
+  });
+
+  if (answerError) {
+    throw answerError;
+  }
+
+  return question as LmsQuizQuestion;
+}
+
+export async function submitQuizAttempt(quizId: string, answers: Record<string, number>) {
+  const client = requireSupabase();
+  const { data, error } = await client.functions.invoke('submit-quiz-attempt', {
+    body: { quizId, answers },
+  });
+
+  if (error) {
+    throw error;
+  }
+
+  return data as {
+    attempt: LmsQuizAttempt;
+    certificate: LmsCertificate | null;
+  };
+}
+
+export async function getStudentCertificates() {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from('lms_certificates')
+    .select('id,student_id,enrollment_id,course_id,programme_id,certificate_number,verification_code,issued_at, course:lms_courses(id,title), programme:programmes(id,title)')
+    .order('issued_at', { ascending: false });
+
+  if (error) {
+    throw error;
+  }
+
+  return (data ?? []) as unknown as LmsCertificate[];
+}
+
+export async function getAdminCertificates() {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from('lms_certificates')
+    .select('id,student_id,enrollment_id,course_id,programme_id,certificate_number,verification_code,issued_at, student:profiles(id,full_name,email), course:lms_courses(id,title), programme:programmes(id,title)')
+    .order('issued_at', { ascending: false });
+
+  if (error) {
+    throw error;
+  }
+
+  return (data ?? []) as unknown as LmsCertificate[];
+}
+
+export async function verifyCertificateCode(code: string) {
+  const client = requireSupabase();
+  const { data, error } = await client.functions.invoke('verify-certificate', {
+    body: { code },
+  });
+
+  if (error) {
+    throw error;
+  }
+
+  return data.certificate as LmsCertificate | null;
 }

@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router-dom';
 import { MainLayout } from '../components/layout/MainLayout';
 import { AdminDashboardPage } from '../pages/admin/AdminDashboardPage';
 import { AdmissionsReviewPage } from '../pages/admin/AdmissionsReviewPage';
+import { CertificatesAdminPage } from '../pages/admin/CertificatesAdminPage';
 import { FinancePaymentsPage } from '../pages/admin/FinancePaymentsPage';
 import { LmsAdminPage } from '../pages/admin/LmsAdminPage';
 import { ProgrammesAdminPage } from '../pages/admin/ProgrammesAdminPage';
@@ -12,7 +13,10 @@ import { LoginPage } from '../pages/auth/LoginPage';
 import { RegisterPage } from '../pages/auth/RegisterPage';
 import { LmsDashboardPage } from '../pages/lms/LmsDashboardPage';
 import { LmsCourseDetailPage } from '../pages/lms/LmsCourseDetailPage';
+import { LmsCertificatesPage } from '../pages/lms/LmsCertificatesPage';
+import { LmsQuizPage } from '../pages/lms/LmsQuizPage';
 import { ApplyPage } from '../pages/public/ApplyPage';
+import { CertificateVerificationPage } from '../pages/public/CertificateVerificationPage';
 import { HomePage } from '../pages/public/HomePage';
 import { ProgrammeDetailsPage } from '../pages/public/ProgrammeDetailsPage';
 import { ProgrammesPage } from '../pages/public/ProgrammesPage';
@@ -35,6 +39,10 @@ export const router = createBrowserRouter([
       {
         path: 'programmes/:programmeSlug',
         element: <ProgrammeDetailsPage />,
+      },
+      {
+        path: 'certificates/verify',
+        element: <CertificateVerificationPage />,
       },
       {
         path: 'apply/:programmeSlug',
@@ -125,6 +133,14 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: 'admin/certificates',
+        element: (
+          <ProtectedRoute allowedRoles={['admin']}>
+            <CertificatesAdminPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
         path: 'lms',
         element: (
           <ProtectedRoute allowedRoles={['student']}>
@@ -137,6 +153,22 @@ export const router = createBrowserRouter([
         element: (
           <ProtectedRoute allowedRoles={['student']}>
             <LmsCourseDetailPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'lms/courses/:courseId/quiz/:quizId',
+        element: (
+          <ProtectedRoute allowedRoles={['student']}>
+            <LmsQuizPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'lms/certificates',
+        element: (
+          <ProtectedRoute allowedRoles={['student']}>
+            <LmsCertificatesPage />
           </ProtectedRoute>
         ),
       },

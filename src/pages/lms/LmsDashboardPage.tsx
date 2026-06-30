@@ -64,6 +64,21 @@ export function LmsDashboardPage() {
       <div className="space-y-6">
         {error ? <Alert tone="error">{error}</Alert> : null}
 
+        <div className="flex flex-wrap gap-3">
+          <Link
+            to="/lms/certificates"
+            className="rounded border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+          >
+            View Certificates
+          </Link>
+          <Link
+            to="/certificates/verify"
+            className="rounded border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+          >
+            Verify Certificate
+          </Link>
+        </div>
+
         {courses.length === 0 ? (
           <section className="rounded border border-slate-200 bg-white p-6 shadow-soft">
             <h2 className="text-xl font-bold text-slate-950">No courses available yet</h2>

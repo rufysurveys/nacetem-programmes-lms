@@ -115,6 +115,9 @@ export function LmsCourseDetailPage() {
     );
   }
 
+  const totalLessons = course.modules.flatMap((module) => module.lessons).length;
+  const allLessonsComplete = totalLessons > 0 && completedLessonIds.size >= totalLessons;
+
   return (
     <PageShell
       eyebrow="Course"
@@ -215,6 +218,37 @@ export function LmsCourseDetailPage() {
             </section>
           ))
         )}
+
+        {course.quizzes && course.quizzes.length > 0 ? (
+          <section className="rounded border border-slate-200 bg-white p-6 shadow-soft">
+            <h2 className="text-2xl font-bold text-slate-950">Course Quizzes</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-600">
+              Quizzes unlock after all lessons in this course are marked complete.
+            </p>
+            <div className="mt-5 grid gap-4 md:grid-cols-2">
+              {course.quizzes.map((quiz) => (
+                <article key={quiz.id} className="rounded border border-slate-200 p-5">
+                  <h3 className="text-lg font-bold text-slate-950">{quiz.title}</h3>
+                  <p className="mt-2 text-sm text-slate-600">
+                    Pass mark: {quiz.pass_mark}% - {quiz.questions?.length ?? 0} question(s)
+                  </p>
+                  {allLessonsComplete ? (
+                    <Link
+                      to={`/lms/courses/${course.id}/quiz/${quiz.id}`}
+                      className="mt-4 inline-flex rounded bg-brand-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-600"
+                    >
+                      Take Quiz
+                    </Link>
+                  ) : (
+                    <p className="mt-4 rounded bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-700">
+                      Complete all lessons to unlock.
+                    </p>
+                  )}
+                </article>
+              ))}
+            </div>
+          </section>
+        ) : null}
       </div>
     </PageShell>
   );

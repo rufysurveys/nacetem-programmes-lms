@@ -8,6 +8,8 @@ import {
   createLmsCourse,
   createLmsLesson,
   createLmsModule,
+  createLmsQuiz,
+  createLmsQuizQuestion,
   getAdminLmsCourses,
   updateLmsCourse,
 } from '../../services/lms.service';
@@ -37,6 +39,22 @@ type LessonForm = {
   manual_file: File | null;
 };
 
+type QuizForm = {
+  course_id: string;
+  title: string;
+  pass_mark: number;
+  is_published: boolean;
+};
+
+type QuestionForm = {
+  quiz_id: string;
+  question: string;
+  options: string;
+  correct_option_index: number;
+  points: number;
+  sort_order: number;
+};
+
 const emptyCourseForm: CourseForm = {
   programme_id: '',
   title: '',
@@ -61,12 +79,30 @@ const emptyLessonForm: LessonForm = {
   manual_file: null,
 };
 
+const emptyQuizForm: QuizForm = {
+  course_id: '',
+  title: '',
+  pass_mark: 70,
+  is_published: false,
+};
+
+const emptyQuestionForm: QuestionForm = {
+  quiz_id: '',
+  question: '',
+  options: '',
+  correct_option_index: 0,
+  points: 1,
+  sort_order: 0,
+};
+
 export function LmsAdminPage() {
   const { data: programmes } = usePublishedProgrammes();
   const [courses, setCourses] = useState<LmsAdminCourse[]>([]);
   const [courseForm, setCourseForm] = useState<CourseForm>(emptyCourseForm);
   const [moduleForm, setModuleForm] = useState<ModuleForm>(emptyModuleForm);
   const [lessonForm, setLessonForm] = useState<LessonForm>(emptyLessonForm);
+  const [quizForm, setQuizForm] = useState<QuizForm>(emptyQuizForm);
+  const [questionForm, setQuestionForm] = useState<QuestionForm>(emptyQuestionForm);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -171,6 +207,55 @@ export function LmsAdminPage() {
     }
   }
 
+  async function handleCreateQuiz(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true);
+    setError(null);
+    setMessage(null);
+
+    try {
+      await createLmsQuiz(quizForm);
+      setQuizForm(emptyQuizForm);
+      await loadCourses();
+      setMessage('Quiz saved.');
+    } catch (saveError) {
+      setError(saveError instanceof Error ? saveError.message : 'Unable to save quiz.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleCreateQuestion(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true);
+    setError(null);
+    setMessage(null);
+
+    try {
+      const options = questionForm.options
+        .split('\n')
+        .map((option) => option.trim())
+        .filter(Boolean);
+
+      if (options.length < 2) {
+        throw new Error('Add at least two answer options.');
+      }
+
+      if (questionForm.correct_option_index >= options.length) {
+        throw new Error('Correct option number is outside the available options.');
+      }
+
+      await createLmsQuizQuestion({ ...questionForm, options });
+      setQuestionForm(emptyQuestionForm);
+      await loadCourses();
+      setMessage('Quiz question saved.');
+    } catch (saveError) {
+      setError(saveError instanceof Error ? saveError.message : 'Unable to save question.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
   async function togglePublished(course: LmsAdminCourse) {
     setSaving(true);
     setError(null);
@@ -204,8 +289,6 @@ export function LmsAdminPage() {
       <div className="space-y-6">
         {error ? <Alert tone="error">{error}</Alert> : null}
         {message ? <Alert tone="success">{message}</Alert> : null}
-        <Alert>Quizzes and certificates are intentionally not included in this phase.</Alert>
-
         <div className="grid gap-6 xl:grid-cols-3">
           <form
             onSubmit={handleCreateCourse}
@@ -449,6 +532,187 @@ export function LmsAdminPage() {
           </form>
         </div>
 
+        <div className="grid gap-6 lg:grid-cols-2">
+          <form
+            onSubmit={handleCreateQuiz}
+            className="rounded border border-slate-200 bg-white p-5 shadow-soft"
+          >
+            <h2 className="text-lg font-bold text-slate-950">Quiz</h2>
+            <label className="mt-4 block">
+              <span className="text-sm font-semibold text-slate-700">Course</span>
+              <select
+                value={quizForm.course_id}
+                onChange={(event) =>
+                  setQuizForm((current) => ({ ...current, course_id: event.target.value }))
+                }
+                required
+                className="mt-2 w-full rounded border border-slate-300 px-3 py-2 text-sm"
+              >
+                <option value="">Select course</option>
+                {courses.map((course) => (
+                  <option key={course.id} value={course.id}>
+                    {course.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="mt-4 block">
+              <span className="text-sm font-semibold text-slate-700">Quiz title</span>
+              <input
+                value={quizForm.title}
+                onChange={(event) =>
+                  setQuizForm((current) => ({ ...current, title: event.target.value }))
+                }
+                required
+                className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm"
+              />
+            </label>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <label className="block">
+                <span className="text-sm font-semibold text-slate-700">Pass mark (%)</span>
+                <input
+                  type="number"
+                  min="0"
+                  max="100"
+                  value={quizForm.pass_mark}
+                  onChange={(event) =>
+                    setQuizForm((current) => ({
+                      ...current,
+                      pass_mark: Number(event.target.value),
+                    }))
+                  }
+                  className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm"
+                />
+              </label>
+              <label className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={quizForm.is_published}
+                  onChange={(event) =>
+                    setQuizForm((current) => ({
+                      ...current,
+                      is_published: event.target.checked,
+                    }))
+                  }
+                />
+                Published
+              </label>
+            </div>
+            <button
+              type="submit"
+              disabled={saving}
+              className="mt-5 rounded bg-brand-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+            >
+              Save Quiz
+            </button>
+          </form>
+
+          <form
+            onSubmit={handleCreateQuestion}
+            className="rounded border border-slate-200 bg-white p-5 shadow-soft"
+          >
+            <h2 className="text-lg font-bold text-slate-950">Quiz Question</h2>
+            <label className="mt-4 block">
+              <span className="text-sm font-semibold text-slate-700">Quiz</span>
+              <select
+                value={questionForm.quiz_id}
+                onChange={(event) =>
+                  setQuestionForm((current) => ({ ...current, quiz_id: event.target.value }))
+                }
+                required
+                className="mt-2 w-full rounded border border-slate-300 px-3 py-2 text-sm"
+              >
+                <option value="">Select quiz</option>
+                {courses.flatMap((course) =>
+                  course.quizzes.map((quiz) => (
+                    <option key={quiz.id} value={quiz.id}>
+                      {course.title} - {quiz.title}
+                    </option>
+                  )),
+                )}
+              </select>
+            </label>
+            <label className="mt-4 block">
+              <span className="text-sm font-semibold text-slate-700">Question</span>
+              <textarea
+                value={questionForm.question}
+                onChange={(event) =>
+                  setQuestionForm((current) => ({ ...current, question: event.target.value }))
+                }
+                required
+                rows={3}
+                className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm"
+              />
+            </label>
+            <label className="mt-4 block">
+              <span className="text-sm font-semibold text-slate-700">Options</span>
+              <textarea
+                value={questionForm.options}
+                onChange={(event) =>
+                  setQuestionForm((current) => ({ ...current, options: event.target.value }))
+                }
+                required
+                rows={5}
+                placeholder="Enter one option per line"
+                className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm"
+              />
+            </label>
+            <div className="mt-4 grid gap-4 sm:grid-cols-3">
+              <label className="block">
+                <span className="text-sm font-semibold text-slate-700">Correct option #</span>
+                <input
+                  type="number"
+                  min="1"
+                  value={questionForm.correct_option_index + 1}
+                  onChange={(event) =>
+                    setQuestionForm((current) => ({
+                      ...current,
+                      correct_option_index: Math.max(0, Number(event.target.value) - 1),
+                    }))
+                  }
+                  className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm"
+                />
+              </label>
+              <label className="block">
+                <span className="text-sm font-semibold text-slate-700">Points</span>
+                <input
+                  type="number"
+                  min="1"
+                  value={questionForm.points}
+                  onChange={(event) =>
+                    setQuestionForm((current) => ({
+                      ...current,
+                      points: Number(event.target.value),
+                    }))
+                  }
+                  className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm"
+                />
+              </label>
+              <label className="block">
+                <span className="text-sm font-semibold text-slate-700">Sort order</span>
+                <input
+                  type="number"
+                  value={questionForm.sort_order}
+                  onChange={(event) =>
+                    setQuestionForm((current) => ({
+                      ...current,
+                      sort_order: Number(event.target.value),
+                    }))
+                  }
+                  className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm"
+                />
+              </label>
+            </div>
+            <button
+              type="submit"
+              disabled={saving}
+              className="mt-5 rounded bg-brand-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+            >
+              Save Question
+            </button>
+          </form>
+        </div>
+
         <section className="rounded border border-slate-200 bg-white p-5 shadow-soft">
           <h2 className="text-xl font-bold text-slate-950">Course Library</h2>
           <div className="mt-5 grid gap-4">
@@ -479,6 +743,14 @@ export function LmsAdminPage() {
                         <p className="font-semibold text-slate-900">{module.title}</p>
                         <p className="mt-1 text-sm text-slate-600">
                           {module.lessons.length} lesson(s)
+                        </p>
+                      </div>
+                    ))}
+                    {course.quizzes.map((quiz) => (
+                      <div key={quiz.id} className="rounded bg-brand-50 p-4">
+                        <p className="font-semibold text-brand-900">{quiz.title}</p>
+                        <p className="mt-1 text-sm text-brand-900/70">
+                          Pass mark {quiz.pass_mark}% - {quiz.questions.length} question(s)
                         </p>
                       </div>
                     ))}
