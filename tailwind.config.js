@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
@@ -10,6 +11,7 @@ export default {
           500: '#147c69',
           600: '#0e6657',
           700: '#0b5046',
+          800: '#0f5132',
           900: '#06342e',
         },
         accent: {

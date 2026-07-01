@@ -1,3 +1,13 @@
+import {
+  Award,
+  BadgeCheck,
+  BookMarked,
+  BookOpenCheck,
+  CreditCard,
+  FileCheck2,
+  GraduationCap,
+  Handshake,
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PlaceholderCard } from '../../components/ui/PlaceholderCard';
 
@@ -16,42 +26,269 @@ const workflowCards = [
   },
 ];
 
+const initiatives = [
+  {
+    title: 'NACETEM Digital Academy',
+    description:
+      'Applied digital skills, innovation management, and workforce readiness for public and private sector teams.',
+    imageTone: 'from-emerald-100 via-white to-slate-100 dark:from-emerald-950 dark:via-slate-800 dark:to-slate-900',
+  },
+  {
+    title: 'Systems Dynamics and Systems Thinking',
+    description:
+      'Structured decision-making programmes for leaders navigating complex policy and institutional systems.',
+    imageTone: 'from-amber-100 via-white to-slate-100 dark:from-amber-950 dark:via-slate-800 dark:to-slate-900',
+  },
+  {
+    title: 'Public Service Rules Exam Prep',
+    description:
+      'Focused preparation resources for civil and public service professionals pursuing certification success.',
+    imageTone: 'from-cyan-100 via-white to-slate-100 dark:from-cyan-950 dark:via-slate-800 dark:to-slate-900',
+  },
+];
+
+const advantages = [
+  {
+    icon: BookMarked,
+    title: 'Evidence-Based Curriculum',
+    description: 'Programmes are shaped around research, policy realities, and measurable workplace outcomes.',
+  },
+  {
+    icon: Award,
+    title: 'Government-Backed Certification',
+    description: 'Learners progress through verified admissions, enrollment, learning, and certificate workflows.',
+  },
+  {
+    icon: Handshake,
+    title: 'Strategic Industry Partnerships',
+    description: 'Collaborations expand access to modern tools, expert instruction, and relevant career pathways.',
+  },
+];
+
+const impactStats = [
+  { value: '10k+', label: 'Active Learners' },
+  { value: '25+', label: 'Specialized Programmes' },
+  { value: '150+', label: 'Institutions Supported' },
+  { value: '100%', label: 'Verified Access' },
+];
+
 export function HomePage() {
   return (
-    <section className="bg-white">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:px-8">
-        <div className="flex flex-col justify-center">
-          <p className="text-sm font-semibold uppercase tracking-wide text-accent-600">
-            Admissions + Programmes + LMS
-          </p>
-          <h1 className="mt-4 text-4xl font-bold text-slate-950 sm:text-5xl">
-            NACETEM programme admissions and learning platform
-          </h1>
-          <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-600">
-            A modern foundation for programme landing pages, application review, verified
-            enrollment, and student learning access.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link
-              to="/programmes"
-              className="rounded bg-brand-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-600"
-            >
-              View Programmes
-            </Link>
-            <Link
-              to="/login"
-              className="rounded border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-            >
-              Login
-            </Link>
+    <div className="bg-transparent">
+      <section className="overflow-hidden">
+        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[1.04fr_0.96fr] lg:items-center lg:px-8 lg:py-24">
+          <div className="flex flex-col justify-center">
+            <span className="inline-flex w-fit rounded-full border border-amber-200 bg-amber-100 px-4 py-2 text-xs font-bold uppercase tracking-wide text-amber-800 shadow-sm dark:border-amber-500/50 dark:bg-amber-950/30 dark:text-amber-400 dark:shadow-[0_0_18px_rgba(245,158,11,0.16)]">
+              Admissions + Programmes + LMS
+            </span>
+            <h1 className="mt-6 max-w-3xl text-5xl font-extrabold leading-tight tracking-tight text-slate-900 dark:text-white sm:text-6xl">
+              NACETEM Programme Admissions and Learning Platform
+            </h1>
+            <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-600 dark:text-slate-300">
+              A modern foundation for programme landing pages, application review, verified
+              enrollment, and student learning access.
+            </p>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <Link
+                to="/programmes"
+                className="rounded-xl bg-emerald-700 px-6 py-3 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-1 hover:bg-emerald-600 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 active:scale-95 dark:bg-emerald-600 dark:hover:bg-emerald-500 dark:focus:ring-offset-slate-900"
+              >
+                View Programmes
+              </Link>
+              <Link
+                to="/login"
+                className="rounded-xl border border-emerald-600 bg-white px-6 py-3 text-sm font-bold text-emerald-700 transition-all duration-200 hover:-translate-y-1 hover:bg-emerald-50 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 active:scale-95 dark:border-emerald-500 dark:bg-slate-900 dark:text-emerald-300 dark:hover:bg-slate-800 dark:hover:text-white dark:focus:ring-offset-slate-900"
+              >
+                Login
+              </Link>
+            </div>
+          </div>
+
+          <div className="relative">
+            <div className="relative rounded-2xl border border-white/50 bg-white/40 p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-xl dark:border-slate-700/50 dark:bg-slate-900/40 dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)] md:backdrop-blur-2xl">
+              <div className="rounded-xl border border-white/50 bg-white/40 p-4 shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-xl dark:border-slate-700/50 dark:bg-slate-900/40 dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)] md:backdrop-blur-2xl">
+                <div className="flex items-center justify-between border-b border-white/50 pb-4 dark:border-slate-700/50">
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">
+                      Floating academy console
+                    </p>
+                    <p className="mt-1 text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
+                      Verified learning journey
+                    </p>
+                  </div>
+                  <span className="grid h-11 w-11 place-items-center rounded-xl border border-amber-200 bg-amber-100 text-amber-700 dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-300 dark:shadow-[0_0_18px_rgba(245,158,11,0.2)]">
+                    <GraduationCap className="h-6 w-6" aria-hidden="true" />
+                  </span>
+                </div>
+
+                <div className="mt-5 grid gap-3">
+                  {[
+                    { label: 'Application submitted', value: '100%', color: 'bg-emerald-500' },
+                    { label: 'Payment verification', value: 'Secure', color: 'bg-amber-500' },
+                    { label: 'LMS access', value: 'Role-based', color: 'bg-cyan-400' },
+                  ].map((item) => (
+                    <div
+                      key={item.label}
+                      className="rounded-xl border border-white/50 bg-white/40 p-4 shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-xl transition-all duration-300 hover:bg-white/60 hover:shadow-lg dark:border-slate-700/50 dark:bg-slate-900/40 dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)] dark:hover:bg-slate-800/50 md:backdrop-blur-2xl"
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                          {item.label}
+                        </span>
+                        <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                          {item.value}
+                        </span>
+                      </div>
+                      <div className="mt-3 h-2 rounded-full bg-slate-100 dark:bg-slate-700">
+                        <div className={`h-2 rounded-full ${item.color}`} style={{ width: '76%' }} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-5 grid grid-cols-3 gap-3">
+                  {[
+                    { icon: FileCheck2, label: 'Review' },
+                    { icon: CreditCard, label: 'Tuition' },
+                    { icon: BookOpenCheck, label: 'Courses' },
+                  ].map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <div
+                        key={item.label}
+                        className="rounded-xl border border-white/50 bg-white/40 p-3 text-center shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:bg-white/60 hover:shadow-lg dark:border-slate-700/50 dark:bg-slate-900/40 dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)] dark:hover:border-emerald-500/50 dark:hover:bg-slate-800/50 md:backdrop-blur-2xl"
+                      >
+                        <Icon
+                          className="mx-auto h-5 w-5 text-emerald-700 dark:text-emerald-300"
+                          aria-hidden="true"
+                        />
+                        <p className="mt-2 text-xs font-bold text-slate-600 dark:text-slate-300">
+                          {item.label}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-        <div className="grid gap-4">
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+        <div className="grid gap-6 md:grid-cols-3">
           {workflowCards.map((card) => (
             <PlaceholderCard key={card.title} title={card.title} description={card.description} />
           ))}
         </div>
-      </div>
-    </section>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
+        <div className="max-w-3xl">
+          <p className="text-sm font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">
+            Learning pathways
+          </p>
+          <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+            Featured Programmes & Initiatives
+          </h2>
+          <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">
+            Explore targeted academies and exam preparation experiences designed for professional
+            growth, institutional capability, and verified learning progression.
+          </p>
+        </div>
+
+        <div className="mt-10 grid gap-6 md:grid-cols-3">
+          {initiatives.map((initiative) => (
+            <article
+              key={initiative.title}
+              className="overflow-hidden rounded-2xl border border-white/50 bg-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:bg-white/60 hover:shadow-lg dark:border-slate-700/50 dark:bg-slate-900/40 dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)] dark:hover:bg-slate-800/50 md:backdrop-blur-2xl"
+            >
+              <div className={`h-44 bg-gradient-to-br ${initiative.imageTone}`}>
+                <div className="flex h-full items-end p-5">
+                  <div className="rounded-xl border border-white/50 bg-white/40 p-3 shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-xl dark:border-slate-700/50 dark:bg-slate-900/40 dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)] md:backdrop-blur-2xl">
+                    <BadgeCheck className="h-6 w-6 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
+                  </div>
+                </div>
+              </div>
+              <div className="p-6">
+                <h3 className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                  {initiative.title}
+                </h3>
+                <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                  {initiative.description}
+                </p>
+                <Link
+                  to="/programmes"
+                  className="mt-5 inline-flex text-sm font-bold text-slate-700 transition-colors hover:text-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:text-slate-200 dark:hover:text-emerald-300 dark:focus:ring-offset-slate-900"
+                >
+                  Explore Programme -&gt;
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="border-y border-white/40 bg-white/20 backdrop-blur-lg dark:border-slate-700/40 dark:bg-slate-900/20">
+        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_0.9fr] lg:items-center lg:px-8">
+          <div>
+            <p className="text-sm font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">
+              The NACETEM Advantage
+            </p>
+            <h2 className="mt-3 max-w-2xl text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              Driving Innovation through Capacity Building
+            </h2>
+            <div className="mt-6 space-y-4 text-base leading-8 text-slate-600 dark:text-slate-300">
+              <p>
+                NACETEM strengthens national innovation systems by equipping professionals,
+                institutions, and learners with practical knowledge for technology management,
+                public sector excellence, and emerging digital capability.
+              </p>
+              <p>
+                The platform brings admissions, verified payments, programme delivery, assessments,
+                and certification into one accountable learning experience.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid gap-4">
+            {advantages.map((advantage) => {
+              const Icon = advantage.icon;
+              return (
+                <article
+                  key={advantage.title}
+                  className="flex gap-4 rounded-2xl border border-white/50 bg-white/40 p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-xl transition-all duration-300 hover:bg-white/60 hover:shadow-lg dark:border-slate-700/50 dark:bg-slate-900/40 dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)] dark:hover:bg-slate-800/50 md:backdrop-blur-2xl"
+                >
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h3 className="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">
+                      {advantage.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                      {advantage.description}
+                    </p>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section className="border-y border-emerald-500/20 bg-emerald-600/20 backdrop-blur-lg dark:bg-emerald-900/30">
+        <div className="mx-auto grid max-w-7xl gap-6 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
+          {impactStats.map((stat) => (
+            <div key={stat.label} className="text-center">
+              <p className="text-4xl font-extrabold tracking-tight text-white">{stat.value}</p>
+              <p className="mt-2 text-sm font-semibold uppercase tracking-wide text-emerald-50/85">
+                {stat.label}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
   );
 }
