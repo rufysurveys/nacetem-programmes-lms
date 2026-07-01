@@ -4,13 +4,23 @@ type PageShellProps = {
   eyebrow?: string;
   title: string;
   description?: string;
+  align?: 'left' | 'center';
   children: ReactNode;
 };
 
-export function PageShell({ eyebrow, title, description, children }: PageShellProps) {
+export function PageShell({ eyebrow, title, description, align = 'left', children }: PageShellProps) {
+  const centered = align === 'center';
+
   return (
-    <section className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <div className="mb-8 max-w-3xl">
+    <section
+      className={[
+        'mx-auto w-full px-4 py-10 sm:px-6 lg:px-8',
+        centered
+          ? 'max-w-none bg-[linear-gradient(145deg,rgba(240,247,245,0.9),rgba(255,255,255,0.96)_42%,rgba(217,236,231,0.55))] py-14 sm:py-16'
+          : 'max-w-7xl',
+      ].join(' ')}
+    >
+      <div className={['mb-8 max-w-3xl', centered ? 'mx-auto text-center' : ''].join(' ')}>
         {eyebrow ? (
           <p className="mb-3 text-sm font-semibold uppercase tracking-wide text-accent-600">
             {eyebrow}
@@ -23,7 +33,9 @@ export function PageShell({ eyebrow, title, description, children }: PageShellPr
           </p>
         ) : null}
       </div>
-      {children}
+      <div className={centered ? 'mx-auto flex w-full max-w-xl justify-center' : ''}>
+        {children}
+      </div>
     </section>
   );
 }

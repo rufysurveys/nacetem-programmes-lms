@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PlaceholderCard } from '../../components/ui/PlaceholderCard';
+import { useAuth } from '../../hooks/useAuth';
 
 const workflowCards = [
   {
@@ -31,19 +32,22 @@ const initiatives = [
     title: 'NACETEM Digital Academy',
     description:
       'Applied digital skills, innovation management, and workforce readiness for public and private sector teams.',
-    imageTone: 'from-emerald-100 via-white to-slate-100 dark:from-emerald-950 dark:via-slate-800 dark:to-slate-900',
+    imageTone:
+      'from-emerald-100 via-white to-slate-100 dark:from-emerald-950 dark:via-slate-800 dark:to-slate-900',
   },
   {
     title: 'Systems Dynamics and Systems Thinking',
     description:
       'Structured decision-making programmes for leaders navigating complex policy and institutional systems.',
-    imageTone: 'from-amber-100 via-white to-slate-100 dark:from-amber-950 dark:via-slate-800 dark:to-slate-900',
+    imageTone:
+      'from-amber-100 via-white to-slate-100 dark:from-amber-950 dark:via-slate-800 dark:to-slate-900',
   },
   {
     title: 'Public Service Rules Exam Prep',
     description:
       'Focused preparation resources for civil and public service professionals pursuing certification success.',
-    imageTone: 'from-cyan-100 via-white to-slate-100 dark:from-cyan-950 dark:via-slate-800 dark:to-slate-900',
+    imageTone:
+      'from-cyan-100 via-white to-slate-100 dark:from-cyan-950 dark:via-slate-800 dark:to-slate-900',
   },
 ];
 
@@ -51,17 +55,20 @@ const advantages = [
   {
     icon: BookMarked,
     title: 'Evidence-Based Curriculum',
-    description: 'Programmes are shaped around research, policy realities, and measurable workplace outcomes.',
+    description:
+      'Programmes are shaped around research, policy realities, and measurable workplace outcomes.',
   },
   {
     icon: Award,
     title: 'Government-Backed Certification',
-    description: 'Learners progress through verified admissions, enrollment, learning, and certificate workflows.',
+    description:
+      'Learners progress through verified admissions, enrollment, learning, and certificate workflows.',
   },
   {
     icon: Handshake,
     title: 'Strategic Industry Partnerships',
-    description: 'Collaborations expand access to modern tools, expert instruction, and relevant career pathways.',
+    description:
+      'Collaborations expand access to modern tools, expert instruction, and relevant career pathways.',
   },
 ];
 
@@ -73,6 +80,8 @@ const impactStats = [
 ];
 
 export function HomePage() {
+  const { isAuthenticated } = useAuth();
+
   return (
     <div className="bg-transparent">
       <section className="overflow-hidden">
@@ -95,12 +104,14 @@ export function HomePage() {
               >
                 View Programmes
               </Link>
-              <Link
-                to="/login"
-                className="rounded-xl border border-emerald-600 bg-white px-6 py-3 text-sm font-bold text-emerald-700 transition-all duration-200 hover:-translate-y-1 hover:bg-emerald-50 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 active:scale-95 dark:border-emerald-500 dark:bg-slate-900 dark:text-emerald-300 dark:hover:bg-slate-800 dark:hover:text-white dark:focus:ring-offset-slate-900"
-              >
-                Login
-              </Link>
+              {!isAuthenticated ? (
+                <Link
+                  to="/login"
+                  className="rounded-xl border border-emerald-600 bg-white px-6 py-3 text-sm font-bold text-emerald-700 transition-all duration-200 hover:-translate-y-1 hover:bg-emerald-50 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 active:scale-95 dark:border-emerald-500 dark:bg-slate-900 dark:text-emerald-300 dark:hover:bg-slate-800 dark:hover:text-white dark:focus:ring-offset-slate-900"
+                >
+                  Login
+                </Link>
+              ) : null}
             </div>
           </div>
 
@@ -206,7 +217,10 @@ export function HomePage() {
               <div className={`h-44 bg-gradient-to-br ${initiative.imageTone}`}>
                 <div className="flex h-full items-end p-5">
                   <div className="rounded-xl border border-white/50 bg-white/40 p-3 shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-xl dark:border-slate-700/50 dark:bg-slate-900/40 dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)] md:backdrop-blur-2xl">
-                    <BadgeCheck className="h-6 w-6 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
+                    <BadgeCheck
+                      className="h-6 w-6 text-emerald-700 dark:text-emerald-300"
+                      aria-hidden="true"
+                    />
                   </div>
                 </div>
               </div>

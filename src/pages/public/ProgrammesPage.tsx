@@ -24,8 +24,8 @@ export function ProgrammesPage() {
           />
         </div>
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(184,138,46,0.28),transparent_34%),linear-gradient(135deg,rgba(6,52,46,0.96),rgba(15,23,42,0.9))]" />
-        <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_0.72fr] lg:px-8 lg:py-20">
-          <div>
+        <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+          <div className="max-w-5xl">
             <p className="text-sm font-semibold uppercase tracking-wide text-accent-500">
               NACETEM Admissions
             </p>
@@ -38,7 +38,7 @@ export function ProgrammesPage() {
             </p>
           </div>
 
-          <div className="grid content-start gap-4 sm:grid-cols-2 lg:grid-cols-1">
+          <div className="mt-10 grid max-w-5xl gap-4 sm:grid-cols-2">
             <div className="rounded border border-white/15 bg-white/10 p-5 backdrop-blur">
               <Sparkles className="h-6 w-6 text-accent-500" aria-hidden="true" />
               <p className="mt-4 text-sm font-semibold uppercase tracking-wide text-white/70">

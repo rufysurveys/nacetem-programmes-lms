@@ -6,6 +6,7 @@ import { CertificatesAdminPage } from '../pages/admin/CertificatesAdminPage';
 import { FinancePaymentsPage } from '../pages/admin/FinancePaymentsPage';
 import { LmsAdminPage } from '../pages/admin/LmsAdminPage';
 import { ProgrammesAdminPage } from '../pages/admin/ProgrammesAdminPage';
+import { ProfilePage } from '../pages/account/ProfilePage';
 import { ApplicantDashboardPage } from '../pages/applicant/ApplicantDashboardPage';
 import { EnrollmentPaymentPage } from '../pages/applicant/EnrollmentPaymentPage';
 import { TuitionReceiptPage } from '../pages/applicant/TuitionReceiptPage';
@@ -66,6 +67,14 @@ export const router = createBrowserRouter([
           <AuthRedirect>
             <RegisterPage />
           </AuthRedirect>
+        ),
+      },
+      {
+        path: 'profile',
+        element: (
+          <ProtectedRoute>
+            <ProfilePage />
+          </ProtectedRoute>
         ),
       },
       {

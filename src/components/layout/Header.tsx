@@ -1,8 +1,7 @@
-import { GraduationCap, LogIn, LogOut, Moon, Sun } from 'lucide-react';
+import { LogIn, LogOut, Moon, Sun } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
-import { getRoleHome } from '../../lib/auth/roles';
 
 const navItems = [
   { label: 'Home', href: '/' },
@@ -17,6 +16,7 @@ export function Header() {
   const { isAuthenticated, loading, profile, signOut } = useAuth();
   const navigate = useNavigate();
   const [isDarkMode, setIsDarkMode] = useState(() => localStorage.getItem('theme') === 'dark');
+  const accountLabel = profile?.full_name || profile?.email || profile?.role || 'Account';
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDarkMode);
@@ -34,20 +34,18 @@ export function Header() {
         <div className="border-b border-white/30 bg-white/30 px-4 py-2 text-center text-xs font-semibold text-emerald-900 backdrop-blur-xl dark:border-slate-700/40 dark:bg-slate-900/40 dark:text-emerald-300 sm:text-sm">
           Secure LMS access after verified tuition payment
         </div>
-        <div className="border-b border-white/50 bg-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-xl md:backdrop-blur-2xl dark:border-slate-700/50 dark:bg-slate-900/40 dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)]">
+        <div className="border-b border-white/50 bg-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-xl dark:border-slate-700/50 dark:bg-slate-900/40 dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)] md:backdrop-blur-2xl">
           <div className="mx-auto grid max-w-7xl gap-4 px-4 py-4 sm:px-6 lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:px-8">
-            <NavLink to="/" className="flex items-center gap-3 justify-self-start">
-              <span className="grid h-11 w-11 place-items-center rounded-xl bg-emerald-700 text-white shadow-sm dark:bg-emerald-600">
-                <GraduationCap className="h-6 w-6" aria-hidden="true" />
-              </span>
-              <span>
-                <span className="block text-base font-extrabold tracking-tight text-slate-900 dark:text-white">
-                  NACETEM
-                </span>
-                <span className="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                  Programmes LMS
-                </span>
-              </span>
+            <NavLink
+              to="/"
+              className="inline-flex w-fit items-center justify-self-start rounded px-1 py-1"
+              aria-label="NACETEM Digital Academy home"
+            >
+              <img
+                src="/images/nda-icon-transparent.png"
+                alt="NACETEM Digital Academy"
+                className="h-16 w-auto max-w-[260px] object-contain sm:h-20"
+              />
             </NavLink>
 
             <nav className="flex flex-wrap items-center gap-1 justify-self-center text-sm font-semibold">
@@ -73,10 +71,10 @@ export function Header() {
               {isAuthenticated ? (
                 <>
                   <NavLink
-                    to={getRoleHome(profile?.role)}
-                    className="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition-all duration-200 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 active:scale-95 dark:border-slate-700 dark:text-slate-300 dark:hover:border-emerald-500/50 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-300 dark:focus:ring-offset-slate-900"
+                    to="/profile"
+                    className="rounded-full border border-white/50 bg-white/40 px-4 py-2 text-sm font-semibold text-slate-700 shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-xl transition-all duration-200 hover:border-emerald-300 hover:bg-white/60 hover:text-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 active:scale-95 dark:border-slate-700/50 dark:bg-slate-900/40 dark:text-slate-300 dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)] dark:hover:border-emerald-500/50 dark:hover:bg-slate-800/50 dark:hover:text-emerald-300 dark:focus:ring-offset-slate-900"
                   >
-                    {profile?.role ?? 'Account'}
+                    {accountLabel}
                   </NavLink>
                   <button
                     type="button"

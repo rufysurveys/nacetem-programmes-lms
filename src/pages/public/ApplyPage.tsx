@@ -40,8 +40,44 @@ const documentRequirements = [
   { key: 'nysc_certificate', label: 'NYSC certificate or exemption, if applicable' },
 ];
 
+const requiredFormFields: Array<keyof ApplicationFormData> = [
+  'first_name',
+  'last_name',
+  'phone',
+  'address',
+  'highest_qualification',
+  'institution',
+  'graduation_year',
+  'statement_of_purpose',
+];
+
+const requiredDocumentKeys = documentRequirements
+  .filter((requirement) => requirement.key !== 'nysc_certificate')
+  .map((requirement) => requirement.key);
+
 function mergeFormData(data: unknown): ApplicationFormData {
   return { ...emptyFormData, ...(data as Partial<ApplicationFormData>) };
+}
+
+function RequiredBadge({ placement = 'center' }: { placement?: 'center' | 'top' }) {
+  return (
+    <span
+      className={[
+        'pointer-events-none absolute right-3 rounded bg-red-600 px-2 py-1 text-xs font-bold uppercase tracking-wide text-white shadow-sm',
+        placement === 'top' ? 'top-4' : 'top-1/2 -translate-y-1/2',
+      ].join(' ')}
+    >
+      required
+    </span>
+  );
+}
+
+function RequiredUploadMessage() {
+  return (
+    <span className="mt-3 inline-flex rounded bg-red-600 px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-white shadow-sm">
+      required
+    </span>
+  );
 }
 
 export function ApplyPage() {
@@ -57,7 +93,10 @@ export function ApplyPage() {
   const [submitting, setSubmitting] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [attemptedReference, setAttemptedReference] = useState<string | null>(null);
+  const [validationAttempted, setValidationAttempted] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [draftMessage, setDraftMessage] = useState<string | null>(null);
+  const [draftMessageVisible, setDraftMessageVisible] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const existingDocumentTypes = useMemo(
@@ -141,6 +180,27 @@ export function ApplyPage() {
     verifyReference(reference);
   }, [application?.documents, attemptedReference, searchParams, setSearchParams, verifying]);
 
+  useEffect(() => {
+    if (!draftMessage) {
+      return;
+    }
+
+    setDraftMessageVisible(true);
+
+    const fadeTimer = window.setTimeout(() => {
+      setDraftMessageVisible(false);
+    }, 9500);
+
+    const clearTimer = window.setTimeout(() => {
+      setDraftMessage(null);
+    }, 10000);
+
+    return () => {
+      window.clearTimeout(fadeTimer);
+      window.clearTimeout(clearTimer);
+    };
+  }, [draftMessage]);
+
   function updateField<Key extends keyof ApplicationFormData>(key: Key, value: ApplicationFormData[Key]) {
     setFormData((current) => ({ ...current, [key]: value }));
   }
@@ -150,6 +210,31 @@ export function ApplyPage() {
       ...current,
       [documentType]: event.target.files?.[0] ?? null,
     }));
+  }
+
+  function isFieldMissing(field: keyof ApplicationFormData) {
+    return formData[field].trim().length === 0;
+  }
+
+  function isRequiredDocumentMissing(documentType: string) {
+    return !files[documentType] && !existingDocumentTypes.has(documentType);
+  }
+
+  function shouldShowFieldRequired(field: keyof ApplicationFormData) {
+    return validationAttempted && isFieldMissing(field);
+  }
+
+  function shouldShowDocumentRequired(documentType: string) {
+    return validationAttempted && requiredDocumentKeys.includes(documentType) && isRequiredDocumentMissing(documentType);
+  }
+
+  function validateApplicationRequirements() {
+    const hasMissingFields = requiredFormFields.some((field) => isFieldMissing(field));
+    const hasMissingDocuments = requiredDocumentKeys.some((documentType) =>
+      isRequiredDocumentMissing(documentType),
+    );
+
+    return !hasMissingFields && !hasMissingDocuments;
   }
 
   async function saveDraft() {
@@ -194,10 +279,11 @@ export function ApplyPage() {
     setSaving(true);
     setError(null);
     setMessage(null);
+    setDraftMessage(null);
 
     try {
       await saveDraft();
-      setMessage('Draft saved. You can return to complete payment later.');
+      setDraftMessage('Draft saved. You can return to complete payment later.');
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : 'Unable to save draft.');
     } finally {
@@ -206,11 +292,17 @@ export function ApplyPage() {
   }
 
   async function handleSubmitAndPay() {
+    setValidationAttempted(true);
     setSubmitting(true);
     setError(null);
     setMessage(null);
+    setDraftMessage(null);
 
     try {
+      if (!validateApplicationRequirements()) {
+        throw new Error('Please complete all required application fields and uploads.');
+      }
+
       const savedApplication = await saveDraft();
       const missingDocuments = documentRequirements.filter(
         (requirement) =>
@@ -317,63 +409,99 @@ export function ApplyPage() {
           <div className="mt-5 grid gap-5 md:grid-cols-2">
             <label className="block">
               <span className="text-sm font-semibold text-slate-700">First name</span>
-              <input
-                value={formData.first_name}
-                onChange={(event) => updateField('first_name', event.target.value)}
-                disabled={locked}
-                required
-                className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100"
-              />
+              <span className="relative mt-2 block">
+                <input
+                  value={formData.first_name}
+                  onChange={(event) => updateField('first_name', event.target.value)}
+                  disabled={locked}
+                  className={[
+                    'w-full rounded border px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100',
+                    shouldShowFieldRequired('first_name')
+                      ? 'border-red-500 pr-28'
+                      : 'border-slate-300',
+                  ].join(' ')}
+                />
+                {shouldShowFieldRequired('first_name') ? <RequiredBadge /> : null}
+              </span>
             </label>
             <label className="block">
               <span className="text-sm font-semibold text-slate-700">Last name</span>
-              <input
-                value={formData.last_name}
-                onChange={(event) => updateField('last_name', event.target.value)}
-                disabled={locked}
-                required
-                className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100"
-              />
+              <span className="relative mt-2 block">
+                <input
+                  value={formData.last_name}
+                  onChange={(event) => updateField('last_name', event.target.value)}
+                  disabled={locked}
+                  className={[
+                    'w-full rounded border px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100',
+                    shouldShowFieldRequired('last_name') ? 'border-red-500 pr-28' : 'border-slate-300',
+                  ].join(' ')}
+                />
+                {shouldShowFieldRequired('last_name') ? <RequiredBadge /> : null}
+              </span>
             </label>
             <label className="block">
               <span className="text-sm font-semibold text-slate-700">Phone number</span>
-              <input
-                value={formData.phone}
-                onChange={(event) => updateField('phone', event.target.value)}
-                disabled={locked}
-                required
-                className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100"
-              />
+              <span className="relative mt-2 block">
+                <input
+                  value={formData.phone}
+                  onChange={(event) => updateField('phone', event.target.value)}
+                  disabled={locked}
+                  className={[
+                    'w-full rounded border px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100',
+                    shouldShowFieldRequired('phone') ? 'border-red-500 pr-28' : 'border-slate-300',
+                  ].join(' ')}
+                />
+                {shouldShowFieldRequired('phone') ? <RequiredBadge /> : null}
+              </span>
             </label>
             <label className="block">
               <span className="text-sm font-semibold text-slate-700">Highest qualification</span>
-              <input
-                value={formData.highest_qualification}
-                onChange={(event) => updateField('highest_qualification', event.target.value)}
-                disabled={locked}
-                required
-                className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100"
-              />
+              <span className="relative mt-2 block">
+                <input
+                  value={formData.highest_qualification}
+                  onChange={(event) => updateField('highest_qualification', event.target.value)}
+                  disabled={locked}
+                  className={[
+                    'w-full rounded border px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100',
+                    shouldShowFieldRequired('highest_qualification')
+                      ? 'border-red-500 pr-28'
+                      : 'border-slate-300',
+                  ].join(' ')}
+                />
+                {shouldShowFieldRequired('highest_qualification') ? <RequiredBadge /> : null}
+              </span>
             </label>
             <label className="block">
               <span className="text-sm font-semibold text-slate-700">Institution attended</span>
-              <input
-                value={formData.institution}
-                onChange={(event) => updateField('institution', event.target.value)}
-                disabled={locked}
-                required
-                className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100"
-              />
+              <span className="relative mt-2 block">
+                <input
+                  value={formData.institution}
+                  onChange={(event) => updateField('institution', event.target.value)}
+                  disabled={locked}
+                  className={[
+                    'w-full rounded border px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100',
+                    shouldShowFieldRequired('institution') ? 'border-red-500 pr-28' : 'border-slate-300',
+                  ].join(' ')}
+                />
+                {shouldShowFieldRequired('institution') ? <RequiredBadge /> : null}
+              </span>
             </label>
             <label className="block">
               <span className="text-sm font-semibold text-slate-700">Graduation year</span>
-              <input
-                value={formData.graduation_year}
-                onChange={(event) => updateField('graduation_year', event.target.value)}
-                disabled={locked}
-                required
-                className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100"
-              />
+              <span className="relative mt-2 block">
+                <input
+                  value={formData.graduation_year}
+                  onChange={(event) => updateField('graduation_year', event.target.value)}
+                  disabled={locked}
+                  className={[
+                    'w-full rounded border px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100',
+                    shouldShowFieldRequired('graduation_year')
+                      ? 'border-red-500 pr-28'
+                      : 'border-slate-300',
+                  ].join(' ')}
+                />
+                {shouldShowFieldRequired('graduation_year') ? <RequiredBadge /> : null}
+              </span>
             </label>
             <label className="block">
               <span className="text-sm font-semibold text-slate-700">Employment status</span>
@@ -396,25 +524,39 @@ export function ApplyPage() {
           </div>
           <label className="mt-5 block">
             <span className="text-sm font-semibold text-slate-700">Contact address</span>
-            <textarea
-              value={formData.address}
-              onChange={(event) => updateField('address', event.target.value)}
-              disabled={locked}
-              required
-              rows={3}
-              className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100"
-            />
+            <span className="relative mt-2 block">
+              <textarea
+                value={formData.address}
+                onChange={(event) => updateField('address', event.target.value)}
+                disabled={locked}
+                rows={3}
+                className={[
+                  'w-full rounded border px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100',
+                  shouldShowFieldRequired('address') ? 'border-red-500 pr-28' : 'border-slate-300',
+                ].join(' ')}
+              />
+              {shouldShowFieldRequired('address') ? <RequiredBadge placement="top" /> : null}
+            </span>
           </label>
           <label className="mt-5 block">
             <span className="text-sm font-semibold text-slate-700">Statement of purpose</span>
-            <textarea
-              value={formData.statement_of_purpose}
-              onChange={(event) => updateField('statement_of_purpose', event.target.value)}
-              disabled={locked}
-              required
-              rows={5}
-              className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100"
-            />
+            <span className="relative mt-2 block">
+              <textarea
+                value={formData.statement_of_purpose}
+                onChange={(event) => updateField('statement_of_purpose', event.target.value)}
+                disabled={locked}
+                rows={5}
+                className={[
+                  'w-full rounded border px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100',
+                  shouldShowFieldRequired('statement_of_purpose')
+                    ? 'border-red-500 pr-28'
+                    : 'border-slate-300',
+                ].join(' ')}
+              />
+              {shouldShowFieldRequired('statement_of_purpose') ? (
+                <RequiredBadge placement="top" />
+              ) : null}
+            </span>
           </label>
         </section>
 
@@ -439,6 +581,7 @@ export function ApplyPage() {
                     Uploaded
                   </span>
                 ) : null}
+                {shouldShowDocumentRequired(requirement.key) ? <RequiredUploadMessage /> : null}
               </label>
             ))}
           </div>
@@ -474,6 +617,16 @@ export function ApplyPage() {
               Applicant Dashboard
             </Link>
           </div>
+          {draftMessage ? (
+            <div
+              className={[
+                'mt-5 transition-opacity duration-500',
+                draftMessageVisible ? 'opacity-100' : 'opacity-0',
+              ].join(' ')}
+            >
+              <Alert tone="success">{draftMessage}</Alert>
+            </div>
+          ) : null}
         </section>
       </form>
     </PageShell>

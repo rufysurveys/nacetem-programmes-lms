@@ -23,7 +23,7 @@ body {
 }
 
 html.dark body {
-  background: #0f172a;
+  background: #020617;
   color: #cbd5e1;
 }
 
@@ -48,4 +48,23 @@ html.dark h4,
 html.dark h5,
 html.dark h6 {
   color: #ffffff;
+}
+
+:where(button, a[class*=" px-"], a[class^="px-"]):not(:disabled):not([aria-disabled="true"]) {
+  transition-property: transform, box-shadow, background-color, border-color, color, opacity;
+  transition-duration: 160ms;
+  transition-timing-function: ease;
+}
+
+:where(button, a[class*=" px-"], a[class^="px-"]):not(:disabled):not([aria-disabled="true"]):hover {
+  transform: translateY(-2px);
+}
+
+:where(button, a[class*=" px-"], a[class^="px-"]):not(:disabled):not([aria-disabled="true"]):active {
+  transform: translateY(-1px);
+}
+
+:where(button:disabled, button[aria-disabled="true"]) {
+  transform: none;
+  box-shadow: none;
 }
