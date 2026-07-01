@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { PlaceholderCard } from '../../components/ui/PlaceholderCard';
+import { useAuth } from '../../hooks/useAuth';
 
 const workflowCards = [
   {
@@ -17,6 +18,8 @@ const workflowCards = [
 ];
 
 export function HomePage() {
+  const { isAuthenticated } = useAuth();
+
   return (
     <section className="bg-white">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:px-8">
@@ -25,7 +28,7 @@ export function HomePage() {
             Admissions + Programmes + LMS
           </p>
           <h1 className="mt-4 text-4xl font-bold text-slate-950 sm:text-5xl">
-            NACETEM programme admissions and learning platform
+            Empowering Innovators Through Technology Management.
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-600">
             A modern foundation for programme landing pages, application review, verified
@@ -38,12 +41,14 @@ export function HomePage() {
             >
               View Programmes
             </Link>
-            <Link
-              to="/login"
-              className="rounded border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-            >
-              Login
-            </Link>
+            {!isAuthenticated ? (
+              <Link
+                to="/login"
+                className="rounded border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+              >
+                Login
+              </Link>
+            ) : null}
           </div>
         </div>
         <div className="grid gap-4">

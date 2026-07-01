@@ -50,10 +50,11 @@ export function RegisterPage() {
       eyebrow="Authentication"
       title="Register"
       description="Create an applicant account. New users receive the Applicant role by default."
+      align="center"
     >
       <form
         onSubmit={handleSubmit}
-        className="max-w-xl rounded border border-slate-200 bg-white p-6 shadow-soft"
+        className="w-full -translate-y-1 rounded border border-slate-200 bg-white p-6 text-left shadow-[0_24px_70px_rgba(15,23,42,0.12)]"
       >
         <div className="space-y-5">
           {authError ? <Alert tone="error">{authError}</Alert> : null}

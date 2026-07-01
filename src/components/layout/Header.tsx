@@ -1,39 +1,32 @@
-import { BookOpen, GraduationCap, LayoutDashboard, LogIn, LogOut } from 'lucide-react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { BookOpen, LayoutDashboard, LogIn } from 'lucide-react';
+import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
-import { getRoleHome } from '../../lib/auth/roles';
 
 const navItems = [
   { label: 'Home', href: '/' },
   { label: 'Programmes', href: '/programmes' },
   { label: 'Apply', href: '/apply/pgd-technology-management' },
-  { label: 'Applicant', href: '/applicant' },
   { label: 'Admin', href: '/admin' },
   { label: 'LMS', href: '/lms' },
 ];
 
 export function Header() {
-  const { isAuthenticated, loading, profile, signOut } = useAuth();
-  const navigate = useNavigate();
-
-  async function handleLogout() {
-    await signOut();
-    navigate('/', { replace: true });
-  }
+  const { isAuthenticated, profile } = useAuth();
+  const accountLabel = profile?.full_name || profile?.email || 'Account';
 
   return (
     <header className="border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
-        <NavLink to="/" className="flex items-center gap-3">
-          <span className="grid h-11 w-11 place-items-center rounded bg-brand-700 text-white">
-            <GraduationCap className="h-6 w-6" aria-hidden="true" />
-          </span>
-          <span>
-            <span className="block text-base font-bold tracking-wide">NACETEM</span>
-            <span className="block text-xs font-medium uppercase text-slate-500">
-              Programmes LMS
-            </span>
-          </span>
+        <NavLink
+          to="/"
+          className="inline-flex w-fit items-center rounded px-1 py-1"
+          aria-label="NACETEM Digital Academy home"
+        >
+          <img
+            src="/images/nda-icon-transparent.png"
+            alt="NACETEM Digital Academy"
+            className="h-20 w-auto max-w-[390px] object-contain sm:h-24"
+          />
         </NavLink>
 
         <nav className="flex flex-wrap items-center gap-2 text-sm font-medium">
@@ -52,23 +45,12 @@ export function Header() {
             </NavLink>
           ))}
           {isAuthenticated ? (
-            <>
-              <NavLink
-                to={getRoleHome(profile?.role)}
-                className="rounded border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-              >
-                {profile?.role ?? 'Account'}
-              </NavLink>
-              <button
-                type="button"
-                onClick={handleLogout}
-                disabled={loading}
-                className="inline-flex items-center gap-2 rounded bg-brand-700 px-4 py-2 text-white transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                <LogOut className="h-4 w-4" aria-hidden="true" />
-                Logout
-              </button>
-            </>
+            <NavLink
+              to="/profile"
+              className="rounded border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+            >
+              {accountLabel}
+            </NavLink>
           ) : (
             <NavLink
               to="/login"
