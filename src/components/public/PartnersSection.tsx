@@ -74,7 +74,7 @@ export function PartnersSection({ compact = false }: PartnersSectionProps) {
         </div>
 
         {!compact ? (
-          <div className="mt-8 overflow-hidden border-y border-brand-900 bg-[linear-gradient(90deg,rgba(88,8,18,0.72),#06342e_18%,#06342e_82%,rgba(88,8,18,0.72))] py-6">
+          <div className="mt-8 overflow-hidden py-6">
             <div className="partner-marquee flex w-max items-stretch gap-14">
               {[...partnerLogos, ...partnerLogos].map((partner, index) => (
                 <article
