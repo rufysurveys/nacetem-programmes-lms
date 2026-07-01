@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { PartnersSection } from '../../components/public/PartnersSection';
 import { PlaceholderCard } from '../../components/ui/PlaceholderCard';
 import { useAuth } from '../../hooks/useAuth';
 
@@ -57,6 +58,8 @@ export function HomePage() {
           ))}
         </div>
       </div>
+
+      <PartnersSection />
     </section>
   );
 }

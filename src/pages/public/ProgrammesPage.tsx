@@ -1,5 +1,6 @@
 import { ArrowRight, Clock, CreditCard, GraduationCap, MapPinned, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { PartnersSection } from '../../components/public/PartnersSection';
 import { Alert } from '../../components/ui/Alert';
 import { LoadingState } from '../../components/ui/LoadingState';
 import { usePublishedProgrammes } from '../../hooks/useProgrammes';
@@ -135,6 +136,8 @@ export function ProgrammesPage() {
           </div>
         )}
       </section>
+
+      <PartnersSection compact />
     </>
   );
 }

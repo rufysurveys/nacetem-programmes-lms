@@ -83,7 +83,7 @@ export function LoginPage() {
           </button>
 
           <p className="text-sm text-slate-600">
-            New applicant?{' '}
+            New application?{' '}
             <Link to="/register" className="font-semibold text-brand-700 hover:text-brand-600">
               Create an account
             </Link>
