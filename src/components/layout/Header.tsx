@@ -1,18 +1,24 @@
 import { BookOpen, LayoutDashboard, LogIn } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
+import { isAdminSectionRole } from '../../lib/auth/roles';
 
 const navItems = [
   { label: 'Home', href: '/' },
   { label: 'Programmes', href: '/programmes' },
-  { label: 'Apply', href: '/apply/pgd-technology-management' },
-  { label: 'Admin', href: '/admin' },
-  { label: 'LMS', href: '/lms' },
 ];
 
 export function Header() {
   const { isAuthenticated, profile } = useAuth();
   const accountLabel = profile?.full_name || profile?.email || 'Account';
+  const canSeeAdminSection = isAuthenticated && isAdminSectionRole(profile?.role);
+  const canSeeLmsSection = isAuthenticated && profile?.role === 'student';
+  const visibleNavItems = [
+    ...navItems,
+    ...(!isAuthenticated ? [{ label: 'Apply', href: '/apply/pgd-technology-management' }] : []),
+    ...(canSeeLmsSection ? [{ label: 'LMS', href: '/lms' }] : []),
+    ...(canSeeAdminSection ? [{ label: 'Admin', href: '/admin' }] : []),
+  ];
 
   return (
     <header className="border-b border-slate-200 bg-white/95 backdrop-blur">
@@ -30,7 +36,7 @@ export function Header() {
         </NavLink>
 
         <nav className="flex flex-wrap items-center gap-2 text-sm font-medium">
-          {navItems.map((item) => (
+          {visibleNavItems.map((item) => (
             <NavLink
               key={item.href}
               to={item.href}
@@ -62,19 +68,21 @@ export function Header() {
           )}
         </nav>
       </div>
-      <div className="border-t border-slate-100 bg-slate-50">
-        <div className="mx-auto flex max-w-7xl flex-wrap gap-4 px-4 py-2 text-xs font-medium text-slate-500 sm:px-6 lg:px-8">
-          <span className="inline-flex items-center gap-2">
-            <BookOpen className="h-4 w-4" aria-hidden="true" />
-            Admissions
-          </span>
-          <span className="inline-flex items-center gap-2">
-            <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
-            Programme CMS
-          </span>
-          <span>Secure LMS access after verified tuition payment</span>
+      {canSeeAdminSection ? (
+        <div className="border-t border-slate-100 bg-slate-50">
+          <div className="mx-auto flex max-w-7xl flex-wrap gap-4 px-4 py-2 text-xs font-medium text-slate-500 sm:px-6 lg:px-8">
+            <span className="inline-flex items-center gap-2">
+              <BookOpen className="h-4 w-4" aria-hidden="true" />
+              Admissions
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
+              Programme CMS
+            </span>
+            <span>Secure LMS access after verified tuition payment</span>
+          </div>
         </div>
-      </div>
+      ) : null}
     </header>
   );
 }
