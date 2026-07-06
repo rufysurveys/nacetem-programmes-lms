@@ -28,9 +28,6 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50">
-      <div className="border-b border-white/30 bg-white/30 px-4 py-2 text-center text-xs font-semibold text-emerald-900 backdrop-blur-xl dark:border-slate-700/40 dark:bg-slate-900/40 dark:text-emerald-300 sm:text-sm">
-        Secure LMS access after verified tuition payment
-      </div>
       <div className="border-b border-white/50 bg-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-xl dark:border-slate-700/50 dark:bg-slate-900/40 dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)] md:backdrop-blur-2xl">
         <div className="mx-auto grid max-w-7xl gap-4 px-4 py-4 sm:px-6 lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:px-8">
           <NavLink
@@ -107,7 +104,6 @@ export function Header() {
               <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
               Programme CMS
             </span>
-            <span>Secure LMS access after verified tuition payment</span>
           </div>
         </div>
       ) : null}
