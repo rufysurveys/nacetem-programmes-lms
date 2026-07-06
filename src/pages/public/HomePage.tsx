@@ -9,6 +9,7 @@ import {
   Handshake,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { PartnersSection } from '../../components/public/PartnersSection';
 import { PlaceholderCard } from '../../components/ui/PlaceholderCard';
 import { useAuth } from '../../hooks/useAuth';
 
@@ -193,6 +194,8 @@ export function HomePage() {
           ))}
         </div>
       </section>
+
+      <PartnersSection />
 
       <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
         <div className="max-w-3xl">

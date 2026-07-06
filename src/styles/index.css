@@ -68,3 +68,20 @@ html.dark h6 {
   transform: none;
   box-shadow: none;
 }
+
+@keyframes partner-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.partner-marquee {
+  animation: partner-marquee 24s linear infinite;
+}
+
+.partner-marquee:hover {
+  animation-play-state: paused;
+}

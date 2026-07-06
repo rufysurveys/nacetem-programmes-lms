@@ -24,3 +24,11 @@ export function isAdmissionsReviewerRole(role?: UserRole | null) {
 export function isFinanceRole(role?: UserRole | null) {
   return role === 'super_admin' || role === 'finance_officer';
 }
+
+export function isAdminSectionRole(role?: UserRole | null) {
+  return (
+    isAdminRole(role) ||
+    isAdmissionsReviewerRole(role) ||
+    isFinanceRole(role)
+  );
+}
