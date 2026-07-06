@@ -31,11 +31,17 @@ type SectionHeadingProps = {
 function SectionHeading({ eyebrow, title, description }: SectionHeadingProps) {
   return (
     <div className="max-w-3xl">
-      <p className="text-sm font-semibold uppercase tracking-wide text-accent-600">{eyebrow}</p>
-      <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
+      <p className="text-sm font-semibold uppercase tracking-wide text-accent-600 dark:text-amber-300">
+        {eyebrow}
+      </p>
+      <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-4xl">
         {title}
       </h2>
-      {description ? <p className="mt-4 text-base leading-7 text-slate-600">{description}</p> : null}
+      {description ? (
+        <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">
+          {description}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -53,17 +59,21 @@ function ListPanel({ title, subtitle, icon, items }: ListPanelProps) {
   }
 
   return (
-    <section className="rounded border border-slate-200 bg-white p-6 shadow-soft">
+    <section className="rounded border border-slate-200 bg-white p-6 shadow-soft dark:border-slate-800 dark:bg-slate-900 dark:shadow-[0_18px_45px_rgba(0,0,0,0.22)]">
       <div className="flex items-start gap-4">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded bg-brand-50 text-brand-700">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded bg-brand-50 text-brand-700 dark:bg-brand-900/50 dark:text-emerald-200">
           {icon}
         </span>
         <div>
-          <h2 className="text-xl font-bold text-slate-950">{title}</h2>
-          {subtitle ? <p className="mt-1 text-sm leading-6 text-slate-500">{subtitle}</p> : null}
+          <h2 className="text-xl font-bold text-slate-950 dark:text-white">{title}</h2>
+          {subtitle ? (
+            <p className="mt-1 text-sm leading-6 text-slate-500 dark:text-slate-400">
+              {subtitle}
+            </p>
+          ) : null}
         </div>
       </div>
-      <ul className="mt-5 space-y-3 text-sm leading-6 text-slate-600">
+      <ul className="mt-5 space-y-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
         {items.map((item) => (
           <li key={item} className="flex gap-3">
             <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-accent-600" aria-hidden="true" />
@@ -83,11 +93,13 @@ type MetricCardProps = {
 
 function MetricCard({ icon, label, value }: MetricCardProps) {
   return (
-    <div className="rounded border border-white/15 bg-white p-5 text-slate-950 shadow-soft">
-      <span className="grid h-11 w-11 place-items-center rounded bg-brand-50 text-brand-700">
+    <div className="rounded border border-white/15 bg-white p-5 text-slate-950 shadow-soft dark:border-white/10 dark:bg-slate-900 dark:text-white dark:shadow-[0_18px_45px_rgba(0,0,0,0.22)]">
+      <span className="grid h-11 w-11 place-items-center rounded bg-brand-50 text-brand-700 dark:bg-brand-900/50 dark:text-emerald-200">
         {icon}
       </span>
-      <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</p>
+      <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+        {label}
+      </p>
       <p className="mt-1 text-lg font-bold leading-7">{value}</p>
     </div>
   );
@@ -193,23 +205,26 @@ export function ProgrammeDetailsPage() {
         </div>
       </section>
 
-      <section className="bg-white">
+      <section className="bg-white dark:bg-slate-950">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[0.82fr_1.18fr] lg:px-8">
           <SectionHeading
             eyebrow="Programme Overview"
             title={programme.title}
             description={programme.positioning}
           />
-          <div className="space-y-6 text-base leading-8 text-slate-600">
+          <div className="space-y-6 text-base leading-8 text-slate-600 dark:text-slate-300">
             <p>{programme.overview || programme.description}</p>
             {programme.learning_outcomes.length > 0 ? (
-              <div className="rounded border border-brand-100 bg-brand-50 p-5">
-                <p className="text-sm font-semibold uppercase tracking-wide text-brand-700">
+              <div className="rounded border border-brand-100 bg-brand-50 p-5 dark:border-emerald-500/20 dark:bg-emerald-500/10">
+                <p className="text-sm font-semibold uppercase tracking-wide text-brand-700 dark:text-emerald-300">
                   Key Objectives
                 </p>
                 <ul className="mt-4 grid gap-3">
                   {programme.learning_outcomes.map((outcome) => (
-                    <li key={outcome} className="flex gap-3 text-sm leading-6 text-brand-900/80">
+                    <li
+                      key={outcome}
+                      className="flex gap-3 text-sm leading-6 text-brand-900/80 dark:text-emerald-50"
+                    >
                       <BadgeCheck className="mt-0.5 h-5 w-5 shrink-0 text-accent-600" aria-hidden="true" />
                       <span>{outcome}</span>
                     </li>
@@ -222,7 +237,7 @@ export function ProgrammeDetailsPage() {
       </section>
 
       {programme.why_choose.length > 0 ? (
-        <section className="bg-slate-50">
+        <section className="bg-slate-50 dark:bg-slate-900/50">
           <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
             <SectionHeading
               eyebrow="Why Choose This Programme"
@@ -230,9 +245,14 @@ export function ProgrammeDetailsPage() {
             />
             <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {programme.why_choose.map((reason) => (
-                <article key={reason} className="rounded border border-slate-200 bg-white p-5 shadow-soft">
+                <article
+                  key={reason}
+                  className="rounded border border-slate-200 bg-white p-5 shadow-soft dark:border-slate-800 dark:bg-slate-900 dark:shadow-[0_18px_45px_rgba(0,0,0,0.22)]"
+                >
                   <Sparkles className="h-6 w-6 text-accent-600" aria-hidden="true" />
-                  <p className="mt-4 text-sm font-semibold leading-6 text-slate-800">{reason}</p>
+                  <p className="mt-4 text-sm font-semibold leading-6 text-slate-800 dark:text-slate-200">
+                    {reason}
+                  </p>
                 </article>
               ))}
             </div>
@@ -260,19 +280,21 @@ export function ProgrammeDetailsPage() {
             icon={<BookOpenCheck className="h-5 w-5" aria-hidden="true" />}
             items={programme.graduation_requirements}
           />
-          <section className="rounded border border-slate-200 bg-white p-6 shadow-soft">
+          <section className="rounded border border-slate-200 bg-white p-6 shadow-soft dark:border-slate-800 dark:bg-slate-900 dark:shadow-[0_18px_45px_rgba(0,0,0,0.22)]">
             <div className="flex items-start gap-4">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded bg-brand-50 text-brand-700">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded bg-brand-50 text-brand-700 dark:bg-brand-900/50 dark:text-emerald-200">
                 <BriefcaseBusiness className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
-                <h2 className="text-xl font-bold text-slate-950">Career/Professional Value</h2>
-                <p className="mt-1 text-sm leading-6 text-slate-500">
+                <h2 className="text-xl font-bold text-slate-950 dark:text-white">
+                  Career/Professional Value
+                </h2>
+                <p className="mt-1 text-sm leading-6 text-slate-500 dark:text-slate-400">
                   Where this programme can strengthen your professional path.
                 </p>
               </div>
             </div>
-            <p className="mt-5 text-sm leading-7 text-slate-600">
+            <p className="mt-5 text-sm leading-7 text-slate-600 dark:text-slate-300">
               {programme.professional_value}
             </p>
           </section>
@@ -280,24 +302,24 @@ export function ProgrammeDetailsPage() {
       </section>
 
       {programme.curriculum_highlights.length > 0 ? (
-        <section className="bg-white">
+        <section className="bg-white dark:bg-slate-950">
           <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
             <SectionHeading
               eyebrow="Curriculum Highlights"
               title="Organized by semester and learning focus"
               description="Course details are presented in expandable groups for easier review."
             />
-            <div className="mt-8 divide-y divide-slate-200 rounded border border-slate-200 bg-white shadow-soft">
+            <div className="mt-8 divide-y divide-slate-200 rounded border border-slate-200 bg-white shadow-soft dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900 dark:shadow-[0_18px_45px_rgba(0,0,0,0.22)]">
               {programme.curriculum_highlights.map((section, index) => (
                 <details key={section.title} className="group p-5" open={index === 0}>
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-semibold text-slate-950">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-semibold text-slate-950 dark:text-white">
                     <span className="inline-flex items-center gap-3">
-                      <Layers3 className="h-5 w-5 text-brand-700" aria-hidden="true" />
+                      <Layers3 className="h-5 w-5 text-brand-700 dark:text-emerald-300" aria-hidden="true" />
                       {section.title}
                     </span>
                     <span className="text-sm text-accent-600 transition group-open:rotate-45">+</span>
                   </summary>
-                  <ul className="mt-5 grid gap-3 text-sm leading-6 text-slate-600 md:grid-cols-2">
+                  <ul className="mt-5 grid gap-3 text-sm leading-6 text-slate-600 dark:text-slate-300 md:grid-cols-2">
                     {section.items.map((item) => (
                       <li key={item} className="flex gap-3">
                         <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-accent-600" aria-hidden="true" />
@@ -313,7 +335,7 @@ export function ProgrammeDetailsPage() {
       ) : null}
 
       {programme.application_process.length > 0 ? (
-        <section className="bg-slate-100">
+        <section className="bg-slate-100 dark:bg-slate-900/60">
           <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
             <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
               <SectionHeading
@@ -332,11 +354,16 @@ export function ProgrammeDetailsPage() {
 
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
               {programme.application_process.map((step, index) => (
-                <article key={step} className="rounded border border-slate-200 bg-white p-5 shadow-soft">
+                <article
+                  key={step}
+                  className="rounded border border-slate-200 bg-white p-5 shadow-soft dark:border-slate-800 dark:bg-slate-900 dark:shadow-[0_18px_45px_rgba(0,0,0,0.22)]"
+                >
                   <span className="grid h-10 w-10 place-items-center rounded bg-brand-700 text-sm font-bold text-white">
                     {index + 1}
                   </span>
-                  <p className="mt-4 text-sm font-semibold leading-6 text-slate-800">{step}</p>
+                  <p className="mt-4 text-sm font-semibold leading-6 text-slate-800 dark:text-slate-200">
+                    {step}
+                  </p>
                 </article>
               ))}
             </div>
@@ -345,13 +372,15 @@ export function ProgrammeDetailsPage() {
       ) : null}
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-6 rounded border border-brand-100 bg-brand-50 p-6 lg:grid-cols-[1fr_0.85fr] lg:p-8">
+        <div className="grid gap-6 rounded border border-brand-100 bg-brand-50 p-6 dark:border-emerald-500/20 dark:bg-emerald-500/10 lg:grid-cols-[1fr_0.85fr] lg:p-8">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-wide text-accent-600">
+            <p className="text-sm font-semibold uppercase tracking-wide text-accent-600 dark:text-amber-300">
               Fees & Application Information
             </p>
-            <h2 className="mt-3 text-3xl font-bold text-brand-900">Apply with clarity.</h2>
-            <p className="mt-4 text-sm leading-7 text-brand-900/75">
+            <h2 className="mt-3 text-3xl font-bold text-brand-900 dark:text-white">
+              Apply with clarity.
+            </h2>
+            <p className="mt-4 text-sm leading-7 text-brand-900/75 dark:text-emerald-50">
               {programme.application_processing_time} LMS access is granted only after admission
               acceptance, enrollment completion, and verified tuition payment.
             </p>
@@ -374,18 +403,24 @@ export function ProgrammeDetailsPage() {
       {programme.faqs.length > 0 ? (
         <section className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="mb-6 text-center">
-            <HelpCircle className="mx-auto h-8 w-8 text-brand-700" aria-hidden="true" />
-            <p className="mt-3 text-sm font-semibold uppercase tracking-wide text-accent-600">FAQ</p>
-            <h2 className="mt-2 text-3xl font-bold text-slate-950">Questions applicants ask</h2>
+            <HelpCircle className="mx-auto h-8 w-8 text-brand-700 dark:text-emerald-300" aria-hidden="true" />
+            <p className="mt-3 text-sm font-semibold uppercase tracking-wide text-accent-600 dark:text-amber-300">
+              FAQ
+            </p>
+            <h2 className="mt-2 text-3xl font-bold text-slate-950 dark:text-white">
+              Questions applicants ask
+            </h2>
           </div>
-          <div className="divide-y divide-slate-200 rounded border border-slate-200 bg-white shadow-soft">
+          <div className="divide-y divide-slate-200 rounded border border-slate-200 bg-white shadow-soft dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900 dark:shadow-[0_18px_45px_rgba(0,0,0,0.22)]">
             {programme.faqs.map((faq) => (
               <details key={faq.question} className="group p-5">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-semibold text-slate-900">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-semibold text-slate-900 dark:text-white">
                   {faq.question}
-                  <BadgeCheck className="h-5 w-5 shrink-0 text-brand-700" aria-hidden="true" />
+                  <BadgeCheck className="h-5 w-5 shrink-0 text-brand-700 dark:text-emerald-300" aria-hidden="true" />
                 </summary>
-                <p className="mt-3 text-sm leading-6 text-slate-600">{faq.answer}</p>
+                <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                  {faq.answer}
+                </p>
               </details>
             ))}
           </div>

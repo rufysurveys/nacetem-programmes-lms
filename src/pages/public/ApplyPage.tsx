@@ -55,6 +55,19 @@ const requiredDocumentKeys = documentRequirements
   .filter((requirement) => requirement.key !== 'nysc_certificate')
   .map((requirement) => requirement.key);
 
+const panelClassName =
+  'rounded border border-slate-200 bg-white p-5 shadow-soft dark:border-slate-800 dark:bg-slate-900 dark:shadow-[0_18px_45px_rgba(0,0,0,0.22)]';
+
+const labelClassName = 'text-sm font-semibold text-slate-700 dark:text-slate-200';
+
+const fieldBaseClassName =
+  'w-full rounded border bg-white px-4 py-3 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100 disabled:text-slate-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-500 dark:focus:ring-brand-500/20 dark:disabled:bg-slate-800 dark:disabled:text-slate-500';
+
+const fieldDefaultBorderClassName = 'border-slate-300 dark:border-slate-700';
+
+const secondaryButtonClassName =
+  'rounded border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800';
+
 function mergeFormData(data: unknown): ApplicationFormData {
   return { ...emptyFormData, ...(data as Partial<ApplicationFormData>) };
 }
@@ -370,27 +383,29 @@ export function ApplyPage() {
           <Alert>Verifying your payment reference. Please keep this page open.</Alert>
         ) : null}
 
-        <section className="rounded border border-brand-100 bg-brand-50 p-5">
+        <section className="rounded border border-brand-100 bg-brand-50 p-5 dark:border-emerald-500/20 dark:bg-emerald-500/10">
           <div className="grid gap-4 md:grid-cols-3">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">
+              <p className="text-xs font-semibold uppercase tracking-wide text-brand-700 dark:text-emerald-300">
                 Selected Programme
               </p>
-              <p className="mt-1 text-sm font-bold text-brand-900">{programme.title}</p>
+              <p className="mt-1 text-sm font-bold text-brand-900 dark:text-white">
+                {programme.title}
+              </p>
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">
+              <p className="text-xs font-semibold uppercase tracking-wide text-brand-700 dark:text-emerald-300">
                 Application Fee
               </p>
-              <p className="mt-1 text-sm font-bold text-brand-900">
+              <p className="mt-1 text-sm font-bold text-brand-900 dark:text-white">
                 {formatCurrency(programme.application_fee)}
               </p>
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">
+              <p className="text-xs font-semibold uppercase tracking-wide text-brand-700 dark:text-emerald-300">
                 Processing Time
               </p>
-              <p className="mt-1 text-sm font-bold text-brand-900">
+              <p className="mt-1 text-sm font-bold text-brand-900 dark:text-white">
                 Applications are processed within 5 to 10 business days.
               </p>
             </div>
@@ -404,126 +419,134 @@ export function ApplyPage() {
           </Alert>
         ) : null}
 
-        <section className="rounded border border-slate-200 bg-white p-5 shadow-soft">
-          <h2 className="text-xl font-bold text-slate-950">Applicant information</h2>
+        <section className={panelClassName}>
+          <h2 className="text-xl font-bold text-slate-950 dark:text-white">
+            Applicant information
+          </h2>
           <div className="mt-5 grid gap-5 md:grid-cols-2">
             <label className="block">
-              <span className="text-sm font-semibold text-slate-700">First name</span>
+              <span className={labelClassName}>First name</span>
               <span className="relative mt-2 block">
                 <input
                   value={formData.first_name}
                   onChange={(event) => updateField('first_name', event.target.value)}
                   disabled={locked}
                   className={[
-                    'w-full rounded border px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100',
+                    fieldBaseClassName,
                     shouldShowFieldRequired('first_name')
                       ? 'border-red-500 pr-28'
-                      : 'border-slate-300',
+                      : fieldDefaultBorderClassName,
                   ].join(' ')}
                 />
                 {shouldShowFieldRequired('first_name') ? <RequiredBadge /> : null}
               </span>
             </label>
             <label className="block">
-              <span className="text-sm font-semibold text-slate-700">Last name</span>
+              <span className={labelClassName}>Last name</span>
               <span className="relative mt-2 block">
                 <input
                   value={formData.last_name}
                   onChange={(event) => updateField('last_name', event.target.value)}
                   disabled={locked}
                   className={[
-                    'w-full rounded border px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100',
-                    shouldShowFieldRequired('last_name') ? 'border-red-500 pr-28' : 'border-slate-300',
+                    fieldBaseClassName,
+                    shouldShowFieldRequired('last_name')
+                      ? 'border-red-500 pr-28'
+                      : fieldDefaultBorderClassName,
                   ].join(' ')}
                 />
                 {shouldShowFieldRequired('last_name') ? <RequiredBadge /> : null}
               </span>
             </label>
             <label className="block">
-              <span className="text-sm font-semibold text-slate-700">Phone number</span>
+              <span className={labelClassName}>Phone number</span>
               <span className="relative mt-2 block">
                 <input
                   value={formData.phone}
                   onChange={(event) => updateField('phone', event.target.value)}
                   disabled={locked}
                   className={[
-                    'w-full rounded border px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100',
-                    shouldShowFieldRequired('phone') ? 'border-red-500 pr-28' : 'border-slate-300',
+                    fieldBaseClassName,
+                    shouldShowFieldRequired('phone')
+                      ? 'border-red-500 pr-28'
+                      : fieldDefaultBorderClassName,
                   ].join(' ')}
                 />
                 {shouldShowFieldRequired('phone') ? <RequiredBadge /> : null}
               </span>
             </label>
             <label className="block">
-              <span className="text-sm font-semibold text-slate-700">Highest qualification</span>
+              <span className={labelClassName}>Highest qualification</span>
               <span className="relative mt-2 block">
                 <input
                   value={formData.highest_qualification}
                   onChange={(event) => updateField('highest_qualification', event.target.value)}
                   disabled={locked}
                   className={[
-                    'w-full rounded border px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100',
+                    fieldBaseClassName,
                     shouldShowFieldRequired('highest_qualification')
                       ? 'border-red-500 pr-28'
-                      : 'border-slate-300',
+                      : fieldDefaultBorderClassName,
                   ].join(' ')}
                 />
                 {shouldShowFieldRequired('highest_qualification') ? <RequiredBadge /> : null}
               </span>
             </label>
             <label className="block">
-              <span className="text-sm font-semibold text-slate-700">Institution attended</span>
+              <span className={labelClassName}>Institution attended</span>
               <span className="relative mt-2 block">
                 <input
                   value={formData.institution}
                   onChange={(event) => updateField('institution', event.target.value)}
                   disabled={locked}
                   className={[
-                    'w-full rounded border px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100',
-                    shouldShowFieldRequired('institution') ? 'border-red-500 pr-28' : 'border-slate-300',
+                    fieldBaseClassName,
+                    shouldShowFieldRequired('institution')
+                      ? 'border-red-500 pr-28'
+                      : fieldDefaultBorderClassName,
                   ].join(' ')}
                 />
                 {shouldShowFieldRequired('institution') ? <RequiredBadge /> : null}
               </span>
             </label>
             <label className="block">
-              <span className="text-sm font-semibold text-slate-700">Graduation year</span>
+              <span className={labelClassName}>Graduation year</span>
               <span className="relative mt-2 block">
                 <input
                   value={formData.graduation_year}
                   onChange={(event) => updateField('graduation_year', event.target.value)}
                   disabled={locked}
                   className={[
-                    'w-full rounded border px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100',
+                    fieldBaseClassName,
                     shouldShowFieldRequired('graduation_year')
                       ? 'border-red-500 pr-28'
-                      : 'border-slate-300',
+                      : fieldDefaultBorderClassName,
                   ].join(' ')}
                 />
                 {shouldShowFieldRequired('graduation_year') ? <RequiredBadge /> : null}
               </span>
             </label>
             <label className="block">
-              <span className="text-sm font-semibold text-slate-700">Employment status</span>
+              <span className={labelClassName}>Employment status</span>
               <input
                 value={formData.employment_status}
                 onChange={(event) => updateField('employment_status', event.target.value)}
                 disabled={locked}
-                className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100"
+                className={`mt-2 ${fieldBaseClassName} ${fieldDefaultBorderClassName}`}
               />
             </label>
             <label className="block">
-              <span className="text-sm font-semibold text-slate-700">Employer</span>
+              <span className={labelClassName}>Employer</span>
               <input
                 value={formData.employer}
                 onChange={(event) => updateField('employer', event.target.value)}
                 disabled={locked}
-                className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100"
+                className={`mt-2 ${fieldBaseClassName} ${fieldDefaultBorderClassName}`}
               />
             </label>
           </div>
           <label className="mt-5 block">
-            <span className="text-sm font-semibold text-slate-700">Contact address</span>
+            <span className={labelClassName}>Contact address</span>
             <span className="relative mt-2 block">
               <textarea
                 value={formData.address}
@@ -531,15 +554,17 @@ export function ApplyPage() {
                 disabled={locked}
                 rows={3}
                 className={[
-                  'w-full rounded border px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100',
-                  shouldShowFieldRequired('address') ? 'border-red-500 pr-28' : 'border-slate-300',
+                  fieldBaseClassName,
+                  shouldShowFieldRequired('address')
+                    ? 'border-red-500 pr-28'
+                    : fieldDefaultBorderClassName,
                 ].join(' ')}
               />
               {shouldShowFieldRequired('address') ? <RequiredBadge placement="top" /> : null}
             </span>
           </label>
           <label className="mt-5 block">
-            <span className="text-sm font-semibold text-slate-700">Statement of purpose</span>
+            <span className={labelClassName}>Statement of purpose</span>
             <span className="relative mt-2 block">
               <textarea
                 value={formData.statement_of_purpose}
@@ -547,10 +572,10 @@ export function ApplyPage() {
                 disabled={locked}
                 rows={5}
                 className={[
-                  'w-full rounded border px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100',
+                  fieldBaseClassName,
                   shouldShowFieldRequired('statement_of_purpose')
                     ? 'border-red-500 pr-28'
-                    : 'border-slate-300',
+                    : fieldDefaultBorderClassName,
                 ].join(' ')}
               />
               {shouldShowFieldRequired('statement_of_purpose') ? (
@@ -560,24 +585,29 @@ export function ApplyPage() {
           </label>
         </section>
 
-        <section className="rounded border border-slate-200 bg-white p-5 shadow-soft">
-          <h2 className="text-xl font-bold text-slate-950">Supporting documents</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-500">
+        <section className={panelClassName}>
+          <h2 className="text-xl font-bold text-slate-950 dark:text-white">
+            Supporting documents
+          </h2>
+          <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">
             Upload PDF, JPG, PNG, DOC, or DOCX files. Each file should be 10MB or less.
           </p>
           <div className="mt-5 grid gap-5 md:grid-cols-2">
             {documentRequirements.map((requirement) => (
-              <label key={requirement.key} className="block rounded border border-slate-200 p-4">
-                <span className="text-sm font-semibold text-slate-700">{requirement.label}</span>
+              <label
+                key={requirement.key}
+                className="block rounded border border-slate-200 p-4 dark:border-slate-800 dark:bg-slate-950/40"
+              >
+                <span className={labelClassName}>{requirement.label}</span>
                 <input
                   type="file"
                   accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
                   onChange={(event) => updateFile(requirement.key, event)}
                   disabled={locked}
-                  className="mt-3 block w-full text-sm text-slate-600 file:mr-4 file:rounded file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-700"
+                  className="mt-3 block w-full text-sm text-slate-600 file:mr-4 file:rounded file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-700 dark:text-slate-300 dark:file:bg-brand-900/50 dark:file:text-emerald-200"
                 />
                 {existingDocumentTypes.has(requirement.key) ? (
-                  <span className="mt-2 block text-xs font-semibold text-emerald-700">
+                  <span className="mt-2 block text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                     Uploaded
                   </span>
                 ) : null}
@@ -587,9 +617,9 @@ export function ApplyPage() {
           </div>
         </section>
 
-        <section className="rounded border border-slate-200 bg-white p-5 shadow-soft">
-          <h2 className="text-xl font-bold text-slate-950">Application fee</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-600">
+        <section className={panelClassName}>
+          <h2 className="text-xl font-bold text-slate-950 dark:text-white">Application fee</h2>
+          <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
             Submit your application by paying the {formatCurrency(programme.application_fee)}
             application fee. Your application will only be marked submitted and paid after secure
             Paystack verification.
@@ -598,7 +628,7 @@ export function ApplyPage() {
             <button
               type="submit"
               disabled={saving || submitting || locked}
-              className="rounded border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+              className={secondaryButtonClassName}
             >
               {saving ? 'Saving...' : 'Save Draft'}
             </button>
@@ -612,7 +642,7 @@ export function ApplyPage() {
             </button>
             <Link
               to="/applicant"
-              className="rounded border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+              className={secondaryButtonClassName}
             >
               Applicant Dashboard
             </Link>

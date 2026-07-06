@@ -85,30 +85,46 @@ export function HomePage() {
 
   return (
     <div className="bg-transparent">
-      <section className="overflow-hidden">
+      <section className="relative overflow-hidden">
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,rgba(20,124,105,0.16),transparent_34%),linear-gradient(135deg,rgba(255,255,255,0.92),rgba(240,247,245,0.86)_48%,rgba(217,236,231,0.72))] dark:bg-[radial-gradient(circle_at_top_left,rgba(16,185,129,0.2),transparent_34%),linear-gradient(135deg,rgba(2,6,23,0.98),rgba(6,52,46,0.9)_54%,rgba(15,23,42,0.98))]" />
+        <div className="absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-t from-slate-50 to-transparent dark:from-slate-950" />
         <div className="mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[1.04fr_0.96fr] lg:items-center lg:px-8 lg:py-24">
           <div className="flex flex-col justify-center">
-            <span className="inline-flex w-fit rounded-full border border-amber-200 bg-amber-100 px-4 py-2 text-xs font-bold uppercase tracking-wide text-amber-800 shadow-sm dark:border-amber-500/50 dark:bg-amber-950/30 dark:text-amber-400 dark:shadow-[0_0_18px_rgba(245,158,11,0.16)]">
+            <span className="inline-flex w-fit rounded-full border border-amber-200 bg-amber-100 px-4 py-2 text-xs font-bold uppercase tracking-wide text-amber-800 shadow-sm dark:border-amber-400/50 dark:bg-amber-400/10 dark:text-amber-200 dark:shadow-[0_0_18px_rgba(245,158,11,0.16)]">
               Admissions + Programmes + LMS
             </span>
-            <h1 className="mt-6 max-w-3xl text-5xl font-extrabold leading-tight tracking-tight text-slate-900 dark:text-white sm:text-6xl">
+            <h1 className="mt-6 max-w-3xl text-5xl font-extrabold leading-tight text-slate-950 dark:text-white sm:text-6xl">
               NACETEM Programme Admissions and Learning Platform
             </h1>
-            <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-600 dark:text-slate-300">
+            <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-700 dark:text-slate-100">
               A modern foundation for programme landing pages, application review, verified
               enrollment, and student learning access.
             </p>
+            <div className="mt-7 grid max-w-2xl gap-3 sm:grid-cols-3">
+              {[
+                'Database-managed programmes',
+                'Secure admissions review',
+                'Verified LMS access',
+              ].map((item) => (
+                <span
+                  key={item}
+                  className="rounded-xl border border-white/60 bg-white/55 px-4 py-3 text-sm font-semibold text-slate-700 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/10 dark:text-slate-100"
+                >
+                  {item}
+                </span>
+              ))}
+            </div>
             <div className="mt-9 flex flex-wrap gap-3">
               <Link
                 to="/programmes"
-                className="rounded-xl bg-emerald-700 px-6 py-3 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-1 hover:bg-emerald-600 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 active:scale-95 dark:bg-emerald-600 dark:hover:bg-emerald-500 dark:focus:ring-offset-slate-900"
+                className="rounded-xl bg-emerald-700 px-6 py-3 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-1 hover:bg-emerald-600 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 active:scale-95 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400 dark:focus:ring-offset-slate-900"
               >
                 View Programmes
               </Link>
               {!isAuthenticated ? (
                 <Link
                   to="/login"
-                  className="rounded-xl border border-emerald-600 bg-white px-6 py-3 text-sm font-bold text-emerald-700 transition-all duration-200 hover:-translate-y-1 hover:bg-emerald-50 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 active:scale-95 dark:border-emerald-500 dark:bg-slate-900 dark:text-emerald-300 dark:hover:bg-slate-800 dark:hover:text-white dark:focus:ring-offset-slate-900"
+                  className="rounded-xl border border-emerald-600 bg-white px-6 py-3 text-sm font-bold text-emerald-700 transition-all duration-200 hover:-translate-y-1 hover:bg-emerald-50 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 active:scale-95 dark:border-emerald-300/70 dark:bg-white/10 dark:text-emerald-100 dark:hover:bg-white/15 dark:hover:text-white dark:focus:ring-offset-slate-900"
                 >
                   Login
                 </Link>
@@ -117,8 +133,9 @@ export function HomePage() {
           </div>
 
           <div className="relative">
-            <div className="relative rounded-2xl border border-white/50 bg-white/40 p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-xl dark:border-slate-700/50 dark:bg-slate-900/40 dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)] md:backdrop-blur-2xl">
-              <div className="rounded-xl border border-white/50 bg-white/40 p-4 shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-xl dark:border-slate-700/50 dark:bg-slate-900/40 dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)] md:backdrop-blur-2xl">
+            <div className="absolute -left-5 top-8 h-24 w-24 rounded-full bg-emerald-400/25 blur-2xl dark:bg-emerald-300/20" />
+            <div className="absolute -right-4 bottom-10 h-28 w-28 rounded-full bg-amber-300/25 blur-2xl dark:bg-amber-300/15" />
+            <div className="relative rounded-2xl border border-white/60 bg-white/55 p-5 shadow-[0_18px_55px_rgba(15,23,42,0.12)] backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/55 dark:shadow-[0_18px_55px_rgba(0,0,0,0.32)] md:backdrop-blur-2xl">
                 <div className="flex items-center justify-between border-b border-white/50 pb-4 dark:border-slate-700/50">
                   <div>
                     <p className="text-xs font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">
@@ -181,7 +198,6 @@ export function HomePage() {
                     );
                   })}
                 </div>
-              </div>
             </div>
           </div>
         </div>

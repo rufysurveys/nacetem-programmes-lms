@@ -43,33 +43,37 @@ export function LoginPage() {
     >
       <form
         onSubmit={handleSubmit}
-        className="w-full -translate-y-1 rounded border border-slate-200 bg-white p-6 text-left shadow-[0_24px_70px_rgba(15,23,42,0.12)]"
+        className="w-full -translate-y-1 rounded border border-slate-200 bg-white p-6 text-left shadow-[0_24px_70px_rgba(15,23,42,0.12)] dark:border-slate-700 dark:bg-slate-900 dark:shadow-[0_24px_70px_rgba(0,0,0,0.35)]"
       >
         <div className="space-y-5">
           {authError ? <Alert tone="error">{authError}</Alert> : null}
           {formError ? <Alert tone="error">{formError}</Alert> : null}
 
           <label className="block">
-            <span className="text-sm font-semibold text-slate-700">Email address</span>
+            <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+              Email address
+            </span>
             <input
               type="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               required
-              className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100"
+              className="mt-2 w-full rounded border border-slate-300 bg-white px-4 py-3 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-100 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-500 dark:focus:ring-brand-500/20"
               placeholder="you@example.com"
             />
           </label>
 
           <label className="block">
-            <span className="text-sm font-semibold text-slate-700">Password</span>
+            <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+              Password
+            </span>
             <input
               type="password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               required
               minLength={6}
-              className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100"
+              className="mt-2 w-full rounded border border-slate-300 bg-white px-4 py-3 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-100 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-500 dark:focus:ring-brand-500/20"
               placeholder="Enter your password"
             />
           </label>
@@ -82,9 +86,12 @@ export function LoginPage() {
             {submitting ? 'Signing in...' : 'Login'}
           </button>
 
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-slate-600 dark:text-slate-300">
             New application?{' '}
-            <Link to="/register" className="font-semibold text-brand-700 hover:text-brand-600">
+            <Link
+              to="/register"
+              className="font-semibold text-brand-700 hover:text-brand-600 dark:text-emerald-300 dark:hover:text-emerald-200"
+            >
               Create an account
             </Link>
           </p>

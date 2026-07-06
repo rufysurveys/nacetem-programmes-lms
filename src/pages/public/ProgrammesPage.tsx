@@ -68,9 +68,9 @@ export function ProgrammesPage() {
             {programmes.map((programme) => (
               <article
                 key={programme.id}
-                className="group flex h-full flex-col overflow-hidden rounded border border-slate-200 bg-white shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+                className="group flex h-full flex-col overflow-hidden rounded border border-slate-200 bg-white shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-slate-700 dark:bg-slate-900 dark:shadow-[0_18px_45px_rgba(0,0,0,0.22)]"
               >
-                <div className="relative aspect-[16/11] overflow-hidden bg-slate-100">
+                <div className="relative aspect-[16/11] overflow-hidden bg-slate-100 dark:bg-slate-800">
                   {getProgrammeImageUrl(programme) ? (
                     <img
                       src={getProgrammeImageUrl(programme) ?? ''}
@@ -78,7 +78,7 @@ export function ProgrammesPage() {
                       className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                     />
                   ) : (
-                    <div className="flex h-full items-center justify-center bg-brand-50 text-sm font-semibold text-brand-700">
+                    <div className="flex h-full items-center justify-center bg-brand-50 text-sm font-semibold text-brand-700 dark:bg-brand-900/40 dark:text-emerald-200">
                       NACETEM Programme
                     </div>
                   )}
@@ -88,29 +88,29 @@ export function ProgrammesPage() {
                 </div>
 
                 <div className="flex flex-1 flex-col p-6">
-                  <div className="flex flex-wrap gap-3 text-xs font-semibold text-slate-600">
-                    <span className="inline-flex items-center gap-2 rounded bg-slate-100 px-3 py-2">
+                  <div className="flex flex-wrap gap-3 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                    <span className="inline-flex items-center gap-2 rounded bg-slate-100 px-3 py-2 dark:bg-slate-800">
                       <Clock className="h-4 w-4 text-brand-700" aria-hidden="true" />
                       {programme.duration}
                     </span>
-                    <span className="inline-flex items-center gap-2 rounded bg-slate-100 px-3 py-2">
+                    <span className="inline-flex items-center gap-2 rounded bg-slate-100 px-3 py-2 dark:bg-slate-800">
                       <MapPinned className="h-4 w-4 text-brand-700" aria-hidden="true" />
                       {programme.study_mode}
                     </span>
-                    <span className="inline-flex items-center gap-2 rounded bg-slate-100 px-3 py-2">
+                    <span className="inline-flex items-center gap-2 rounded bg-slate-100 px-3 py-2 dark:bg-slate-800">
                       <CreditCard className="h-4 w-4 text-accent-600" aria-hidden="true" />
                       {formatCurrency(programme.application_fee)}
                     </span>
                   </div>
 
-                  <h2 className="mt-5 text-xl font-bold leading-7 text-slate-950">
+                  <h2 className="mt-5 text-xl font-bold leading-7 text-slate-950 dark:text-white">
                     {programme.title}
                   </h2>
-                  <p className="mt-3 line-clamp-4 text-sm leading-6 text-slate-600">
+                  <p className="mt-3 line-clamp-4 text-sm leading-6 text-slate-600 dark:text-slate-300">
                     {programme.hero_subheading || programme.description}
                   </p>
 
-                  <div className="mt-5 rounded bg-brand-50 p-4 text-sm leading-6 text-brand-900/75">
+                  <div className="mt-5 rounded bg-brand-50 p-4 text-sm leading-6 text-brand-900/75 dark:bg-brand-900/40 dark:text-emerald-100">
                     {programme.application_processing_time}
                   </div>
 
@@ -124,7 +124,7 @@ export function ProgrammesPage() {
                     </Link>
                     <Link
                       to={`/apply/${programme.slug}`}
-                      className="inline-flex items-center gap-2 rounded border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                      className="inline-flex items-center gap-2 rounded border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
                       <GraduationCap className="h-4 w-4" aria-hidden="true" />
                       Apply Now

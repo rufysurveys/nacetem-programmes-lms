@@ -1,4 +1,4 @@
-import { GraduationCap, ShieldAlert } from 'lucide-react';
+import { ShieldAlert } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const platformLinks = [
@@ -8,7 +8,10 @@ const platformLinks = [
   { label: 'LMS Login', href: '/lms' },
 ];
 
-const aboutNacetemUrl = import.meta.env.VITE_NACETEM_ABOUT_URL ?? 'http://localhost:3000/about';
+const aboutNacetemUrl =
+  import.meta.env.VITE_NACETEM_ABOUT_URL ?? 'https://nacetem.gov.ng/about';
+const grievanceUrl =
+  import.meta.env.VITE_NACETEM_GRIEVANCE_URL ?? 'https://nacetem.gov.ng/grievance-redress';
 
 const institutionLinks = [
   { label: 'About NACETEM', href: aboutNacetemUrl, external: true },
@@ -69,18 +72,15 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-12 md:grid-cols-4">
           <div>
-            <Link to="/" className="inline-flex items-center gap-3">
-              <span className="grid h-11 w-11 place-items-center rounded-xl bg-emerald-700 text-white dark:bg-emerald-600">
-                <GraduationCap className="h-6 w-6" aria-hidden="true" />
-              </span>
-              <span>
-                <span className="block text-base font-extrabold tracking-tight text-slate-900 dark:text-white">
-                  NACETEM
-                </span>
-                <span className="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                  Programmes LMS
-                </span>
-              </span>
+            <Link
+              to="/"
+              className="inline-flex w-fit rounded-xl bg-white/95 px-3 py-2 shadow-sm ring-1 ring-slate-200/70 transition hover:bg-white dark:bg-white dark:ring-white/70"
+            >
+              <img
+                src="/images/nda-icon-transparent.png"
+                alt="NACETEM Digital Academy"
+                className="h-16 w-auto max-w-[240px] object-contain"
+              />
             </Link>
             <p className="mt-5 max-w-xs text-sm leading-6 text-slate-600 dark:text-slate-300">
               Advancing science, technology, and innovation through verified learning.
@@ -160,7 +160,7 @@ export function Footer() {
               </a>
               <p>NACETEM Headquarters, Abuja, Nigeria</p>
               <a
-                href="http://localhost:3000/grievance-redress"
+                href={grievanceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center mt-4 px-5 py-2.5 text-sm font-semibold rounded-lg bg-amber-600 hover:bg-amber-700 dark:bg-amber-700 dark:hover:bg-amber-600 text-white shadow-md hover:shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
@@ -173,7 +173,7 @@ export function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col gap-4 border-t border-slate-200 pt-8 text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400 md:flex-row md:items-center md:justify-between">
-          <p>Â© 2026 National Centre for Technology Management. All rights reserved.</p>
+          <p>© 2026 National Centre for Technology Management. All rights reserved.</p>
           <div className="flex flex-wrap gap-4">
             {utilityLinks.map((link) => (
               <Link
@@ -190,3 +190,4 @@ export function Footer() {
     </footer>
   );
 }
+

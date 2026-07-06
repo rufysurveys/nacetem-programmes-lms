@@ -11,21 +11,14 @@ const partnerLogos = [
   {
     name: 'Obafemi Awolowo University',
     logoUrl: '/images/partners/oau-logo-transparent.png',
-    imageClassName: 'h-40',
-    slotClassName: 'min-w-96',
   },
   {
     name: 'Federal University of Technology, Minna',
     logoUrl: '/images/partners/fut-minna-transparent.png',
-    imageClassName: 'h-40',
-    slotClassName: 'min-w-96',
   },
   {
     name: 'ARCO Worldwide',
     logoUrl: '/images/partners/arco-worldwide-cropped.png',
-    imageClassName:
-      'h-44 scale-125 contrast-150 saturate-150 drop-shadow-[0_0_0.8px_rgba(15,23,42,0.85)]',
-    slotClassName: 'min-w-[30rem]',
   },
 ];
 
@@ -35,17 +28,17 @@ type PartnersSectionProps = {
 
 export function PartnersSection({ compact = false }: PartnersSectionProps) {
   return (
-    <section className="border-y border-slate-200 bg-slate-50">
+    <section className="border-y border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/60">
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
           <div>
             <p className="text-sm font-semibold uppercase tracking-wide text-accent-600">
               Partners
             </p>
-            <h2 className="mt-3 text-3xl font-bold text-slate-950">
+            <h2 className="mt-3 text-3xl font-bold text-slate-950 dark:text-white">
               Built with a network for technology leadership
             </h2>
-            <p className="mt-4 text-base leading-7 text-slate-600">
+            <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">
               NACETEM works across public institutions, academia, research, and industry to keep
               programme delivery connected to real development priorities.
             </p>
@@ -58,14 +51,18 @@ export function PartnersSection({ compact = false }: PartnersSectionProps) {
               return (
                 <article
                   key={partner.name}
-                  className="flex min-h-32 items-start gap-4 rounded border border-slate-200 bg-white p-5 shadow-sm"
+                  className="flex min-h-32 items-start gap-4 rounded border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
                 >
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded bg-brand-50 text-brand-700">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-emerald-200">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-slate-950">{partner.name}</h3>
-                    <p className="mt-2 text-sm leading-6 text-slate-600">{partner.focus}</p>
+                    <h3 className="text-base font-bold text-slate-950 dark:text-white">
+                      {partner.name}
+                    </h3>
+                    <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                      {partner.focus}
+                    </p>
                   </div>
                 </article>
               );
@@ -75,16 +72,16 @@ export function PartnersSection({ compact = false }: PartnersSectionProps) {
 
         {!compact ? (
           <div className="mt-8 overflow-hidden py-6">
-            <div className="partner-marquee flex w-max items-stretch gap-14">
+            <div className="partner-marquee flex w-max items-stretch gap-6">
               {[...partnerLogos, ...partnerLogos].map((partner, index) => (
                 <article
                   key={`${partner.name}-${index}`}
-                  className={`flex ${partner.slotClassName} items-center justify-center px-12 py-8`}
+                  className="flex h-24 min-w-60 items-center justify-center rounded-xl border border-slate-200 bg-white px-6 shadow-sm dark:border-slate-800 dark:bg-white"
                 >
                   <img
                     src={partner.logoUrl}
                     alt={`${partner.name} logo`}
-                    className={`${partner.imageClassName} w-full object-contain object-center`}
+                    className="h-16 w-48 object-contain object-center"
                   />
                 </article>
               ))}
