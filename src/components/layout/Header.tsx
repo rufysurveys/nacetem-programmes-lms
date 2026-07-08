@@ -4,6 +4,7 @@ import {
   LayoutDashboard,
   LogIn,
   LogOut,
+  ShieldCheck,
   UserCircle,
 } from 'lucide-react';
 import { NavLink, useNavigate } from 'react-router-dom';
@@ -115,6 +116,10 @@ export function Header() {
             <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 shadow-sm dark:border-slate-700 dark:bg-slate-900/60">
               <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
               Programme CMS
+            </span>
+            <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 shadow-sm dark:border-slate-700 dark:bg-slate-900/60">
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              Verified LMS access
             </span>
           </div>
         </div>
