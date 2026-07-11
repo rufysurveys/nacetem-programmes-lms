@@ -1,6 +1,10 @@
 import { supabase } from '../lib/supabase/client';
+import { isFinanceRole } from '../lib/auth/roles';
+import { getProgrammeImageUrl } from '../lib/utils/programmeImages';
+import type { UserRole } from '../types/auth';
 import type {
   LmsAdminCourse,
+  LmsAdminOverview,
   LmsCourse,
   LmsCourseProgress,
   LmsCourseWithModules,
@@ -10,6 +14,7 @@ import type {
   LmsQuiz,
   LmsQuizAttempt,
   LmsQuizQuestion,
+  LmsRecentActivityItem,
 } from '../types/lms';
 
 function requireSupabase() {
@@ -18,6 +23,19 @@ function requireSupabase() {
   }
 
   return supabase;
+}
+
+async function getCurrentUserId(client: ReturnType<typeof requireSupabase>) {
+  const {
+    data: { user },
+    error,
+  } = await client.auth.getUser();
+
+  if (error) {
+    throw error;
+  }
+
+  return user?.id ?? null;
 }
 
 function videoEmbedUrl(url: string) {
@@ -50,7 +68,7 @@ export async function getStudentCourses() {
   const { data: courses, error } = await client
     .from('lms_courses')
     .select(
-      'id,programme_id,title,description,is_published,sort_order,created_at,updated_at, programme:programmes(title), modules:lms_modules(id, lessons:lms_lessons(id))',
+      'id,programme_id,title,description,is_published,sort_order,created_at,updated_at,content_status, programme:programmes(title,slug,hero_image_url), modules:lms_modules(id, lessons:lms_lessons(id))',
     )
     .eq('is_published', true)
     .order('sort_order', { ascending: true });
@@ -59,19 +77,44 @@ export async function getStudentCourses() {
     throw error;
   }
 
-  const { data: completions, error: completionError } = await client
-    .from('lesson_completions')
-    .select('lesson_id');
+  const userId = await getCurrentUserId(client);
+  let completionsQuery = client.from('lesson_completions').select('lesson_id,completed_at');
+
+  // Scope to the signed-in learner explicitly rather than relying only on
+  // RLS to do it - admin/super_admin can read every learner's completion
+  // rows, and an unfiltered query here would otherwise attribute every
+  // student's progress to whichever staff member is viewing the page.
+  if (userId) {
+    completionsQuery = completionsQuery.eq('student_id', userId);
+  }
+
+  const { data: completions, error: completionError } = await completionsQuery;
 
   if (completionError) {
     throw completionError;
   }
 
-  const completedLessonIds = new Set((completions ?? []).map((completion) => completion.lesson_id));
+  const completedLessonMap = new Map<string, string>();
+  (completions ?? []).forEach((completion) => {
+    completedLessonMap.set(completion.lesson_id, completion.completed_at);
+  });
 
   return (courses ?? []).map((course) => {
     const modules = (course.modules ?? []) as Array<{ lessons?: Array<{ id: string }> }>;
     const lessons = modules.flatMap((module) => module.lessons ?? []);
+    const programme = course.programme as { title?: string; slug?: string; hero_image_url?: string | null } | null;
+    const resolvedImageUrl = programme?.slug
+      ? getProgrammeImageUrl({ slug: programme.slug, hero_image_url: programme.hero_image_url ?? null })
+      : (programme?.hero_image_url ?? null);
+    const lastActivityAt = lessons.reduce<string | null>((latest, lesson) => {
+      const completedAt = completedLessonMap.get(lesson.id);
+
+      if (!completedAt) {
+        return latest;
+      }
+
+      return !latest || completedAt > latest ? completedAt : latest;
+    }, null);
 
     return {
       id: course.id,
@@ -82,9 +125,13 @@ export async function getStudentCourses() {
       sort_order: course.sort_order,
       created_at: course.created_at,
       updated_at: course.updated_at,
-      programme_title: (course.programme as { title?: string } | null)?.title ?? 'Programme',
+      content_status: course.content_status,
+      programme_title: programme?.title ?? 'Programme',
+      programme_hero_image_url: resolvedImageUrl,
       total_lessons: lessons.length,
-      completed_lessons: lessons.filter((lesson) => completedLessonIds.has(lesson.id)).length,
+      completed_lessons: lessons.filter((lesson) => completedLessonMap.has(lesson.id)).length,
+      module_count: modules.length,
+      last_activity_at: lastActivityAt,
     };
   }) as LmsCourseProgress[];
 }
@@ -115,9 +162,17 @@ export async function getStudentCourseDetail(courseId: string) {
     }))
     .sort((a, b) => a.sort_order - b.sort_order);
 
-  const { data: completions, error: completionError } = await client
-    .from('lesson_completions')
-    .select('lesson_id');
+  const userId = await getCurrentUserId(client);
+  let completionsQuery = client.from('lesson_completions').select('lesson_id');
+
+  // Same reasoning as getStudentCourses(): scope explicitly to the
+  // signed-in user so an admin/super_admin previewing this course does not
+  // see every learner's completions merged into one set.
+  if (userId) {
+    completionsQuery = completionsQuery.eq('student_id', userId);
+  }
+
+  const { data: completions, error: completionError } = await completionsQuery;
 
   if (completionError) {
     throw completionError;
@@ -220,7 +275,7 @@ export async function getAdminLmsCourses() {
   const { data, error } = await client
     .from('lms_courses')
     .select(
-      'id,programme_id,title,description,is_published,sort_order,created_at,updated_at, programme:programmes(id,title), modules:lms_modules(id,course_id,title,description,sort_order,created_at,updated_at, lessons:lms_lessons(id,module_id,title,content,video_url,manual_file_name,manual_storage_path,sort_order,created_at,updated_at)), quizzes:lms_quizzes(id,course_id,title,pass_mark,is_published,created_at,updated_at, questions:lms_quiz_questions(id,quiz_id,question,options,points,sort_order,created_at))',
+      'id,programme_id,title,description,is_published,sort_order,created_at,updated_at,source,content_status,imported_at,legacy_reference, programme:programmes(id,title,slug,hero_image_url), modules:lms_modules(id,course_id,title,description,sort_order,created_at,updated_at, lessons:lms_lessons(id,module_id,title,content,video_url,manual_file_name,manual_storage_path,sort_order,created_at,updated_at)), quizzes:lms_quizzes(id,course_id,title,pass_mark,is_published,created_at,updated_at, questions:lms_quiz_questions(id,quiz_id,question,options,points,sort_order,created_at))',
     )
     .order('sort_order', { ascending: true });
 
@@ -446,4 +501,100 @@ export async function verifyCertificateCode(code: string) {
   }
 
   return data.certificate as LmsCertificate | null;
+}
+
+export async function getRecentLmsActivity(limit = 5) {
+  const client = requireSupabase();
+  const [{ data: completions, error: completionsError }, { data: attempts, error: attemptsError }] =
+    await Promise.all([
+      client
+        .from('lesson_completions')
+        .select('id,completed_at,lesson:lms_lessons(title)')
+        .order('completed_at', { ascending: false })
+        .limit(limit),
+      client
+        .from('lms_quiz_attempts')
+        .select('id,submitted_at,passed,quiz:lms_quizzes(title)')
+        .order('submitted_at', { ascending: false })
+        .limit(limit),
+    ]);
+
+  if (completionsError) {
+    throw completionsError;
+  }
+
+  if (attemptsError) {
+    throw attemptsError;
+  }
+
+  const completionItems: LmsRecentActivityItem[] = (completions ?? []).map((completion) => ({
+    type: 'lesson_completed',
+    id: completion.id,
+    occurredAt: completion.completed_at,
+    lessonTitle: (completion.lesson as { title?: string } | null)?.title ?? 'Lesson',
+  }));
+
+  const attemptItems: LmsRecentActivityItem[] = (attempts ?? []).map((attempt) => ({
+    type: 'quiz_attempt',
+    id: attempt.id,
+    occurredAt: attempt.submitted_at,
+    quizTitle: (attempt.quiz as { title?: string } | null)?.title ?? 'Quiz',
+    passed: attempt.passed,
+  }));
+
+  return [...completionItems, ...attemptItems]
+    .sort((a, b) => new Date(b.occurredAt).getTime() - new Date(a.occurredAt).getTime())
+    .slice(0, limit);
+}
+
+export async function getAdminLmsOverview(role?: UserRole | null) {
+  const client = requireSupabase();
+
+  // enrollments RLS only grants an all-rows read to super_admin/finance_officer
+  // ("Finance reviewers can read all enrollments", is_finance_reviewer()) - a
+  // plain admin's own applicant_id never matches any enrollment, so an
+  // unconditional count query would silently return 0 and mislabel the
+  // dashboard as "no active enrolments" instead of "not visible to this role".
+  const canReadAllEnrollments = isFinanceRole(role);
+
+  const [
+    { count: totalCourses, error: totalError },
+    { count: publishedCourses, error: publishedError },
+    enrollmentsResult,
+    { count: certificatesIssued, error: certificatesError },
+  ] = await Promise.all([
+    client.from('lms_courses').select('id', { count: 'exact', head: true }),
+    client.from('lms_courses').select('id', { count: 'exact', head: true }).eq('is_published', true),
+    canReadAllEnrollments
+      ? client.from('enrollments').select('id', { count: 'exact', head: true }).eq('status', 'active')
+      : Promise.resolve({ count: null, error: null }),
+    client.from('lms_certificates').select('id', { count: 'exact', head: true }),
+  ]);
+
+  if (totalError) {
+    throw totalError;
+  }
+
+  if (publishedError) {
+    throw publishedError;
+  }
+
+  if (enrollmentsResult.error) {
+    throw enrollmentsResult.error;
+  }
+
+  if (certificatesError) {
+    throw certificatesError;
+  }
+
+  const total = totalCourses ?? 0;
+  const published = publishedCourses ?? 0;
+
+  return {
+    totalCourses: total,
+    publishedCourses: published,
+    draftCourses: total - published,
+    activeEnrollments: canReadAllEnrollments ? enrollmentsResult.count ?? 0 : null,
+    certificatesIssued: certificatesIssued ?? 0,
+  } as LmsAdminOverview;
 }

@@ -2,6 +2,7 @@ import type { ChangeEvent, FormEvent } from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { PageShell } from '../../components/layout/PageShell';
 import { Alert } from '../../components/ui/Alert';
+import { Badge } from '../../components/ui/Badge';
 import { LoadingState } from '../../components/ui/LoadingState';
 import { usePublishedProgrammes } from '../../hooks/useProgrammes';
 import {
@@ -723,9 +724,14 @@ export function LmsAdminPage() {
                 <article key={course.id} className="rounded border border-slate-200 p-4">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-wide text-accent-600">
-                        {course.programme?.title ?? 'Programme'}
-                      </p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-accent-600">
+                          {course.programme?.title ?? 'Programme'}
+                        </p>
+                        {course.content_status === 'temporary' ? (
+                          <Badge tone="brand">Temporary content</Badge>
+                        ) : null}
+                      </div>
                       <h3 className="mt-1 text-lg font-bold text-slate-950">{course.title}</h3>
                       <p className="mt-2 text-sm leading-6 text-slate-600">{course.description}</p>
                     </div>

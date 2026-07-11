@@ -26,6 +26,7 @@ import { ProgrammeDetailsPage } from '../pages/public/ProgrammeDetailsPage';
 import { ProgrammesPage } from '../pages/public/ProgrammesPage';
 import { AuthRedirect } from '../routes/AuthRedirect';
 import { ProtectedRoute } from '../routes/ProtectedRoute';
+import { LMS_ROUTE_ROLES } from '../lib/auth/roles';
 
 export const router = createBrowserRouter([
   {
@@ -155,7 +156,7 @@ export const router = createBrowserRouter([
       {
         path: 'lms',
         element: (
-          <ProtectedRoute allowedRoles={['student', 'admin']}>
+          <ProtectedRoute allowedRoles={LMS_ROUTE_ROLES}>
             <LmsDashboardPage />
           </ProtectedRoute>
         ),
@@ -163,7 +164,7 @@ export const router = createBrowserRouter([
       {
         path: 'lms/courses/:courseId',
         element: (
-          <ProtectedRoute allowedRoles={['student', 'admin']}>
+          <ProtectedRoute allowedRoles={LMS_ROUTE_ROLES}>
             <LmsCourseDetailPage />
           </ProtectedRoute>
         ),
@@ -171,7 +172,7 @@ export const router = createBrowserRouter([
       {
         path: 'lms/courses/:courseId/quiz/:quizId',
         element: (
-          <ProtectedRoute allowedRoles={['student', 'admin']}>
+          <ProtectedRoute allowedRoles={LMS_ROUTE_ROLES}>
             <LmsQuizPage />
           </ProtectedRoute>
         ),
@@ -179,7 +180,7 @@ export const router = createBrowserRouter([
       {
         path: 'lms/certificates',
         element: (
-          <ProtectedRoute allowedRoles={['student', 'admin']}>
+          <ProtectedRoute allowedRoles={LMS_ROUTE_ROLES}>
             <LmsCertificatesPage />
           </ProtectedRoute>
         ),

@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
-import { isAdminRole, isAdminSectionRole } from '../../lib/auth/roles';
+import { canAccessRoute, isAdminSectionRole, LMS_ROUTE_ROLES } from '../../lib/auth/roles';
 
 const navItems = [
   { label: 'Home', href: '/' },
@@ -20,8 +20,7 @@ export function Header() {
   const navigate = useNavigate();
   const accountLabel = profile?.full_name || profile?.email || profile?.role || 'Account';
   const canSeeAdminSection = isAuthenticated && isAdminSectionRole(profile?.role);
-  const canSeeLmsSection =
-    isAuthenticated && (profile?.role === 'student' || isAdminRole(profile?.role));
+  const canSeeLmsSection = isAuthenticated && canAccessRoute(profile?.role, LMS_ROUTE_ROLES);
   const visibleNavItems = [
     ...navItems,
     ...(!isAuthenticated ? [{ label: 'Apply', href: '/apply/pgd-technology-management' }] : []),

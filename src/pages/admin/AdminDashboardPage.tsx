@@ -1,9 +1,13 @@
-import { Award, BookOpen, CreditCard, FileText, LayoutDashboard } from 'lucide-react';
+import { Award, BookOpen, CreditCard, FileEdit, FileText, LayoutDashboard, Layers, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageShell } from '../../components/layout/PageShell';
+import { Card } from '../../components/ui/Card';
 import { useAuth } from '../../hooks/useAuth';
 import { isAdmissionsReviewerRole, isFinanceRole } from '../../lib/auth/roles';
+import { getAdminLmsOverview } from '../../services/lms.service';
+import type { LmsAdminOverview } from '../../types/lms';
 
 const futureModules = [
   'Application workflow',
@@ -74,6 +78,61 @@ function AdminModuleCard({
   );
 }
 
+function LmsOverviewStrip() {
+  const { profile } = useAuth();
+  const [overview, setOverview] = useState<LmsAdminOverview | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+
+    getAdminLmsOverview(profile?.role)
+      .then((result) => {
+        if (mounted) {
+          setOverview(result);
+        }
+      })
+      .catch(() => {
+        if (mounted) {
+          setOverview(null);
+        }
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, [profile?.role]);
+
+  if (!overview) {
+    return null;
+  }
+
+  const tiles: Array<{ icon: LucideIcon; label: string; value: number | string }> = [
+    { icon: BookOpen, label: 'LMS courses', value: overview.totalCourses },
+    { icon: Layers, label: 'Published', value: overview.publishedCourses },
+    { icon: FileEdit, label: 'Draft', value: overview.draftCourses },
+    { icon: Users, label: 'Active enrolments', value: overview.activeEnrollments ?? 'Finance/super admin only' },
+    { icon: Award, label: 'Certificates issued', value: overview.certificatesIssued },
+  ];
+
+  return (
+    <section className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      {tiles.map((tile) => (
+        <Card key={tile.label} className="flex items-center gap-3 p-4">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-200">
+            <tile.icon className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <div>
+            <p className="text-xl font-bold text-slate-950 dark:text-white">{tile.value}</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              {tile.label}
+            </p>
+          </div>
+        </Card>
+      ))}
+    </section>
+  );
+}
+
 export function AdminDashboardPage() {
   const { profile } = useAuth();
   const activeModules = [
@@ -126,6 +185,8 @@ export function AdminDashboardPage() {
       description="Administrative modules will manage content, admissions, payments, LMS records, and users with role-based access control."
     >
       <div className="mx-auto w-full max-w-6xl">
+        <LmsOverviewStrip />
+
         <div className="grid items-stretch gap-5 md:auto-rows-fr md:grid-cols-2">
           {activeModules
             .filter((module) => module.visible)
