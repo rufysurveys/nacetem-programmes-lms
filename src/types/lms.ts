@@ -1,3 +1,6 @@
+export type LmsContentSource = 'admin_authored' | 'nacetem_lms_seed';
+export type LmsContentStatus = 'active' | 'temporary';
+
 export type LmsCourse = {
   id: string;
   programme_id: string;
@@ -7,6 +10,10 @@ export type LmsCourse = {
   sort_order: number;
   created_at: string;
   updated_at: string;
+  source?: LmsContentSource;
+  content_status?: LmsContentStatus;
+  imported_at?: string | null;
+  legacy_reference?: string | null;
 };
 
 export type LmsModule = {
@@ -102,15 +109,33 @@ export type LmsCourseWithModules = LmsCourse & {
 
 export type LmsCourseProgress = LmsCourse & {
   programme_title: string;
+  programme_hero_image_url?: string | null;
   total_lessons: number;
   completed_lessons: number;
+  module_count: number;
+  last_activity_at: string | null;
 };
 
 export type LmsAdminCourse = LmsCourse & {
   programme?: {
     id: string;
     title: string;
+    slug?: string;
+    hero_image_url?: string | null;
   } | null;
   modules: LmsModuleWithLessons[];
   quizzes: Array<LmsQuiz & { questions: LmsQuizQuestion[] }>;
+};
+
+export type LmsRecentActivityItem =
+  | { type: 'lesson_completed'; id: string; occurredAt: string; lessonTitle: string }
+  | { type: 'quiz_attempt'; id: string; occurredAt: string; quizTitle: string; passed: boolean };
+
+export type LmsAdminOverview = {
+  totalCourses: number;
+  publishedCourses: number;
+  draftCourses: number;
+  /** null when the signed-in role's RLS grant cannot read all enrolments (plain admin) */
+  activeEnrollments: number | null;
+  certificatesIssued: number;
 };

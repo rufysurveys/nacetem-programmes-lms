@@ -142,6 +142,23 @@ export async function getTuitionPaymentByReference(reference: string) {
   return data as unknown as TuitionPaymentWithApplicant | null;
 }
 
+export async function getMyActiveLmsEnrollment() {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from('enrollments')
+    .select('id,programme_id,status,lms_access_granted')
+    .eq('status', 'active')
+    .eq('lms_access_granted', true)
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    throw error;
+  }
+
+  return data as Pick<Enrollment, 'id' | 'programme_id' | 'status' | 'lms_access_granted'> | null;
+}
+
 export async function getFinanceTuitionPayments() {
   const client = requireSupabase();
   const { data, error } = await client

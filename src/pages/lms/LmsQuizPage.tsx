@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import { PageShell } from '../../components/layout/PageShell';
 import { Alert } from '../../components/ui/Alert';
 import { LoadingState } from '../../components/ui/LoadingState';
+import { useLmsAccess } from '../../hooks/useLmsAccess';
 import { getStudentQuiz, submitQuizAttempt } from '../../services/lms.service';
 import type {
   LmsCertificate,
@@ -25,6 +26,7 @@ type QuizContext = {
 
 export function LmsQuizPage() {
   const { courseId, quizId } = useParams();
+  const { isPaymentExempt } = useLmsAccess();
   const [context, setContext] = useState<QuizContext | null>(null);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
@@ -141,7 +143,12 @@ export function LmsQuizPage() {
         {error ? <Alert tone="error">{error}</Alert> : null}
         {message ? <Alert tone="success">{message}</Alert> : null}
 
-        {!context.canTakeQuiz ? (
+        {isPaymentExempt ? (
+          <Alert>
+            Staff preview - you can review every question below. Submitting an attempt and
+            earning a certificate are for enrolled learners only.
+          </Alert>
+        ) : !context.canTakeQuiz ? (
           <Alert tone="error">
             Complete all lessons before taking this quiz. You have completed{' '}
             {context.completedLessons} of {context.totalLessons} lessons.
@@ -176,7 +183,7 @@ export function LmsQuizPage() {
                       onChange={() =>
                         setAnswers((current) => ({ ...current, [question.id]: optionIndex }))
                       }
-                      disabled={!context.canTakeQuiz || submitting}
+                      disabled={isPaymentExempt || !context.canTakeQuiz || submitting}
                     />
                     {option}
                   </label>
@@ -186,13 +193,15 @@ export function LmsQuizPage() {
           ))}
 
           <div className="flex flex-wrap gap-3">
-            <button
-              type="submit"
-              disabled={!context.canTakeQuiz || submitting}
-              className="rounded bg-brand-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {submitting ? 'Submitting...' : 'Submit Quiz'}
-            </button>
+            {!isPaymentExempt ? (
+              <button
+                type="submit"
+                disabled={!context.canTakeQuiz || submitting}
+                className="rounded bg-brand-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {submitting ? 'Submitting...' : 'Submit Quiz'}
+              </button>
+            ) : null}
             <Link
               to={`/lms/courses/${context.course.id}`}
               className="rounded border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"

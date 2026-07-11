@@ -3,25 +3,13 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { Alert } from '../components/ui/Alert';
 import { LoadingState } from '../components/ui/LoadingState';
 import { useAuth } from '../hooks/useAuth';
-import { getRoleHome, isAdminRole } from '../lib/auth/roles';
+import { canAccessRoute, getRoleHome } from '../lib/auth/roles';
 import type { UserRole } from '../types/auth';
 
 type ProtectedRouteProps = {
   children: ReactNode;
   allowedRoles?: UserRole[];
 };
-
-function canAccess(role: UserRole | null | undefined, allowedRoles?: UserRole[]) {
-  if (!allowedRoles) {
-    return Boolean(role);
-  }
-
-  if (allowedRoles.includes('admin') && isAdminRole(role)) {
-    return true;
-  }
-
-  return role ? allowedRoles.includes(role) : false;
-}
 
 export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) {
   const { error, isAuthenticated, loading, profile } = useAuth();
@@ -45,7 +33,7 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
     );
   }
 
-  if (!canAccess(profile?.role, allowedRoles)) {
+  if (!canAccessRoute(profile?.role, allowedRoles)) {
     return <Navigate to={getRoleHome(profile?.role)} replace />;
   }
 

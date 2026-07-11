@@ -1,7 +1,14 @@
-import { BookOpen, LayoutDashboard, LogIn, LogOut } from 'lucide-react';
+import {
+  BookOpen,
+  ChevronDown,
+  LayoutDashboard,
+  LogIn,
+  LogOut,
+  UserCircle,
+} from 'lucide-react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
-import { isAdminSectionRole } from '../../lib/auth/roles';
+import { canAccessRoute, isAdminSectionRole, LMS_ROUTE_ROLES } from '../../lib/auth/roles';
 
 const navItems = [
   { label: 'Home', href: '/' },
@@ -13,7 +20,7 @@ export function Header() {
   const navigate = useNavigate();
   const accountLabel = profile?.full_name || profile?.email || profile?.role || 'Account';
   const canSeeAdminSection = isAuthenticated && isAdminSectionRole(profile?.role);
-  const canSeeLmsSection = isAuthenticated && profile?.role === 'student';
+  const canSeeLmsSection = isAuthenticated && canAccessRoute(profile?.role, LMS_ROUTE_ROLES);
   const visibleNavItems = [
     ...navItems,
     ...(!isAuthenticated ? [{ label: 'Apply', href: '/apply/pgd-technology-management' }] : []),
@@ -66,9 +73,14 @@ export function Header() {
               <>
                 <NavLink
                   to="/profile"
-                  className="rounded-full border border-white/50 bg-white/40 px-4 py-2 text-sm font-semibold text-slate-700 shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-xl transition-all duration-200 hover:border-emerald-300 hover:bg-white/60 hover:text-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 active:scale-95 dark:border-slate-700/50 dark:bg-slate-900/40 dark:text-slate-300 dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)] dark:hover:border-emerald-500/50 dark:hover:bg-slate-800/50 dark:hover:text-emerald-300 dark:focus:ring-offset-slate-900"
+                  className="inline-flex min-w-0 items-center gap-2 rounded-full border border-white/50 bg-white/40 px-4 py-2 text-sm font-semibold text-slate-700 shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-xl transition-all duration-200 hover:border-emerald-300 hover:bg-white/60 hover:text-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 active:scale-95 dark:border-slate-700/50 dark:bg-slate-900/40 dark:text-slate-300 dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)] dark:hover:border-emerald-500/50 dark:hover:bg-slate-800/50 dark:hover:text-emerald-300 dark:focus:ring-offset-slate-900"
+                  aria-label="Open profile"
                 >
-                  {accountLabel}
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
+                    <UserCircle className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <span className="max-w-[12rem] truncate">{accountLabel}</span>
+                  <ChevronDown className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
                 </NavLink>
                 <button
                   type="button"
@@ -95,12 +107,12 @@ export function Header() {
       </div>
       {canSeeAdminSection ? (
         <div className="border-b border-white/40 bg-white/25 backdrop-blur-xl dark:border-slate-700/40 dark:bg-slate-900/30">
-          <div className="mx-auto flex max-w-7xl flex-wrap gap-4 px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 sm:px-6 lg:px-8">
-            <span className="inline-flex items-center gap-2">
+          <div className="mx-auto flex max-w-7xl flex-wrap gap-2 px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 sm:px-6 lg:px-8">
+            <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 shadow-sm dark:border-slate-700 dark:bg-slate-900/60">
               <BookOpen className="h-4 w-4" aria-hidden="true" />
               Admissions
             </span>
-            <span className="inline-flex items-center gap-2">
+            <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 shadow-sm dark:border-slate-700 dark:bg-slate-900/60">
               <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
               Programme CMS
             </span>
