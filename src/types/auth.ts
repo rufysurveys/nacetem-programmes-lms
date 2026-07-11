@@ -6,7 +6,8 @@ export type UserRole =
   | 'admin'
   | 'super_admin'
   | 'admissions_officer'
-  | 'finance_officer';
+  | 'finance_officer'
+  | 'instructor';
 
 export type Profile = {
   id: string;

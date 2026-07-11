@@ -1,4 +1,4 @@
-import { CheckCircle2, Download, PlayCircle } from 'lucide-react';
+import { CheckCircle2, Download, MessageCircle, PlayCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { PageShell } from '../../components/layout/PageShell';
@@ -127,6 +127,22 @@ export function LmsCourseDetailPage() {
       <div className="space-y-6">
         {error ? <Alert tone="error">{error}</Alert> : null}
         {message ? <Alert tone="success">{message}</Alert> : null}
+
+        <section className="flex flex-col gap-3 rounded border border-slate-200 bg-white p-5 shadow-soft sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <MessageCircle className="h-6 w-6 text-brand-700" aria-hidden="true" />
+            <div>
+              <h2 className="text-lg font-bold text-slate-950">Course forum</h2>
+              <p className="text-sm text-slate-600">Ask questions and discuss this course with your classmates.</p>
+            </div>
+          </div>
+          <Link
+            to={`/lms/courses/${course.id}/forum`}
+            className="inline-flex w-fit items-center gap-2 rounded border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+          >
+            Open forum
+          </Link>
+        </section>
 
         {course.modules.length === 0 ? (
           <section className="rounded border border-slate-200 bg-white p-6 shadow-soft">
