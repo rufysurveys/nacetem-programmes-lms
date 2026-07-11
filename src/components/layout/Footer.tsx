@@ -1,4 +1,4 @@
-import { ShieldAlert } from 'lucide-react';
+ï»¿import { ShieldAlert } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const platformLinks = [
@@ -85,7 +85,7 @@ export function Footer() {
             <p className="mt-5 max-w-xs text-sm leading-6 text-slate-600 dark:text-slate-300">
               Advancing science, technology, and innovation through verified learning.
             </p>
-            <div className="flex items-center gap-4 mt-6" aria-label="Connect With Us">
+            <div className="mt-6 flex items-center gap-4" aria-label="Connect With Us">
               {socialLinks.map((link) => (
                 <a
                   key={link.label}
@@ -93,7 +93,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={link.label}
-                  className="p-2.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:bg-emerald-100 hover:text-emerald-700 dark:hover:bg-slate-700 dark:hover:text-emerald-400 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900 active:scale-90"
+                  className="rounded-full bg-slate-100 p-2.5 text-slate-500 transition-all duration-200 hover:bg-emerald-100 hover:text-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 active:scale-90 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-emerald-400 dark:focus:ring-offset-slate-900"
                 >
                   {link.icon}
                 </a>
@@ -163,7 +163,7 @@ export function Footer() {
                 href={grievanceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center mt-4 px-5 py-2.5 text-sm font-semibold rounded-lg bg-amber-600 hover:bg-amber-700 dark:bg-amber-700 dark:hover:bg-amber-600 text-white shadow-md hover:shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
+                className="mt-4 inline-flex items-center justify-center rounded-lg bg-amber-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:bg-amber-700 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 active:scale-95 dark:bg-amber-700 dark:hover:bg-amber-600 dark:focus:ring-offset-slate-900"
               >
                 <ShieldAlert className="mr-2 h-4 w-4" aria-hidden="true" />
                 Submit a Grievance
@@ -173,7 +173,7 @@ export function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col gap-4 border-t border-slate-200 pt-8 text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400 md:flex-row md:items-center md:justify-between">
-          <p>© 2026 National Centre for Technology Management. All rights reserved.</p>
+          <p>(c) 2026 National Centre for Technology Management. All rights reserved.</p>
           <div className="flex flex-wrap gap-4">
             {utilityLinks.map((link) => (
               <Link
@@ -190,4 +190,3 @@ export function Footer() {
     </footer>
   );
 }
-

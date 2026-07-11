@@ -1,88 +1,329 @@
-import { ArrowRight, LogOut, Mail, ShieldCheck, UserRound } from 'lucide-react';
+import {
+  ArrowRight,
+  Bell,
+  ChevronDown,
+  Globe2,
+  LogOut,
+  Mail,
+  ShieldCheck,
+  UserRound,
+} from 'lucide-react';
+import type { FormEvent } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { PageShell } from '../../components/layout/PageShell';
 import { Alert } from '../../components/ui/Alert';
 import { useAuth } from '../../hooks/useAuth';
 import { getRoleHome } from '../../lib/auth/roles';
+import {
+  updateOwnProfileSettings,
+  type ProfileSettingsInput,
+} from '../../services/profile.service';
+import type { Profile } from '../../types/auth';
 
 function formatRole(role?: string | null) {
-  return role ? role.replace(/_/g, ' ') : 'account';
+  if (!role) {
+    return 'Account';
+  }
+
+  return role
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+function splitName(fullName?: string | null) {
+  const parts = fullName?.trim().split(/\s+/).filter(Boolean) ?? [];
+  const [firstName = '', ...rest] = parts;
+
+  return {
+    firstName,
+    lastName: rest.join(' '),
+  };
+}
+
+function getInitials(name?: string | null, email?: string | null) {
+  const source = name?.trim() || email?.trim() || 'Admin';
+  const words = source.split(/\s+/);
+
+  if (words.length === 1) {
+    return words[0].slice(0, 2).toUpperCase();
+  }
+
+  return `${words[0][0]}${words[1][0]}`.toUpperCase();
+}
+
+const phoneCountries = [
+  { label: 'Nigeria', code: '+234' },
+  { label: 'Ghana', code: '+233' },
+  { label: 'Kenya', code: '+254' },
+  { label: 'South Africa', code: '+27' },
+  { label: 'United Kingdom', code: '+44' },
+  { label: 'United States', code: '+1' },
+];
+
+function getProfileSettings(profile?: Profile | null): ProfileSettingsInput {
+  const fallbackName = splitName(profile?.full_name);
+
+  return {
+    firstName: profile?.first_name ?? fallbackName.firstName,
+    lastName: profile?.last_name ?? fallbackName.lastName,
+    phoneCountryCode: profile?.phone_country_code ?? '+234',
+    phoneNumber: profile?.phone_number ?? '',
+    timezone: profile?.timezone ?? 'Africa/Lagos',
+    notificationPreference: profile?.notification_preference ?? 'important',
+  };
 }
 
 export function ProfilePage() {
-  const { loading, profile, signOut } = useAuth();
+  const { loading, profile, refreshProfile, signOut } = useAuth();
+  const [formData, setFormData] = useState<ProfileSettingsInput>(() => getProfileSettings(profile));
+  const [showSavedMessage, setShowSavedMessage] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
   const navigate = useNavigate();
-  const accountName = profile?.full_name || profile?.email || 'there';
+  const accountName = profile?.full_name || 'Admin';
+  const roleLabel = formatRole(profile?.role);
   const roleHome = getRoleHome(profile?.role);
+  const initials = getInitials(profile?.full_name, profile?.email);
 
   async function handleLogout() {
     await signOut();
     navigate('/', { replace: true });
   }
 
+  function updateField<Key extends keyof ProfileSettingsInput>(
+    key: Key,
+    value: ProfileSettingsInput[Key],
+  ) {
+    setFormData((current) => ({
+      ...current,
+      [key]: value,
+    }));
+    setSaveError(null);
+  }
+
+  async function handleSaveChanges(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true);
+    setSaveError(null);
+    setShowSavedMessage(false);
+
+    try {
+      await updateOwnProfileSettings(formData);
+      await refreshProfile();
+      setShowSavedMessage(true);
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : 'Unable to save profile changes.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  useEffect(() => {
+    setFormData(getProfileSettings(profile));
+  }, [profile]);
+
+  useEffect(() => {
+    if (!showSavedMessage) {
+      return undefined;
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      setShowSavedMessage(false);
+    }, 10000);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [showSavedMessage]);
+
   return (
     <PageShell
       eyebrow="Profile"
-      title={`Hello, ${accountName}`}
-      description="Manage your account identity and continue to the workspace connected to your role."
-      align="center"
+      title="Account Settings"
+      description="Manage profile details, security controls, preferences, and workspace access."
     >
-      <section className="w-full -translate-y-1 rounded border border-slate-200 bg-white p-6 text-left shadow-[0_24px_70px_rgba(15,23,42,0.12)]">
+      <section className="mx-auto w-full max-w-6xl">
         {!profile ? (
           <Alert tone="error">Your profile could not be loaded.</Alert>
         ) : (
-          <div className="space-y-6">
-            <div className="flex items-start gap-4">
-              <span className="grid h-14 w-14 shrink-0 place-items-center rounded bg-brand-50 text-brand-700">
-                <UserRound className="h-7 w-7" aria-hidden="true" />
-              </span>
-              <div>
-                <h2 className="text-xl font-bold text-slate-950">{accountName}</h2>
-                <p className="mt-1 text-sm capitalize text-slate-500">{formatRole(profile.role)}</p>
-              </div>
-            </div>
-
-            <div className="grid gap-3 border-y border-slate-100 py-5">
-              <div className="flex items-center gap-3 rounded border border-slate-100 bg-slate-50 px-4 py-3">
-                <Mail className="h-5 w-5 text-brand-700" aria-hidden="true" />
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                    Email
-                  </p>
-                  <p className="text-sm font-semibold text-slate-800">{profile.email}</p>
+          <div className="grid gap-6 lg:grid-cols-[minmax(280px,0.85fr)_minmax(0,1.6fr)]">
+            <aside className="rounded border border-slate-200 bg-white p-6 shadow-sm">
+              <div className="flex flex-col items-center text-center">
+                <div className="grid h-28 w-28 place-items-center rounded-full border border-brand-100 bg-brand-50 text-3xl font-bold text-brand-700">
+                  <span>{initials}</span>
                 </div>
-              </div>
-              <div className="flex items-center gap-3 rounded border border-slate-100 bg-slate-50 px-4 py-3">
-                <ShieldCheck className="h-5 w-5 text-brand-700" aria-hidden="true" />
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                    Access role
-                  </p>
-                  <p className="text-sm font-semibold capitalize text-slate-800">
-                    {formatRole(profile.role)}
-                  </p>
-                </div>
-              </div>
-            </div>
 
-            <div className="flex flex-wrap gap-3">
-              <Link
-                to={roleHome}
-                className="inline-flex items-center justify-center gap-2 rounded bg-brand-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-600"
-              >
-                Go to workspace
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <button
-                type="button"
-                onClick={handleLogout}
-                disabled={loading}
-                className="inline-flex items-center justify-center gap-2 rounded border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                <LogOut className="h-4 w-4" aria-hidden="true" />
-                Logout
-              </button>
-            </div>
+                <h2 className="mt-5 text-2xl font-bold text-slate-950">{accountName}</h2>
+                <p className="mt-1 flex items-center gap-2 text-sm text-slate-500">
+                  <Mail className="h-4 w-4" aria-hidden="true" />
+                  {profile.email}
+                </p>
+                <span className="mt-4 inline-flex items-center gap-2 rounded-full border border-brand-100 bg-brand-50 px-3 py-1.5 text-sm font-semibold text-brand-700">
+                  <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                  {roleLabel}
+                </span>
+              </div>
+
+              <div className="mt-6 grid gap-3 border-t border-slate-100 pt-6">
+                <Link
+                  to={roleHome}
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-brand-700 px-4 text-sm font-semibold text-white transition hover:bg-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-100"
+                >
+                  Go to workspace
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  disabled={loading}
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-200 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  Logout
+                </button>
+              </div>
+            </aside>
+
+            <form
+              className="rounded border border-slate-200 bg-white shadow-sm"
+              onSubmit={handleSaveChanges}
+            >
+              <section className="p-6">
+                <div className="flex items-center gap-3">
+                  <span className="grid h-10 w-10 place-items-center rounded bg-brand-50 text-brand-700">
+                    <UserRound className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h2 className="text-lg font-semibold text-slate-950">Personal Information</h2>
+                    <p className="text-sm text-slate-500">Update the details shown on your account.</p>
+                  </div>
+                </div>
+
+                <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                  <label className="block">
+                    <span className="text-sm font-semibold text-slate-700">First Name</span>
+                    <input
+                      type="text"
+                      value={formData.firstName}
+                      onChange={(event) => updateField('firstName', event.target.value)}
+                      className="mt-2 h-11 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 hover:border-slate-400 focus:border-brand-700 focus:ring-4 focus:ring-brand-100"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="text-sm font-semibold text-slate-700">Last Name</span>
+                    <input
+                      type="text"
+                      value={formData.lastName}
+                      onChange={(event) => updateField('lastName', event.target.value)}
+                      className="mt-2 h-11 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 hover:border-slate-400 focus:border-brand-700 focus:ring-4 focus:ring-brand-100"
+                    />
+                  </label>
+                  <label className="block sm:col-span-2">
+                    <span className="text-sm font-semibold text-slate-700">Phone Number</span>
+                    <div className="mt-2 grid gap-3 sm:grid-cols-[minmax(180px,0.55fr)_minmax(0,1fr)]">
+                      <span className="relative block">
+                        <select
+                          value={formData.phoneCountryCode}
+                          onChange={(event) => updateField('phoneCountryCode', event.target.value)}
+                          aria-label="Phone country code"
+                          className="h-11 w-full appearance-none rounded-md border border-slate-300 bg-white px-3 pr-10 text-sm font-medium text-slate-800 outline-none transition hover:border-slate-400 focus:border-brand-700 focus:ring-4 focus:ring-brand-100"
+                        >
+                          {phoneCountries.map((country) => (
+                            <option key={country.code} value={country.code}>
+                              {country.label} ({country.code})
+                            </option>
+                          ))}
+                        </select>
+                        <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                      </span>
+                      <input
+                        type="tel"
+                        value={formData.phoneNumber}
+                        onChange={(event) => updateField('phoneNumber', event.target.value)}
+                        placeholder="801 234 5678"
+                        aria-label="Phone number"
+                        className="h-11 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 hover:border-slate-400 focus:border-brand-700 focus:ring-4 focus:ring-brand-100"
+                      />
+                    </div>
+                  </label>
+                </div>
+
+                <div className="mt-5 flex justify-end">
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="inline-flex h-11 items-center justify-center rounded-md bg-brand-700 px-5 text-sm font-semibold text-white transition hover:bg-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-100 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {saving ? 'Saving...' : 'Save Changes'}
+                  </button>
+                </div>
+                {showSavedMessage ? (
+                  <div className="mt-4">
+                    <Alert tone="success">Changes Saved Successfully</Alert>
+                  </div>
+                ) : null}
+                {saveError ? (
+                  <div className="mt-4">
+                    <Alert tone="error">{saveError}</Alert>
+                  </div>
+                ) : null}
+              </section>
+
+              <section className="border-t border-slate-100 p-6">
+                <div className="flex items-center gap-3">
+                  <span className="grid h-10 w-10 place-items-center rounded bg-slate-100 text-slate-700">
+                    <Globe2 className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h2 className="text-lg font-semibold text-slate-950">Preferences</h2>
+                    <p className="text-sm text-slate-500">Set regional and notification preferences.</p>
+                  </div>
+                </div>
+
+                <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                  <label className="block">
+                    <span className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                      <Globe2 className="h-4 w-4" aria-hidden="true" />
+                      Timezone
+                    </span>
+                    <span className="relative mt-2 block">
+                      <select
+                        value={formData.timezone}
+                        onChange={(event) => updateField('timezone', event.target.value)}
+                        className="h-11 w-full appearance-none rounded-md border border-slate-300 bg-white px-3 pr-10 text-sm font-medium text-slate-800 outline-none transition hover:border-slate-400 focus:border-brand-700 focus:ring-4 focus:ring-brand-100"
+                      >
+                        <option value="Africa/Lagos">Africa/Lagos</option>
+                        <option value="UTC">UTC</option>
+                        <option value="Europe/London">Europe/London</option>
+                      </select>
+                      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                    </span>
+                  </label>
+                  <label className="block">
+                    <span className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                      <Bell className="h-4 w-4" aria-hidden="true" />
+                      Notifications
+                    </span>
+                    <span className="relative mt-2 block">
+                      <select
+                        value={formData.notificationPreference}
+                        onChange={(event) =>
+                          updateField(
+                            'notificationPreference',
+                            event.target.value as ProfileSettingsInput['notificationPreference'],
+                          )
+                        }
+                        className="h-11 w-full appearance-none rounded-md border border-slate-300 bg-white px-3 pr-10 text-sm font-medium text-slate-800 outline-none transition hover:border-slate-400 focus:border-brand-700 focus:ring-4 focus:ring-brand-100"
+                      >
+                        <option value="important">Important updates only</option>
+                        <option value="all">All notifications</option>
+                        <option value="none">Do not notify me</option>
+                      </select>
+                      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                    </span>
+                  </label>
+                </div>
+              </section>
+            </form>
           </div>
         )}
       </section>

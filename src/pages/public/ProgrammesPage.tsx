@@ -30,7 +30,7 @@ export function ProgrammesPage() {
             <p className="text-sm font-semibold uppercase tracking-wide text-accent-500">
               NACETEM Admissions
             </p>
-            <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">
+            <h1 className="mt-4 text-4xl font-bold tracking-tight text-white sm:text-5xl">
               Professional programmes for technology, innovation, and advanced science leadership.
             </h1>
             <p className="mt-5 max-w-3xl text-lg leading-8 text-white/80">
