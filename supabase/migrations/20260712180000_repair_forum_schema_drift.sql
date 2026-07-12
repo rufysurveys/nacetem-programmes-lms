@@ -214,10 +214,10 @@ using (
 --    tables empty) at the time this migration was written, but that
 --    observation is not, by itself, a guarantee for whatever environment
 --    actually runs this file -- rows could have been created between the
---    audit and execution. The precondition below re-checks row counts at
---    run time and aborts the whole migration (nothing above is left
---    partially applied, since a failed statement rolls back the entire
---    script) rather than silently discarding populated data.
+--    audit and execution. The precondition below checks each table only
+--    when its obsolete author_name column still exists. This lets the
+--    migration run as a no-op on a populated clean schema while still
+--    aborting rather than silently discarding populated legacy data.
 --
 --    If this ever fires: do not remove the guard to force the drop through.
 --    Instead, decide deliberately whether to preserve the existing
@@ -226,15 +226,37 @@ using (
 --    data loss is not.
 do $$
 declare
-  v_topic_rows integer;
-  v_reply_rows integer;
+  v_topic_has_author_name boolean;
+  v_reply_has_author_name boolean;
+  v_topic_rows bigint := 0;
+  v_reply_rows bigint := 0;
 begin
-  select count(*) into v_topic_rows from public.forum_topics;
-  select count(*) into v_reply_rows from public.forum_replies;
+  select exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'forum_topics'
+      and column_name = 'author_name'
+  ) into v_topic_has_author_name;
 
-  if v_topic_rows > 0 or v_reply_rows > 0 then
-    raise exception 'Repair migration precondition failed: forum_topics has % row(s) and forum_replies has % row(s), but this migration only reviewed dropping author_name for an empty table. Do not proceed by removing this guard -- decide explicitly whether to preserve the existing author_name data before dropping the column.',
-      v_topic_rows, v_reply_rows;
+  select exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'forum_replies'
+      and column_name = 'author_name'
+  ) into v_reply_has_author_name;
+
+  if v_topic_has_author_name then
+    select count(*) into v_topic_rows from public.forum_topics;
+  end if;
+
+  if v_reply_has_author_name then
+    select count(*) into v_reply_rows from public.forum_replies;
+  end if;
+
+  if (v_topic_has_author_name and v_topic_rows > 0)
+    or (v_reply_has_author_name and v_reply_rows > 0) then
+    raise exception 'Repair migration precondition failed: an obsolete author_name column still exists on populated forum data (forum_topics: column %, % row(s); forum_replies: column %, % row(s)). Do not remove this guard -- preserve the legacy values or leave the column in place before retrying.',
+      v_topic_has_author_name, v_topic_rows, v_reply_has_author_name, v_reply_rows;
   end if;
 end $$;
 
