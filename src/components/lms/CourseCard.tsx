@@ -1,4 +1,4 @@
-import { BookOpenCheck, PlayCircle, Settings2 } from 'lucide-react';
+import { BookOpenCheck, MessageCircle, PlayCircle, Settings2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge } from '../ui/Badge';
 import { Card, CardFooter } from '../ui/Card';
@@ -20,6 +20,8 @@ type CourseCardProps = {
   isTemporaryContent?: boolean;
   actionLabel: CourseCardAction;
   actionHref: string;
+  /** When set, renders a secondary "Forum" link so the course discussion is reachable without opening the course first. */
+  forumHref?: string;
 };
 
 const actionIcon: Record<CourseCardAction, typeof PlayCircle> = {
@@ -41,6 +43,7 @@ export function CourseCard({
   isTemporaryContent,
   actionLabel,
   actionHref,
+  forumHref,
 }: CourseCardProps) {
   const ActionIcon = actionIcon[actionLabel];
 
@@ -82,7 +85,7 @@ export function CourseCard({
           </div>
         ) : null}
 
-        <CardFooter className="mt-auto">
+        <CardFooter className="mt-auto flex flex-wrap gap-2">
           <Link
             to={actionHref}
             className="inline-flex items-center gap-2 rounded bg-brand-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-600"
@@ -90,6 +93,15 @@ export function CourseCard({
             <ActionIcon className="h-4 w-4" aria-hidden="true" />
             {actionLabel}
           </Link>
+          {forumHref ? (
+            <Link
+              to={forumHref}
+              className="inline-flex items-center gap-2 rounded border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              Forum
+            </Link>
+          ) : null}
         </CardFooter>
       </div>
     </Card>

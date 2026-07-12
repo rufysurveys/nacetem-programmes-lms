@@ -46,7 +46,7 @@ export async function getCourseForumTopics(
   const { data, error, count } = await requireSupabase()
     .from('forum_topics')
     .select(
-      '*, author:profiles(id,full_name), category:forum_categories(id,name,slug), reply_count:forum_replies(count), read_markers:forum_topic_reads(last_read_at)',
+      '*, author:profiles!forum_topics_author_id_fkey(id,full_name), category:forum_categories(id,name,slug), reply_count:forum_replies(count), read_markers:forum_topic_reads(last_read_at)',
       { count: 'exact' },
     )
     .eq('course_id', courseId)
@@ -91,7 +91,7 @@ export async function createForumTopic(values: {
 export async function getForumTopic(topicId: string) {
   const { data, error } = await requireSupabase()
     .from('forum_topics')
-    .select('*, author:profiles(id,full_name), category:forum_categories(id,name,slug)')
+    .select('*, author:profiles!forum_topics_author_id_fkey(id,full_name), category:forum_categories(id,name,slug)')
     .eq('id', topicId)
     .maybeSingle();
   if (error) throw error;

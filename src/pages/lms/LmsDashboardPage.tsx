@@ -228,6 +228,7 @@ function StudentLmsDashboard({ hasCompleteLmsAccess }: { hasCompleteLmsAccess: b
                   progressPercent={progressPercent(continueLearningCourse)}
                   actionLabel="Continue"
                   actionHref={`/lms/courses/${continueLearningCourse.id}`}
+                  forumHref={`/lms/courses/${continueLearningCourse.id}/forum`}
                 />
               </div>
             </section>
@@ -264,6 +265,7 @@ function StudentLmsDashboard({ hasCompleteLmsAccess }: { hasCompleteLmsAccess: b
                     progressPercent={progressPercent(course)}
                     actionLabel="Continue"
                     actionHref={`/lms/courses/${course.id}`}
+                    forumHref={`/lms/courses/${course.id}/forum`}
                   />
                 ))}
               </div>
