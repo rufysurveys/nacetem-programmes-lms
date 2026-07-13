@@ -16,17 +16,61 @@ set
 where first_name is null
   and full_name is not null;
 
-alter table public.profiles
-  add constraint profiles_phone_country_code_format
-  check (phone_country_code ~ '^\+[0-9]{1,4}$');
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_constraint
+    where conname = 'profiles_phone_country_code_format'
+      and conrelid = 'public.profiles'::regclass
+  ) then
+    alter table public.profiles
+      add constraint profiles_phone_country_code_format
+      check (phone_country_code ~ '^\+[0-9]{1,4}$');
+  end if;
 
-alter table public.profiles
-  add constraint profiles_timezone_not_blank
-  check (length(trim(timezone)) > 0);
+  if not exists (
+    select 1
+    from pg_constraint
+    where conname = 'profiles_timezone_not_blank'
+      and conrelid = 'public.profiles'::regclass
+  ) then
+    alter table public.profiles
+      add constraint profiles_timezone_not_blank
+      check (length(trim(timezone)) > 0);
+  end if;
 
-alter table public.profiles
-  add constraint profiles_notification_preference_allowed
-  check (notification_preference in ('important', 'all', 'none'));
+  if not exists (
+    select 1
+    from pg_constraint
+    where conname = 'profiles_notification_preference_allowed'
+      and conrelid = 'public.profiles'::regclass
+  ) then
+    alter table public.profiles
+      add constraint profiles_notification_preference_allowed
+      check (notification_preference in ('important', 'all', 'none'));
+  end if;
+end;
+$$;
+
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_policies
+    where schemaname = 'public'
+      and tablename = 'profiles'
+      and policyname = 'Users can update own profile settings'
+  ) then
+    create policy "Users can update own profile settings"
+    on public.profiles
+    for update
+    to authenticated
+    using (auth.uid() = id)
+    with check (auth.uid() = id and role = public.current_user_role());
+  end if;
+end;
+$$;
 
 create or replace function public.update_own_profile_settings(
   p_first_name text,

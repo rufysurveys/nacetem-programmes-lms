@@ -40,13 +40,13 @@ export function Header() {
         <div className="mx-auto grid max-w-7xl gap-4 px-4 py-4 sm:px-6 lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:px-8">
           <NavLink
             to="/"
-            className="inline-flex w-fit items-center justify-self-start rounded-xl bg-white/95 px-3 py-2 shadow-sm ring-1 ring-slate-200/70 transition hover:bg-white dark:bg-white dark:ring-white/70"
+            className="inline-flex w-fit items-center justify-self-start rounded-xl px-3 py-2 transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:bg-white dark:shadow-sm dark:ring-1 dark:ring-white/70 dark:hover:bg-white dark:focus:ring-offset-slate-900"
             aria-label="NACETEM Digital Academy home"
           >
             <img
               src="/images/nda-icon-transparent.png"
               alt="NACETEM Digital Academy"
-              className="h-14 w-auto max-w-[240px] object-contain sm:h-16"
+              className="h-14 w-auto max-w-[240px] object-contain drop-shadow-[0_2px_8px_rgba(15,23,42,0.18)] sm:h-16 dark:drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]"
             />
           </NavLink>
 
