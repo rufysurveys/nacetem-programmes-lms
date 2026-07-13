@@ -59,6 +59,12 @@ html.dark :where(h1, h2, h3, h4, h5, h6) {
   box-shadow: none;
 }
 
+.no-hover-lift,
+.no-hover-lift:hover,
+.no-hover-lift:active {
+  transform: none !important;
+}
+
 @keyframes partner-marquee {
   0% {
     transform: translateX(0);
