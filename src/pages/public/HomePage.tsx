@@ -13,6 +13,12 @@ import { Link } from 'react-router-dom';
 import { PartnersSection } from '../../components/public/PartnersSection';
 import { PlaceholderCard } from '../../components/ui/PlaceholderCard';
 import { useAuth } from '../../hooks/useAuth';
+import {
+  getAcademyConsoleData,
+  type AcademyConsoleData,
+  type AcademyConsoleMetricTone,
+  type AcademyConsoleOptionKey,
+} from '../../services/academy-console.service';
 
 const workflowCards = [
   {
@@ -81,102 +87,30 @@ const impactStats = [
   { value: '100%', label: 'Verified Access' },
 ];
 
-type ConsoleMetricTone = 'emerald' | 'amber' | 'cyan';
-
-type ConsoleMetric = {
-  label: string;
-  value: string;
-  progress: number;
-  tone: ConsoleMetricTone;
-};
-
-type AcademyConsoleData = {
-  title?: string;
-  summary?: string;
-  metrics: ConsoleMetric[];
-};
-
-type ConsoleOptionKey = 'review' | 'tuition' | 'courses';
-
 const consoleOptions: Array<{
-  key: ConsoleOptionKey;
+  key: AcademyConsoleOptionKey;
   icon: typeof FileCheck2;
   label: string;
-  endpoint: string;
 }> = [
-  { key: 'review', icon: FileCheck2, label: 'Review', endpoint: '/api/v1/academy/review' },
-  { key: 'tuition', icon: CreditCard, label: 'Tuition', endpoint: '/api/v1/academy/tuition' },
-  { key: 'courses', icon: BookOpenCheck, label: 'Courses', endpoint: '/api/v1/academy/courses' },
+  { key: 'review', icon: FileCheck2, label: 'Review' },
+  { key: 'tuition', icon: CreditCard, label: 'Tuition' },
+  { key: 'courses', icon: BookOpenCheck, label: 'Courses' },
 ];
 
-const metricToneClasses: Record<ConsoleMetricTone, string> = {
+const metricToneClasses: Record<AcademyConsoleMetricTone, string> = {
   emerald: 'bg-emerald-500',
   amber: 'bg-amber-500',
   cyan: 'bg-cyan-400',
 };
-
-const academyConsoleFallbackData: Record<ConsoleOptionKey, AcademyConsoleData> = {
-  review: {
-    title: 'Admissions review',
-    summary: 'Applications move through verified admissions review.',
-    metrics: [
-      { label: 'Applications submitted', value: 'Ready', progress: 100, tone: 'emerald' },
-      { label: 'Review window', value: '5-10 days', progress: 72, tone: 'amber' },
-      { label: 'Decision tracking', value: 'Active', progress: 88, tone: 'cyan' },
-    ],
-  },
-  tuition: {
-    title: 'Tuition verification',
-    summary: 'Tuition access depends on secure payment verification.',
-    metrics: [
-      { label: 'Payment status', value: 'Secure', progress: 86, tone: 'emerald' },
-      { label: 'Verification source', value: 'Paystack', progress: 76, tone: 'amber' },
-      { label: 'Enrollment unlock', value: 'Protected', progress: 92, tone: 'cyan' },
-    ],
-  },
-  courses: {
-    title: 'LMS courses',
-    summary: 'Course access is granted only after verified enrollment.',
-    metrics: [
-      { label: 'Published courses', value: 'Available', progress: 80, tone: 'emerald' },
-      { label: 'Learner progress', value: 'Tracked', progress: 68, tone: 'amber' },
-      { label: 'Certificates', value: 'Verified', progress: 84, tone: 'cyan' },
-    ],
-  },
-};
-
-function isConsoleMetricTone(value: unknown): value is ConsoleMetricTone {
-  return value === 'emerald' || value === 'amber' || value === 'cyan';
-}
-
-function normalizeAcademyConsoleData(payload: unknown): AcademyConsoleData {
-  const source = payload && typeof payload === 'object' ? (payload as Record<string, unknown>) : {};
-  const metricsSource = Array.isArray(source.metrics) ? source.metrics : [];
-
-  return {
-    title: typeof source.title === 'string' ? source.title : undefined,
-    summary: typeof source.summary === 'string' ? source.summary : undefined,
-    metrics: metricsSource
-      .filter((metric): metric is Record<string, unknown> => Boolean(metric && typeof metric === 'object'))
-      .map((metric) => {
-        const progress = Number(metric.progress);
-
-        return {
-          label: typeof metric.label === 'string' ? metric.label : 'Academy metric',
-          value: typeof metric.value === 'string' ? metric.value : String(metric.value ?? ''),
-          progress: Number.isFinite(progress) ? Math.min(Math.max(progress, 0), 100) : 0,
-          tone: isConsoleMetricTone(metric.tone) ? metric.tone : 'emerald',
-        };
-      }),
-  };
-}
 
 export function HomePage() {
   const { isAuthenticated } = useAuth();
   const [data, setData] = useState<AcademyConsoleData | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [activeConsoleOption, setActiveConsoleOption] = useState<ConsoleOptionKey | null>(null);
+  const [activeConsoleOption, setActiveConsoleOption] = useState<AcademyConsoleOptionKey | null>(
+    null,
+  );
 
   const loadConsoleData = async (option: (typeof consoleOptions)[number]) => {
     setIsLoading(true);
@@ -184,26 +118,12 @@ export function HomePage() {
     setActiveConsoleOption(option.key);
 
     try {
-      const response = await fetch(option.endpoint, {
-        headers: {
-          Accept: 'application/json',
-        },
-      });
+      const nextData = await getAcademyConsoleData(option.key);
 
-      if (!response.ok) {
-        throw new Error(`Academy console request failed with status ${response.status}`);
-      }
-
-      const payload = await response.json();
-      const nextData = normalizeAcademyConsoleData(payload);
-
-      setData({
-        ...nextData,
-        title: nextData.title ?? `${option.label} data`,
-      });
+      setData(nextData);
     } catch {
-      setData(academyConsoleFallbackData[option.key]);
-      setError(null);
+      setData(null);
+      setError('Academy data is unavailable right now.');
     } finally {
       setIsLoading(false);
     }
@@ -293,7 +213,7 @@ export function HomePage() {
                   ) : error ? (
                     <div
                       role="alert"
-                      className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-center text-sm font-semibold text-rose-700 shadow-sm dark:border-rose-400/20 dark:bg-rose-500/10 dark:text-rose-200"
+                      className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-center text-sm font-semibold text-amber-800 shadow-sm dark:border-amber-400/20 dark:bg-amber-500/10 dark:text-amber-200"
                     >
                       {error}
                     </div>

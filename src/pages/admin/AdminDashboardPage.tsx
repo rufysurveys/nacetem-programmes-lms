@@ -3,7 +3,6 @@ import type { LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageShell } from '../../components/layout/PageShell';
-import { Card } from '../../components/ui/Card';
 import { useAuth } from '../../hooks/useAuth';
 import { isAdmissionsReviewerRole, isFinanceRole } from '../../lib/auth/roles';
 import { getAdminLmsOverview } from '../../services/lms.service';
@@ -28,42 +27,45 @@ type AdminModuleCardProps = {
   title: string;
   description: string;
   icon: LucideIcon;
-  accentClass: string;
   iconClass: string;
   actions: AdminAction[];
 };
 
 function actionClass(variant: AdminAction['variant']) {
   if (variant === 'secondary') {
-    return 'inline-flex h-10 items-center justify-center rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50';
+    return 'inline-flex h-10 items-center justify-center rounded-lg border border-gray-600 px-4 py-2 text-sm font-semibold text-gray-300 transition-all hover:bg-gray-700 hover:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-slate-950';
   }
 
-  return 'inline-flex h-10 items-center justify-center rounded-md border border-brand-700 bg-brand-700 px-4 py-2 text-sm font-semibold text-white transition hover:border-brand-600 hover:bg-brand-600';
+  return 'inline-flex h-10 items-center justify-center rounded-lg bg-emerald-500 px-4 py-2 text-sm font-bold text-gray-900 shadow-sm transition-all hover:-translate-y-0.5 hover:bg-emerald-400 hover:shadow-[0_14px_28px_rgba(16,185,129,0.2)] focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-slate-950';
 }
 
 function AdminModuleCard({
   title,
   description,
   icon: Icon,
-  accentClass,
   iconClass,
   actions,
 }: AdminModuleCardProps) {
   return (
     <article
-      className={[
-        'flex h-full min-h-[220px] flex-col justify-between rounded border border-slate-200 bg-white p-6 shadow-sm',
-        'transition hover:-translate-y-0.5 hover:shadow-md',
-        accentClass,
-      ].join(' ')}
+      className="flex h-full min-h-[240px] flex-col justify-between rounded-xl bg-white p-6 shadow-[0_10px_30px_rgba(15,23,42,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_45px_rgba(15,23,42,0.12)] dark:bg-[#161F30]/95 dark:shadow-[0_24px_70px_rgba(0,0,0,0.24)]"
     >
       <div className="flex items-start gap-4">
-        <div className={['rounded bg-slate-50 p-3', iconClass].join(' ')}>
-          <Icon className="h-5 w-5" aria-hidden />
+        <div
+          className={[
+            'flex shrink-0 items-center justify-center rounded-lg border border-emerald-100 bg-emerald-50 p-3 transition-colors duration-300 dark:border-gray-700 dark:bg-gray-800',
+            iconClass,
+          ].join(' ')}
+        >
+          <Icon className="h-7 w-7" aria-hidden />
         </div>
-        <div>
-          <h2 className="text-lg font-semibold text-slate-950">{title}</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-600">{description}</p>
+        <div className="min-w-0">
+          <h2 className="text-lg font-bold tracking-tight text-[#1F2937] dark:text-white">
+            {title}
+          </h2>
+          <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
+            {description}
+          </p>
         </div>
       </div>
 
@@ -115,19 +117,22 @@ function LmsOverviewStrip() {
   ];
 
   return (
-    <section className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+    <section className="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
       {tiles.map((tile) => (
-        <Card key={tile.label} className="flex items-center gap-3 p-4">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-200">
-            <tile.icon className="h-4 w-4" aria-hidden="true" />
+        <article
+          key={tile.label}
+          className="flex items-center gap-3 rounded-xl bg-white p-4 shadow-[0_8px_24px_rgba(15,23,42,0.07)] transition-[background-color,color,box-shadow] duration-300 dark:bg-[#161F30]/95 dark:shadow-[0_18px_50px_rgba(0,0,0,0.22)]"
+        >
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 transition-colors duration-300 dark:bg-emerald-400/10 dark:text-emerald-300">
+            <tile.icon className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
-            <p className="text-xl font-bold text-slate-950 dark:text-white">{tile.value}</p>
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            <p className="text-3xl font-extrabold text-slate-950 transition-colors duration-300 dark:text-white">{tile.value}</p>
+            <p className="text-xs uppercase tracking-wider text-slate-500 transition-colors duration-300 dark:text-gray-400">
               {tile.label}
             </p>
           </div>
-        </Card>
+        </article>
       ))}
     </section>
   );
@@ -140,8 +145,7 @@ export function AdminDashboardPage() {
       title: 'Programme CMS',
       description: 'Manage programme landing page content, fees, FAQs, hero images, and publishing.',
       icon: LayoutDashboard,
-      accentClass: 'border-l-4 border-l-brand-700',
-      iconClass: 'text-brand-700',
+      iconClass: 'text-emerald-700 dark:text-emerald-200',
       actions: [{ label: 'Manage Programmes', to: '/admin/programmes' }],
       visible: true,
     },
@@ -150,8 +154,7 @@ export function AdminDashboardPage() {
       description:
         'Manage programme courses, modules, lessons, manuals, video links, quizzes, and certificates.',
       icon: BookOpen,
-      accentClass: 'border-l-4 border-l-slate-700',
-      iconClass: 'text-slate-700',
+      iconClass: 'text-emerald-700 dark:text-emerald-200',
       actions: [
         { label: 'View Certificates', to: '/admin/certificates', variant: 'secondary' as const },
         { label: 'Manage LMS', to: '/admin/lms' },
@@ -162,18 +165,16 @@ export function AdminDashboardPage() {
       title: 'Admissions Review',
       description: 'Review submitted applications, inspect uploaded documents, and record decisions.',
       icon: FileText,
-      accentClass: 'border-l-4 border-l-accent-500',
-      iconClass: 'text-accent-600',
-      actions: [{ label: 'Review Applications', to: '/admin/admissions' }],
+      iconClass: 'text-emerald-700 dark:text-emerald-200',
+      actions: [{ label: 'Review Applications', to: '/admin/admissions', variant: 'secondary' as const }],
       visible: isAdmissionsReviewerRole(profile?.role),
     },
     {
       title: 'Tuition Payments',
       description: 'View tuition payment references, verification status, and enrollment records.',
       icon: CreditCard,
-      accentClass: 'border-l-4 border-l-emerald-600',
-      iconClass: 'text-emerald-700',
-      actions: [{ label: 'View Payments', to: '/admin/finance' }],
+      iconClass: 'text-emerald-700 dark:text-emerald-200',
+      actions: [{ label: 'View Payments', to: '/admin/finance', variant: 'secondary' as const }],
       visible: isFinanceRole(profile?.role),
     },
   ];
@@ -184,7 +185,7 @@ export function AdminDashboardPage() {
       title="Admin dashboard"
       description="Administrative modules will manage content, admissions, payments, LMS records, and users with role-based access control."
     >
-      <div className="mx-auto w-full max-w-6xl">
+      <div className="mx-auto w-full max-w-6xl font-sans">
         <LmsOverviewStrip />
 
         <div className="grid items-stretch gap-5 md:auto-rows-fr md:grid-cols-2">
@@ -195,16 +196,16 @@ export function AdminDashboardPage() {
             ))}
         </div>
 
-        <section className="mt-8 rounded border border-slate-200 bg-slate-50/80 p-5">
+        <section className="mt-8 rounded-xl bg-white p-6 shadow-[0_10px_30px_rgba(15,23,42,0.07)] dark:bg-[#161F30]/95 dark:shadow-[0_24px_70px_rgba(0,0,0,0.24)]">
           <div className="flex items-center gap-3">
-            <div className="rounded bg-white p-2 text-slate-500 shadow-sm">
-              <Award className="h-4 w-4" aria-hidden />
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 shadow-sm dark:bg-emerald-400/10 dark:text-emerald-200">
+              <Award className="h-5 w-5" aria-hidden />
             </div>
             <div>
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-700">
+              <h2 className="text-sm font-bold uppercase tracking-wide text-[#1F2937] dark:text-white">
                 Future Scope / Phase 2
               </h2>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 Planned admin capabilities will be added one phase at a time.
               </p>
             </div>
@@ -215,7 +216,7 @@ export function AdminDashboardPage() {
               <div
                 key={module}
                 aria-disabled="true"
-                className="rounded border border-slate-200/70 bg-slate-100 px-3 py-2 text-sm font-medium text-slate-500"
+                className="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-600 dark:bg-white/10 dark:text-slate-300"
               >
                 {module}
               </div>

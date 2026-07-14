@@ -55,8 +55,8 @@ export function CertificatesAdminPage() {
         {error ? <Alert tone="error">{error}</Alert> : null}
 
         {certificates.length === 0 ? (
-          <section className="rounded border border-slate-200 bg-white p-6 shadow-soft">
-            <h2 className="text-xl font-bold text-slate-950">No certificates issued yet</h2>
+          <section className="rounded-xl border border-dashed border-gray-300 bg-slate-50 p-6 transition-colors duration-300 dark:border-slate-600 dark:bg-slate-800/50">
+            <h2 className="text-xl font-bold text-gray-500 transition-colors duration-300 dark:text-gray-400">No certificates issued yet</h2>
           </section>
         ) : (
           <div className="overflow-hidden rounded border border-slate-200 bg-white shadow-soft">

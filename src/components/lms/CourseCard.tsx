@@ -66,7 +66,7 @@ export function CourseCard({
           ) : null}
           {isPublished === false ? <Badge tone="warning">Draft</Badge> : null}
           {isPublished === true ? <Badge tone="success">Published</Badge> : null}
-          {isTemporaryContent ? <Badge tone="brand">Temporary content</Badge> : null}
+          {isTemporaryContent ? <Badge tone="danger">Temporary content</Badge> : null}
         </div>
 
         <h2 className="mt-2 text-xl font-bold text-slate-950 dark:text-white">{title}</h2>

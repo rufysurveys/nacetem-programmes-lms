@@ -40,6 +40,17 @@ type LessonForm = {
   manual_file: File | null;
 };
 
+const adminColumnClassName =
+  'rounded border border-slate-200 bg-white p-5 shadow-soft transition-all duration-300 dark:border-white/10 dark:bg-slate-800/40 dark:backdrop-blur-xl dark:shadow-[0_24px_70px_rgba(0,0,0,0.2)]';
+const adminColumnHeadingClassName =
+  'text-lg font-bold text-slate-950 transition-colors duration-300 dark:text-white';
+const adminColumnLabelClassName =
+  'text-sm font-semibold text-slate-700 transition-colors duration-300 dark:text-slate-200';
+const adminColumnSelectClassName =
+  'mt-2 w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 transition-all duration-300 dark:border-white/10 dark:bg-slate-900/50 dark:text-white';
+const adminColumnFieldClassName =
+  'mt-2 w-full rounded border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 transition-all duration-300 placeholder:text-slate-400 dark:border-white/10 dark:bg-slate-900/50 dark:text-white dark:placeholder:text-slate-500';
+
 type QuizForm = {
   course_id: string;
   title: string;
@@ -293,18 +304,18 @@ export function LmsAdminPage() {
         <div className="grid gap-6 xl:grid-cols-3">
           <form
             onSubmit={handleCreateCourse}
-            className="rounded border border-slate-200 bg-white p-5 shadow-soft"
+            className={adminColumnClassName}
           >
-            <h2 className="text-lg font-bold text-slate-950">Course</h2>
+            <h2 className={adminColumnHeadingClassName}>Course</h2>
             <label className="mt-4 block">
-              <span className="text-sm font-semibold text-slate-700">Programme</span>
+              <span className={adminColumnLabelClassName}>Programme</span>
               <select
                 value={courseForm.programme_id}
                 onChange={(event) =>
                   setCourseForm((current) => ({ ...current, programme_id: event.target.value }))
                 }
                 required
-                className="mt-2 w-full rounded border border-slate-300 px-3 py-2 text-sm"
+                className={adminColumnSelectClassName}
               >
                 <option value="">Select programme</option>
                 {programmes.map((programme) => (
@@ -315,30 +326,30 @@ export function LmsAdminPage() {
               </select>
             </label>
             <label className="mt-4 block">
-              <span className="text-sm font-semibold text-slate-700">Title</span>
+              <span className={adminColumnLabelClassName}>Title</span>
               <input
                 value={courseForm.title}
                 onChange={(event) =>
                   setCourseForm((current) => ({ ...current, title: event.target.value }))
                 }
                 required
-                className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm"
+                className={adminColumnFieldClassName}
               />
             </label>
             <label className="mt-4 block">
-              <span className="text-sm font-semibold text-slate-700">Description</span>
+              <span className={adminColumnLabelClassName}>Description</span>
               <textarea
                 value={courseForm.description}
                 onChange={(event) =>
                   setCourseForm((current) => ({ ...current, description: event.target.value }))
                 }
                 rows={4}
-                className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm"
+                className={adminColumnFieldClassName}
               />
             </label>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <label className="block">
-                <span className="text-sm font-semibold text-slate-700">Sort order</span>
+                <span className={adminColumnLabelClassName}>Sort order</span>
                 <input
                   type="number"
                   value={courseForm.sort_order}
@@ -348,10 +359,10 @@ export function LmsAdminPage() {
                       sort_order: Number(event.target.value),
                     }))
                   }
-                  className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm"
+                  className={adminColumnFieldClassName}
                 />
               </label>
-              <label className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-slate-700">
+              <label className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-slate-700 transition-colors duration-300 dark:text-slate-200">
                 <input
                   type="checkbox"
                   checked={courseForm.is_published}
@@ -376,18 +387,18 @@ export function LmsAdminPage() {
 
           <form
             onSubmit={handleCreateModule}
-            className="rounded border border-slate-200 bg-white p-5 shadow-soft"
+            className={adminColumnClassName}
           >
-            <h2 className="text-lg font-bold text-slate-950">Module</h2>
+            <h2 className={adminColumnHeadingClassName}>Module</h2>
             <label className="mt-4 block">
-              <span className="text-sm font-semibold text-slate-700">Course</span>
+              <span className={adminColumnLabelClassName}>Course</span>
               <select
                 value={moduleForm.course_id}
                 onChange={(event) =>
                   setModuleForm((current) => ({ ...current, course_id: event.target.value }))
                 }
                 required
-                className="mt-2 w-full rounded border border-slate-300 px-3 py-2 text-sm"
+                className={adminColumnSelectClassName}
               >
                 <option value="">Select course</option>
                 {courses.map((course) => (
@@ -398,29 +409,29 @@ export function LmsAdminPage() {
               </select>
             </label>
             <label className="mt-4 block">
-              <span className="text-sm font-semibold text-slate-700">Title</span>
+              <span className={adminColumnLabelClassName}>Title</span>
               <input
                 value={moduleForm.title}
                 onChange={(event) =>
                   setModuleForm((current) => ({ ...current, title: event.target.value }))
                 }
                 required
-                className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm"
+                className={adminColumnFieldClassName}
               />
             </label>
             <label className="mt-4 block">
-              <span className="text-sm font-semibold text-slate-700">Description</span>
+              <span className={adminColumnLabelClassName}>Description</span>
               <textarea
                 value={moduleForm.description}
                 onChange={(event) =>
                   setModuleForm((current) => ({ ...current, description: event.target.value }))
                 }
                 rows={4}
-                className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm"
+                className={adminColumnFieldClassName}
               />
             </label>
             <label className="mt-4 block">
-              <span className="text-sm font-semibold text-slate-700">Sort order</span>
+              <span className={adminColumnLabelClassName}>Sort order</span>
               <input
                 type="number"
                 value={moduleForm.sort_order}
@@ -430,7 +441,7 @@ export function LmsAdminPage() {
                     sort_order: Number(event.target.value),
                   }))
                 }
-                className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm"
+                className={adminColumnFieldClassName}
               />
             </label>
             <button
@@ -444,18 +455,18 @@ export function LmsAdminPage() {
 
           <form
             onSubmit={handleCreateLesson}
-            className="rounded border border-slate-200 bg-white p-5 shadow-soft"
+            className={adminColumnClassName}
           >
-            <h2 className="text-lg font-bold text-slate-950">Lesson</h2>
+            <h2 className={adminColumnHeadingClassName}>Lesson</h2>
             <label className="mt-4 block">
-              <span className="text-sm font-semibold text-slate-700">Module</span>
+              <span className={adminColumnLabelClassName}>Module</span>
               <select
                 value={lessonForm.module_id}
                 onChange={(event) =>
                   setLessonForm((current) => ({ ...current, module_id: event.target.value }))
                 }
                 required
-                className="mt-2 w-full rounded border border-slate-300 px-3 py-2 text-sm"
+                className={adminColumnSelectClassName}
               >
                 <option value="">Select module</option>
                 {(selectedCourse ? [selectedCourse] : courses).map((course) =>
@@ -468,29 +479,29 @@ export function LmsAdminPage() {
               </select>
             </label>
             <label className="mt-4 block">
-              <span className="text-sm font-semibold text-slate-700">Title</span>
+              <span className={adminColumnLabelClassName}>Title</span>
               <input
                 value={lessonForm.title}
                 onChange={(event) =>
                   setLessonForm((current) => ({ ...current, title: event.target.value }))
                 }
                 required
-                className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm"
+                className={adminColumnFieldClassName}
               />
             </label>
             <label className="mt-4 block">
-              <span className="text-sm font-semibold text-slate-700">Lesson content</span>
+              <span className={adminColumnLabelClassName}>Lesson content</span>
               <textarea
                 value={lessonForm.content}
                 onChange={(event) =>
                   setLessonForm((current) => ({ ...current, content: event.target.value }))
                 }
                 rows={4}
-                className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm"
+                className={adminColumnFieldClassName}
               />
             </label>
             <label className="mt-4 block">
-              <span className="text-sm font-semibold text-slate-700">Video link</span>
+              <span className={adminColumnLabelClassName}>Video link</span>
               <input
                 type="url"
                 value={lessonForm.video_url}
@@ -498,19 +509,19 @@ export function LmsAdminPage() {
                   setLessonForm((current) => ({ ...current, video_url: event.target.value }))
                 }
                 placeholder="YouTube, Vimeo, or embeddable video URL"
-                className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm"
+                className={adminColumnFieldClassName}
               />
             </label>
             <label className="mt-4 block">
-              <span className="text-sm font-semibold text-slate-700">Manual upload</span>
+              <span className={adminColumnLabelClassName}>Manual upload</span>
               <input
                 type="file"
                 onChange={updateLessonFile}
-                className="mt-2 block w-full text-sm text-slate-600 file:mr-4 file:rounded file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-700"
+                className="mt-2 block w-full text-sm text-slate-600 transition-colors duration-300 file:mr-4 file:rounded file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-700 dark:text-slate-300 dark:file:bg-emerald-400/10 dark:file:text-emerald-200"
               />
             </label>
             <label className="mt-4 block">
-              <span className="text-sm font-semibold text-slate-700">Sort order</span>
+              <span className={adminColumnLabelClassName}>Sort order</span>
               <input
                 type="number"
                 value={lessonForm.sort_order}
@@ -520,7 +531,7 @@ export function LmsAdminPage() {
                     sort_order: Number(event.target.value),
                   }))
                 }
-                className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm"
+                className={adminColumnFieldClassName}
               />
             </label>
             <button
@@ -536,18 +547,18 @@ export function LmsAdminPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <form
             onSubmit={handleCreateQuiz}
-            className="rounded border border-slate-200 bg-white p-5 shadow-soft"
+            className={adminColumnClassName}
           >
-            <h2 className="text-lg font-bold text-slate-950">Quiz</h2>
+            <h2 className={adminColumnHeadingClassName}>Quiz</h2>
             <label className="mt-4 block">
-              <span className="text-sm font-semibold text-slate-700">Course</span>
+              <span className={adminColumnLabelClassName}>Course</span>
               <select
                 value={quizForm.course_id}
                 onChange={(event) =>
                   setQuizForm((current) => ({ ...current, course_id: event.target.value }))
                 }
                 required
-                className="mt-2 w-full rounded border border-slate-300 px-3 py-2 text-sm"
+                className={adminColumnSelectClassName}
               >
                 <option value="">Select course</option>
                 {courses.map((course) => (
@@ -558,19 +569,19 @@ export function LmsAdminPage() {
               </select>
             </label>
             <label className="mt-4 block">
-              <span className="text-sm font-semibold text-slate-700">Quiz title</span>
+              <span className={adminColumnLabelClassName}>Quiz title</span>
               <input
                 value={quizForm.title}
                 onChange={(event) =>
                   setQuizForm((current) => ({ ...current, title: event.target.value }))
                 }
                 required
-                className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm"
+                className={adminColumnFieldClassName}
               />
             </label>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <label className="block">
-                <span className="text-sm font-semibold text-slate-700">Pass mark (%)</span>
+                <span className={adminColumnLabelClassName}>Pass mark (%)</span>
                 <input
                   type="number"
                   min="0"
@@ -582,10 +593,10 @@ export function LmsAdminPage() {
                       pass_mark: Number(event.target.value),
                     }))
                   }
-                  className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm"
+                  className={adminColumnFieldClassName}
                 />
               </label>
-              <label className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-slate-700">
+              <label className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-slate-700 transition-colors duration-300 dark:text-slate-200">
                 <input
                   type="checkbox"
                   checked={quizForm.is_published}
@@ -610,18 +621,18 @@ export function LmsAdminPage() {
 
           <form
             onSubmit={handleCreateQuestion}
-            className="rounded border border-slate-200 bg-white p-5 shadow-soft"
+            className={adminColumnClassName}
           >
-            <h2 className="text-lg font-bold text-slate-950">Quiz Question</h2>
+            <h2 className={adminColumnHeadingClassName}>Quiz Question</h2>
             <label className="mt-4 block">
-              <span className="text-sm font-semibold text-slate-700">Quiz</span>
+              <span className={adminColumnLabelClassName}>Quiz</span>
               <select
                 value={questionForm.quiz_id}
                 onChange={(event) =>
                   setQuestionForm((current) => ({ ...current, quiz_id: event.target.value }))
                 }
                 required
-                className="mt-2 w-full rounded border border-slate-300 px-3 py-2 text-sm"
+                className={adminColumnSelectClassName}
               >
                 <option value="">Select quiz</option>
                 {courses.flatMap((course) =>
@@ -634,7 +645,7 @@ export function LmsAdminPage() {
               </select>
             </label>
             <label className="mt-4 block">
-              <span className="text-sm font-semibold text-slate-700">Question</span>
+              <span className={adminColumnLabelClassName}>Question</span>
               <textarea
                 value={questionForm.question}
                 onChange={(event) =>
@@ -642,11 +653,11 @@ export function LmsAdminPage() {
                 }
                 required
                 rows={3}
-                className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm"
+                className={adminColumnFieldClassName}
               />
             </label>
             <label className="mt-4 block">
-              <span className="text-sm font-semibold text-slate-700">Options</span>
+              <span className={adminColumnLabelClassName}>Options</span>
               <textarea
                 value={questionForm.options}
                 onChange={(event) =>
@@ -655,12 +666,12 @@ export function LmsAdminPage() {
                 required
                 rows={5}
                 placeholder="Enter one option per line"
-                className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm"
+                className={adminColumnFieldClassName}
               />
             </label>
             <div className="mt-4 grid gap-4 sm:grid-cols-3">
               <label className="block">
-                <span className="text-sm font-semibold text-slate-700">Correct option #</span>
+                <span className={adminColumnLabelClassName}>Correct option #</span>
                 <input
                   type="number"
                   min="1"
@@ -671,11 +682,11 @@ export function LmsAdminPage() {
                       correct_option_index: Math.max(0, Number(event.target.value) - 1),
                     }))
                   }
-                  className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm"
+                  className={adminColumnFieldClassName}
                 />
               </label>
               <label className="block">
-                <span className="text-sm font-semibold text-slate-700">Points</span>
+                <span className={adminColumnLabelClassName}>Points</span>
                 <input
                   type="number"
                   min="1"
@@ -686,11 +697,11 @@ export function LmsAdminPage() {
                       points: Number(event.target.value),
                     }))
                   }
-                  className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm"
+                  className={adminColumnFieldClassName}
                 />
               </label>
               <label className="block">
-                <span className="text-sm font-semibold text-slate-700">Sort order</span>
+                <span className={adminColumnLabelClassName}>Sort order</span>
                 <input
                   type="number"
                   value={questionForm.sort_order}
@@ -700,7 +711,7 @@ export function LmsAdminPage() {
                       sort_order: Number(event.target.value),
                     }))
                   }
-                  className="mt-2 w-full rounded border border-slate-300 px-4 py-3 text-sm"
+                  className={adminColumnFieldClassName}
                 />
               </label>
             </div>
@@ -714,48 +725,48 @@ export function LmsAdminPage() {
           </form>
         </div>
 
-        <section className="rounded border border-slate-200 bg-white p-5 shadow-soft">
-          <h2 className="text-xl font-bold text-slate-950">Course Library</h2>
+        <section className="rounded border border-slate-200 bg-white p-5 shadow-soft transition-all duration-300 dark:border-white/10 dark:bg-slate-900/40 dark:backdrop-blur-md dark:shadow-[0_24px_70px_rgba(0,0,0,0.22)]">
+          <h2 className="text-xl font-bold text-slate-950 transition-colors duration-300 dark:text-white">Course Library</h2>
           <div className="mt-5 grid gap-4">
             {courses.length === 0 ? (
               <Alert>No courses created yet.</Alert>
             ) : (
               courses.map((course) => (
-                <article key={course.id} className="rounded border border-slate-200 p-4">
+                <article key={course.id} className="rounded border border-slate-200 bg-white p-4 shadow-sm transition-all duration-300 dark:border-white/10 dark:bg-slate-800/60 dark:backdrop-blur-md dark:shadow-none">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-xs font-semibold uppercase tracking-wide text-accent-600">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-accent-600 transition-colors duration-300 dark:text-amber-300">
                           {course.programme?.title ?? 'Programme'}
                         </p>
                         {course.content_status === 'temporary' ? (
-                          <Badge tone="brand">Temporary content</Badge>
+                          <Badge tone="danger">Temporary content</Badge>
                         ) : null}
                       </div>
-                      <h3 className="mt-1 text-lg font-bold text-slate-950">{course.title}</h3>
-                      <p className="mt-2 text-sm leading-6 text-slate-600">{course.description}</p>
+                      <h3 className="mt-1 text-lg font-bold text-slate-950 transition-colors duration-300 dark:text-white">{course.title}</h3>
+                      <p className="mt-2 text-sm leading-6 text-slate-600 transition-colors duration-300 dark:text-gray-300">{course.description}</p>
                     </div>
                     <button
                       type="button"
                       onClick={() => togglePublished(course)}
-                      className="rounded border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                      className="rounded border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-all duration-300 hover:bg-slate-50 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200 dark:hover:bg-white/10"
                     >
                       {course.is_published ? 'Unpublish' : 'Publish'}
                     </button>
                   </div>
                   <div className="mt-4 grid gap-3">
                     {course.modules.map((module) => (
-                      <div key={module.id} className="rounded bg-slate-50 p-4">
-                        <p className="font-semibold text-slate-900">{module.title}</p>
-                        <p className="mt-1 text-sm text-slate-600">
+                      <div key={module.id} className="rounded bg-slate-50 p-4 transition-all duration-300 dark:bg-white/[0.05] dark:backdrop-blur-sm">
+                        <p className="font-semibold text-slate-900 transition-colors duration-300 dark:text-white">{module.title}</p>
+                        <p className="mt-1 text-sm text-slate-600 transition-colors duration-300 dark:text-gray-300">
                           {module.lessons.length} lesson(s)
                         </p>
                       </div>
                     ))}
                     {course.quizzes.map((quiz) => (
-                      <div key={quiz.id} className="rounded bg-brand-50 p-4">
-                        <p className="font-semibold text-brand-900">{quiz.title}</p>
-                        <p className="mt-1 text-sm text-brand-900/70">
+                      <div key={quiz.id} className="rounded bg-brand-50 p-4 transition-all duration-300 dark:bg-emerald-400/10 dark:backdrop-blur-sm">
+                        <p className="font-semibold text-brand-900 transition-colors duration-300 dark:text-emerald-100">{quiz.title}</p>
+                        <p className="mt-1 text-sm text-brand-900/70 transition-colors duration-300 dark:text-emerald-100/70">
                           Pass mark {quiz.pass_mark}% - {quiz.questions.length} question(s)
                         </p>
                       </div>
