@@ -8,8 +8,8 @@ type PlaceholderCardProps = {
 
 export function PlaceholderCard({ title, description, children }: PlaceholderCardProps) {
   return (
-    <article className="rounded-2xl border border-white/50 bg-white/40 p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:bg-white/60 hover:shadow-lg dark:border-slate-700/50 dark:bg-slate-900/40 dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)] dark:hover:border-emerald-500/50 dark:hover:bg-slate-800/50 dark:hover:shadow-emerald-500/10 md:backdrop-blur-2xl">
-      <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">{title}</h2>
+    <article className="rounded-xl border border-slate-200/70 bg-white p-6 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05),0_2px_4px_-1px_rgba(0,0,0,0.03)] transition-all duration-300 hover:-translate-y-0.5 dark:border-white/[0.05] dark:bg-[#161F30]/90 dark:shadow-[0_24px_70px_rgba(0,0,0,0.24)]">
+      <h2 className="text-lg font-bold text-slate-900 dark:text-slate-50">{title}</h2>
       <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{description}</p>
       {children ? <div className="mt-5">{children}</div> : null}
     </article>

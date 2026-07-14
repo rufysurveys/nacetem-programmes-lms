@@ -8,6 +8,7 @@ import {
   Layers,
   Megaphone,
   Settings2,
+  ShieldCheck,
   Sparkles,
   Users,
 } from 'lucide-react';
@@ -63,13 +64,14 @@ function StatTile({
   value: string | number;
 }) {
   return (
-    <Card className="flex items-center gap-4">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-200">
+    <Card className="relative flex h-40 flex-col justify-between overflow-hidden rounded-xl border-slate-200/70 bg-white p-6 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05),0_2px_4px_-1px_rgba(0,0,0,0.03)] transition duration-200 hover:-translate-y-0.5 hover:border-emerald-600/30 hover:shadow-[0_18px_48px_rgba(5,150,105,0.14)] dark:border-white/[0.05] dark:bg-[radial-gradient(circle_at_18%_0%,rgba(16,185,129,0.18),transparent_36%),linear-gradient(145deg,rgba(22,31,48,0.98),rgba(11,15,25,0.96))] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_24px_70px_rgba(0,0,0,0.28)] dark:hover:border-[#10B981]/40 dark:hover:shadow-[0_24px_70px_rgba(16,185,129,0.18)]">
+      <span className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-emerald-600/25 to-transparent dark:via-[#10B981]/35" aria-hidden="true" />
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-emerald-100 bg-emerald-50 text-emerald-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] dark:border-white/[0.06] dark:bg-white/[0.04] dark:text-[#10B981] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
         <Icon className="h-5 w-5" aria-hidden="true" />
       </span>
-      <div>
-        <p className="text-2xl font-bold text-slate-950 dark:text-white">{value}</p>
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+      <div className="space-y-2">
+        <p className="text-5xl font-black leading-none tracking-tight text-emerald-700 dark:text-[#10B981]">{value}</p>
+        <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
           {label}
         </p>
       </div>
@@ -85,7 +87,7 @@ function ActivityLine({ item }: { item: LmsRecentActivityItem }) {
 
   return (
     <li className="flex items-start gap-3 py-2 text-sm">
-      <Activity className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" aria-hidden="true" />
+      <Activity className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-[#10B981]" aria-hidden="true" />
       <div>
         <p className="font-medium text-slate-800 dark:text-slate-100">{label}</p>
         <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -93,6 +95,15 @@ function ActivityLine({ item }: { item: LmsRecentActivityItem }) {
         </p>
       </div>
     </li>
+  );
+}
+
+function AccessStatusBanner({ children }: { children: string }) {
+  return (
+    <div className="mx-auto mb-8 flex max-w-7xl items-center justify-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-6 py-4 text-emerald-800 shadow-sm transition-all duration-300 hover:scale-[1.01] dark:border-emerald-500/30 dark:bg-[#10B981]/10 dark:text-emerald-400 dark:shadow-none dark:backdrop-blur-md">
+      <ShieldCheck className="h-5 w-5 shrink-0" aria-hidden="true" />
+      <p className="text-center text-sm font-bold uppercase tracking-widest">{children}</p>
+    </div>
   );
 }
 
@@ -151,9 +162,7 @@ function StudentLmsDashboard({ hasCompleteLmsAccess }: { hasCompleteLmsAccess: b
         <PageShell eyebrow="LMS" title="Student LMS dashboard" description="We could not load your dashboard.">
           <Alert tone="error">{error}</Alert>
         </PageShell>
-        <footer className="w-full bg-[#FBBF24] px-4 py-3 text-center text-sm font-extrabold uppercase tracking-wide text-[#0F172A] shadow-[0_-12px_30px_rgba(15,23,42,0.18)] dark:bg-[#2DD4BF] dark:text-[#0F172A] sm:text-base">
-          Secure LMS access after verified tuition payment
-        </footer>
+        <AccessStatusBanner>Secure LMS access after verified tuition payment</AccessStatusBanner>
       </>
     );
   }
@@ -187,26 +196,27 @@ function StudentLmsDashboard({ hasCompleteLmsAccess }: { hasCompleteLmsAccess: b
     <>
       <PageShell
         eyebrow="LMS"
+        eyebrowClassName="inline-block rounded-full border border-orange-500/30 bg-orange-500/10 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-orange-400"
         title={firstName(profile?.full_name) ? `Welcome back, ${firstName(profile?.full_name)}` : 'Student LMS dashboard'}
         description="Continue your lessons, track progress, and stay on top of your enrolled courses."
       >
         <div className="space-y-8">
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-4">
             <Link
               to="/lms/certificates"
-              className="rounded border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+              className="rounded-full bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700 ring-1 ring-emerald-200/80 transition hover:bg-emerald-100 hover:ring-emerald-600/30 dark:bg-[#10B981]/10 dark:text-[#10B981] dark:ring-[#10B981]/20 dark:hover:bg-[#10B981]/15 dark:hover:ring-[#10B981]/40"
             >
               View Certificates
             </Link>
             <Link
               to="/certificates/verify"
-              className="rounded border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+              className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-700 ring-1 ring-slate-200/80 transition hover:bg-emerald-50 hover:text-emerald-700 hover:ring-emerald-600/30 dark:bg-white/[0.04] dark:text-slate-200 dark:ring-white/[0.06] dark:hover:bg-[#10B981]/10 dark:hover:text-[#10B981] dark:hover:ring-[#10B981]/30"
             >
               Verify Certificate
             </Link>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatTile icon={BookOpen} label="Enrolled courses" value={courses.length} />
             <StatTile icon={Award} label="Completed courses" value={completedCourses.length} />
             <StatTile icon={Sparkles} label="Certificates earned" value={certificateCount} />
@@ -215,7 +225,7 @@ function StudentLmsDashboard({ hasCompleteLmsAccess }: { hasCompleteLmsAccess: b
 
           {continueLearningCourse ? (
             <section>
-              <h2 className="mb-3 text-lg font-bold text-slate-950 dark:text-white">Continue learning</h2>
+              <h2 className="mb-4 text-lg font-bold text-slate-950 dark:text-white">Continue learning</h2>
               <div className="max-w-md">
                 <CourseCard
                   title={continueLearningCourse.title}
@@ -235,7 +245,7 @@ function StudentLmsDashboard({ hasCompleteLmsAccess }: { hasCompleteLmsAccess: b
           ) : null}
 
           <section>
-            <h2 className="mb-3 text-lg font-bold text-slate-950 dark:text-white">My courses</h2>
+            <h2 className="mb-4 text-lg font-bold text-slate-950 dark:text-white">My courses</h2>
             {courses.length === 0 ? (
               hasCompleteLmsAccess ? (
                 <EmptyState
@@ -251,7 +261,7 @@ function StudentLmsDashboard({ hasCompleteLmsAccess }: { hasCompleteLmsAccess: b
                 />
               )
             ) : (
-              <div className="grid gap-5 lg:grid-cols-3">
+              <div className="grid gap-6 lg:grid-cols-3">
                 {courses.map((course) => (
                   <CourseCard
                     key={course.id}
@@ -274,22 +284,22 @@ function StudentLmsDashboard({ hasCompleteLmsAccess }: { hasCompleteLmsAccess: b
 
           {courses.length > 0 ? (
             <section>
-              <h2 className="mb-3 text-lg font-bold text-slate-950 dark:text-white">Progress overview</h2>
+              <h2 className="mb-4 text-lg font-bold text-slate-950 dark:text-white">Progress overview</h2>
               <Card>
                 <Progress percent={overallPercent} label={`${completedLessons} of ${totalLessons} lessons complete`} />
               </Card>
             </section>
           ) : null}
 
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid gap-8 lg:grid-cols-2">
             <section>
-              <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-slate-950 dark:text-white">
-                <Clock className="h-5 w-5 text-brand-700" aria-hidden="true" />
+              <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-slate-950 dark:text-white">
+                <Clock className="h-5 w-5 text-emerald-700 dark:text-[#10B981]" aria-hidden="true" />
                 Upcoming
               </h2>
               {continueLearningCourse ? (
                 <Card>
-                  <p className="text-sm text-slate-600 dark:text-slate-300">
+                  <p className="text-sm text-slate-600 dark:text-slate-400">
                     Next up in <span className="font-semibold">{continueLearningCourse.title}</span> -
                     continue where you left off.
                   </p>
@@ -304,8 +314,8 @@ function StudentLmsDashboard({ hasCompleteLmsAccess }: { hasCompleteLmsAccess: b
             </section>
 
             <section>
-              <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-slate-950 dark:text-white">
-                <Megaphone className="h-5 w-5 text-brand-700" aria-hidden="true" />
+              <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-slate-950 dark:text-white">
+                <Megaphone className="h-5 w-5 text-emerald-700 dark:text-[#10B981]" aria-hidden="true" />
                 Announcements
               </h2>
               <EmptyState
@@ -317,8 +327,8 @@ function StudentLmsDashboard({ hasCompleteLmsAccess }: { hasCompleteLmsAccess: b
           </div>
 
           <section>
-            <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-slate-950 dark:text-white">
-              <Activity className="h-5 w-5 text-brand-700" aria-hidden="true" />
+            <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-slate-950 dark:text-white">
+              <Activity className="h-5 w-5 text-emerald-700 dark:text-[#10B981]" aria-hidden="true" />
               Recent activity
             </h2>
             {activity.length === 0 ? (
@@ -329,7 +339,7 @@ function StudentLmsDashboard({ hasCompleteLmsAccess }: { hasCompleteLmsAccess: b
               />
             ) : (
               <Card>
-                <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+                <ul className="divide-y divide-slate-100 dark:divide-white/[0.05]">
                   {activity.map((item) => (
                     <ActivityLine key={`${item.type}-${item.id}`} item={item} />
                   ))}
@@ -341,17 +351,17 @@ function StudentLmsDashboard({ hasCompleteLmsAccess }: { hasCompleteLmsAccess: b
           <section>
             <Card className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-3">
-                <Compass className="h-6 w-6 text-brand-700" aria-hidden="true" />
+                <Compass className="h-6 w-6 text-emerald-700 dark:text-[#10B981]" aria-hidden="true" />
                 <div>
                   <h2 className="text-lg font-bold text-slate-950 dark:text-white">Browse courses</h2>
-                  <p className="text-sm text-slate-600 dark:text-slate-300">
+                  <p className="text-sm text-slate-600 dark:text-slate-400">
                     Explore other NACETEM programmes you could apply to.
                   </p>
                 </div>
               </div>
               <Link
                 to="/programmes"
-                className="inline-flex items-center gap-2 rounded border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+                className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700 ring-1 ring-emerald-200/80 transition hover:bg-emerald-100 hover:ring-emerald-600/30 dark:bg-[#10B981]/10 dark:text-[#10B981] dark:ring-[#10B981]/20 dark:hover:bg-[#10B981]/15 dark:hover:ring-[#10B981]/40"
               >
                 View programmes
               </Link>
@@ -360,13 +370,9 @@ function StudentLmsDashboard({ hasCompleteLmsAccess }: { hasCompleteLmsAccess: b
         </div>
       </PageShell>
       {hasCompleteLmsAccess ? (
-        <footer className="w-full bg-emerald-600 px-4 py-3 text-center text-sm font-extrabold uppercase tracking-wide text-white shadow-[0_-12px_30px_rgba(15,23,42,0.18)] dark:bg-emerald-500 sm:text-base">
-          Your LMS access is active - tuition payment verified
-        </footer>
+        <AccessStatusBanner>Your LMS access is active - tuition payment verified</AccessStatusBanner>
       ) : (
-        <footer className="w-full bg-[#FBBF24] px-4 py-3 text-center text-sm font-extrabold uppercase tracking-wide text-[#0F172A] shadow-[0_-12px_30px_rgba(15,23,42,0.18)] dark:bg-[#2DD4BF] dark:text-[#0F172A] sm:text-base">
-          Secure LMS access after verified tuition payment
-        </footer>
+        <AccessStatusBanner>Secure LMS access after verified tuition payment</AccessStatusBanner>
       )}
     </>
   );
@@ -437,6 +443,7 @@ function AdminLmsDashboard() {
   return (
     <PageShell
       eyebrow="LMS"
+      eyebrowClassName="inline-block rounded-full border border-orange-500/30 bg-orange-500/10 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-orange-400"
       title={`Welcome back, ${firstName(profile?.full_name) ?? 'Administrator'}`}
       description="Full LMS access - no tuition payment applies to your account. Manage courses and review enrolment activity below."
     >
@@ -460,27 +467,27 @@ function AdminLmsDashboard() {
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h2 className="text-lg font-bold text-slate-950 dark:text-white">Quick actions</h2>
-                <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
                   Manage courses, review certificates, or open the full admin dashboard.
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
                 <Link
                   to="/admin/lms"
-                  className="inline-flex items-center gap-2 rounded bg-brand-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-600"
+                  className="inline-flex items-center gap-2 rounded-full bg-emerald-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-emerald-600 dark:bg-[#10B981] dark:text-[#0B0F19] dark:shadow-[0_16px_42px_rgba(16,185,129,0.18)] dark:hover:bg-[#00E676]"
                 >
                   <Settings2 className="h-4 w-4" aria-hidden="true" />
                   Manage LMS courses
                 </Link>
                 <Link
                   to="/admin/certificates"
-                  className="inline-flex items-center gap-2 rounded border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+                  className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-700 ring-1 ring-slate-200/80 transition hover:bg-emerald-50 hover:text-emerald-700 dark:bg-white/[0.06] dark:text-slate-200 dark:ring-white/10 dark:hover:bg-white/10 dark:hover:text-white"
                 >
                   View certificates
                 </Link>
                 <Link
                   to="/admin"
-                  className="inline-flex items-center gap-2 rounded border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+                  className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-700 ring-1 ring-slate-200/80 transition hover:bg-emerald-50 hover:text-emerald-700 dark:bg-white/[0.06] dark:text-slate-200 dark:ring-white/10 dark:hover:bg-white/10 dark:hover:text-white"
                 >
                   Admin dashboard
                 </Link>
@@ -490,7 +497,7 @@ function AdminLmsDashboard() {
         </section>
 
         <section>
-          <h2 className="mb-3 text-lg font-bold text-slate-950 dark:text-white">Course management overview</h2>
+          <h2 className="mb-4 text-lg font-bold text-slate-950 dark:text-white">Course management overview</h2>
           {courses.length === 0 ? (
             <EmptyState
               icon={BookOpen}
@@ -528,7 +535,7 @@ function AdminLmsDashboard() {
 
         {draftCourses.length > 0 || needsAttention.length > 0 ? (
           <section>
-            <h2 className="mb-3 text-lg font-bold text-slate-950 dark:text-white">Content requiring attention</h2>
+            <h2 className="mb-4 text-lg font-bold text-slate-950 dark:text-white">Content requiring attention</h2>
             <Card>
               <ul className="space-y-2 text-sm text-slate-700 dark:text-slate-200">
                 {draftCourses.map((course) => (

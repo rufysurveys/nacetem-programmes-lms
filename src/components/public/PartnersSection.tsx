@@ -76,12 +76,12 @@ export function PartnersSection({ compact = false }: PartnersSectionProps) {
               {[...partnerLogos, ...partnerLogos].map((partner, index) => (
                 <article
                   key={`${partner.name}-${index}`}
-                  className="flex h-24 min-w-60 items-center justify-center rounded-xl border border-slate-200 bg-white px-6 shadow-sm dark:border-slate-800 dark:bg-white"
+                  className="group flex h-24 min-w-60 items-center justify-center rounded-xl border border-slate-100 bg-white p-6 shadow-sm transition-all duration-300 hover:scale-[1.02] dark:border-white/10 dark:bg-white/5 dark:shadow-none dark:backdrop-blur-sm"
                 >
                   <img
                     src={partner.logoUrl}
                     alt={`${partner.name} logo`}
-                    className="h-16 w-48 object-contain object-center"
+                    className="h-16 w-auto max-w-48 object-contain object-center opacity-70 grayscale transition-all duration-300 group-hover:opacity-100 group-hover:grayscale-0"
                   />
                 </article>
               ))}

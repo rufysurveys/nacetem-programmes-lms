@@ -7,7 +7,7 @@ type CardProps = HTMLAttributes<HTMLDivElement> & {
 export function Card({ children, className = '', ...rest }: CardProps) {
   return (
     <article
-      className={`rounded border border-slate-200 bg-white p-6 shadow-soft dark:border-slate-700/60 dark:bg-slate-900/40 ${className}`}
+      className={`rounded-xl border border-slate-200/70 bg-white p-6 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05),0_2px_4px_-1px_rgba(0,0,0,0.03)] dark:border-white/[0.05] dark:bg-[#161F30]/90 dark:shadow-[0_24px_70px_rgba(0,0,0,0.24)] ${className}`}
       {...rest}
     >
       {children}

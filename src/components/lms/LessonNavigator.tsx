@@ -46,7 +46,7 @@ export function LessonNavigator({
   return (
     <nav
       aria-label="Course modules and lessons"
-      className="space-y-3 rounded border border-slate-200 bg-white p-4 shadow-soft dark:border-slate-700/60 dark:bg-slate-900/40 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto"
+      className="space-y-3 rounded-xl border border-slate-200/70 bg-white p-3 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05),0_2px_4px_-1px_rgba(0,0,0,0.03)] dark:border-white/[0.05] dark:bg-[#161F30]/90 dark:shadow-[0_24px_70px_rgba(0,0,0,0.24)] lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto"
     >
       {modules.map((module) => (
         <details
@@ -61,10 +61,10 @@ export function LessonNavigator({
           }}
           className="group"
         >
-          <summary className="cursor-pointer list-none rounded px-2 py-1.5 text-sm font-bold text-slate-950 hover:bg-slate-50 dark:text-white dark:hover:bg-slate-800">
+          <summary className="cursor-pointer list-none rounded-md px-3 py-2 text-sm font-bold text-slate-950 transition hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-50 dark:hover:bg-[#10B981]/10 dark:hover:text-[#10B981] [&::-webkit-details-marker]:hidden">
             {module.title}
           </summary>
-          <ul className="mt-1 space-y-1 pl-2">
+          <ul className="mt-1 space-y-1 pl-1">
             {module.lessons.map((lesson) => {
               const isActive = lesson.id === activeLessonId;
               const isComplete = completedLessonIds.has(lesson.id);
@@ -78,14 +78,14 @@ export function LessonNavigator({
                     className={[
                       'flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm transition',
                       isActive
-                        ? 'bg-brand-50 font-semibold text-brand-900 dark:bg-brand-500/10 dark:text-brand-100'
-                        : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800',
+                        ? 'bg-emerald-50 font-semibold text-emerald-700 ring-1 ring-emerald-200/80 dark:bg-[#10B981]/10 dark:text-[#10B981] dark:ring-[#10B981]/20'
+                        : 'text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-300 dark:hover:bg-[#10B981]/10 dark:hover:text-[#10B981]',
                     ].join(' ')}
                   >
                     {isComplete ? (
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700 dark:text-[#10B981]" aria-hidden="true" />
                     ) : (
-                      <Circle className="h-4 w-4 shrink-0 text-slate-300" aria-hidden="true" />
+                      <Circle className="h-4 w-4 shrink-0 text-slate-300 dark:text-slate-500" aria-hidden="true" />
                     )}
                     <span className="truncate">{lesson.title}</span>
                   </button>

@@ -10,6 +10,9 @@ import { createForumTopic, getCourseForumTopics, getForumCategories } from '../.
 import { getStudentCourseDetail } from '../../services/lms.service';
 import type { ForumCategory, ForumTopic } from '../../types/forum';
 
+const fieldClass =
+  'mt-2 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-slate-900 outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 dark:border-white/10 dark:bg-[#0B0F19] dark:text-slate-100 dark:focus:ring-brand-400/10';
+
 export function LmsForumPage() {
   const { courseId } = useParams();
   const navigate = useNavigate();
@@ -49,6 +52,7 @@ export function LmsForumPage() {
       setLoading(false);
       return;
     }
+
     let mounted = true;
     Promise.all([getStudentCourseDetail(courseId), getForumCategories(), getCourseForumTopics(courseId, 0)])
       .then(([courseResult, categoryResult, topicResult]) => {
@@ -62,9 +66,16 @@ export function LmsForumPage() {
         setPage(topicResult.page);
         setPageSize(topicResult.pageSize);
       })
-      .catch((loadError) => mounted && setError(loadError instanceof Error ? loadError.message : 'Unable to load the forum.'))
+      .catch((loadError) => {
+        if (mounted) {
+          setError(loadError instanceof Error ? loadError.message : 'Unable to load the forum.');
+        }
+      })
       .finally(() => mounted && setLoading(false));
-    return () => { mounted = false; };
+
+    return () => {
+      mounted = false;
+    };
   }, [courseId]);
 
   async function submitTopic(event: FormEvent) {
@@ -95,62 +106,119 @@ export function LmsForumPage() {
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
   return (
-    <PageShell eyebrow="Course discussion" title={courseTitle} description="Ask questions, share ideas, and learn with your course community.">
+    <PageShell
+      eyebrow="Course discussion"
+      title={courseTitle}
+      description="Ask questions, share ideas, and learn with your course community."
+    >
       <div className="space-y-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <Link to={backHref} className="text-sm font-semibold text-brand-700 hover:underline">{backLabel}</Link>
-          <button type="button" onClick={() => setShowComposer((value) => !value)} className="inline-flex w-full items-center justify-center gap-2 rounded bg-brand-700 px-4 py-2 text-sm font-semibold text-white sm:w-auto">
+          <Link to={backHref} className="text-sm font-semibold text-brand-700 hover:underline dark:text-emerald-300">
+            {backLabel}
+          </Link>
+          <button
+            type="button"
+            onClick={() => setShowComposer((value) => !value)}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-slate-950 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-slate-800 sm:w-auto dark:bg-slate-100 dark:text-[#0B0F19] dark:hover:bg-white"
+          >
             <Plus className="h-4 w-4" aria-hidden="true" /> New topic
           </button>
         </div>
         {error ? <Alert tone="error">{error}</Alert> : null}
 
         {showComposer ? (
-          <form onSubmit={submitTopic} className="space-y-4 rounded border border-slate-200 bg-white p-5 shadow-soft">
-            <h2 className="text-xl font-bold text-slate-950">Start a discussion</h2>
+          <form onSubmit={submitTopic} className="surface-card space-y-4 p-5">
+            <h2 className="text-xl font-bold text-slate-950 dark:text-slate-50">Start a discussion</h2>
             {categories.length === 0 ? (
               <Alert tone="error">No discussion categories are available yet. Please try again later.</Alert>
             ) : null}
-            <label className="block text-sm font-semibold text-slate-700">Category
-              <select value={categoryId} onChange={(event) => setCategoryId(event.target.value)} required className="mt-2 w-full rounded border border-slate-300 px-3 py-2">
-                {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+            <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200">
+              Category
+              <select
+                value={categoryId}
+                onChange={(event) => setCategoryId(event.target.value)}
+                required
+                className={fieldClass}
+              >
+                {categories.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name}
+                  </option>
+                ))}
               </select>
             </label>
-            <label className="block text-sm font-semibold text-slate-700">Title
-              <input value={title} onChange={(event) => setTitle(event.target.value)} minLength={3} maxLength={160} required className="mt-2 w-full rounded border border-slate-300 px-3 py-2" />
+            <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200">
+              Title
+              <input
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
+                minLength={3}
+                maxLength={160}
+                required
+                className={fieldClass}
+              />
             </label>
-            <label className="block text-sm font-semibold text-slate-700">Message
-              <textarea value={body} onChange={(event) => setBody(event.target.value)} maxLength={10000} required rows={6} className="mt-2 w-full rounded border border-slate-300 px-3 py-2" />
+            <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200">
+              Message
+              <textarea
+                value={body}
+                onChange={(event) => setBody(event.target.value)}
+                maxLength={10000}
+                required
+                rows={6}
+                className={fieldClass}
+              />
             </label>
-            <button disabled={submitting || categories.length === 0} className="rounded bg-brand-700 px-5 py-2 text-sm font-semibold text-white disabled:opacity-60">{submitting ? 'Posting…' : 'Post topic'}</button>
+            <button
+              disabled={submitting || categories.length === 0}
+              className="rounded-full bg-slate-950 px-5 py-2 text-sm font-semibold text-white shadow-sm disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-100 dark:text-[#0B0F19]"
+            >
+              {submitting ? 'Posting...' : 'Post topic'}
+            </button>
           </form>
         ) : null}
 
         {error ? null : topics.length === 0 ? (
-          <section className="rounded border border-slate-200 bg-white p-6 text-center shadow-soft">
-            <MessageCircle className="mx-auto h-8 w-8 text-brand-700" aria-hidden="true" />
-            <h2 className="mt-3 text-xl font-bold text-slate-950">No discussions yet</h2>
-            <p className="mt-2 text-sm text-slate-600">Start the first topic for this course.</p>
+          <section className="surface-card p-6 text-center">
+            <MessageCircle className="mx-auto h-8 w-8 text-brand-700 dark:text-emerald-300" aria-hidden="true" />
+            <h2 className="mt-3 text-xl font-bold text-slate-950 dark:text-slate-50">No discussions yet</h2>
+            <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+              Start the first topic for this course.
+            </p>
           </section>
         ) : (
           <div className="space-y-3">
             {topics.map((topic) => {
               const lastRead = topic.read_markers?.[0]?.last_read_at;
               const unread = !lastRead || new Date(topic.updated_at) > new Date(lastRead);
+
               return (
-                <Link key={topic.id} to={`/lms/courses/${courseId}/forum/topics/${topic.id}`} className="block rounded border border-slate-200 bg-white p-5 shadow-soft transition hover:border-brand-300">
+                <Link
+                  key={topic.id}
+                  to={`/lms/courses/${courseId}/forum/topics/${topic.id}`}
+                  className="surface-card block p-5 transition hover:-translate-y-0.5 hover:shadow-lift"
+                >
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wide text-accent-600">
+                      <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wide text-accent-600 dark:text-amber-300">
                         {topic.is_pinned ? <Pin className="h-4 w-4" aria-label="Pinned" /> : null}
                         <span>{topic.category?.name ?? 'Discussion'}</span>
-                        {unread ? <span className="rounded-full bg-brand-100 px-2 py-1 text-brand-800">Unread</span> : null}
+                        {unread ? (
+                          <span className="rounded-full bg-brand-50 px-2 py-1 text-brand-900 ring-1 ring-brand-100 dark:bg-brand-400/10 dark:text-brand-100 dark:ring-brand-300/15">
+                            Unread
+                          </span>
+                        ) : null}
                       </div>
-                      <h2 className="mt-2 break-words text-lg font-bold text-slate-950">{topic.title}</h2>
-                      <p className="mt-2 line-clamp-2 break-words text-sm text-slate-600">{topic.body}</p>
+                      <h2 className="mt-2 break-words text-lg font-bold text-slate-950 dark:text-slate-50">
+                        {topic.title}
+                      </h2>
+                      <p className="mt-2 line-clamp-2 break-words text-sm text-slate-600 dark:text-slate-300">
+                        {topic.body}
+                      </p>
                     </div>
-                    <div className="shrink-0 text-left text-xs text-slate-500 sm:text-right">
-                      <p>{topic.reply_count?.[0]?.count ?? 0} replies</p><p className="mt-1">{topic.status}</p>
+                    <div className="shrink-0 text-left text-xs font-medium text-slate-500 dark:text-slate-400 sm:text-right">
+                      <p>{topic.reply_count?.[0]?.count ?? 0} replies</p>
+                      <p className="mt-1">{topic.status}</p>
                     </div>
                   </div>
                 </Link>
@@ -165,16 +233,18 @@ export function LmsForumPage() {
               type="button"
               onClick={() => goToPage(page - 1)}
               disabled={page <= 0}
-              className="rounded border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/10"
             >
               Previous
             </button>
-            <span className="text-sm text-slate-500">Page {page + 1} of {totalPages}</span>
+            <span className="text-sm text-slate-500 dark:text-slate-400">
+              Page {page + 1} of {totalPages}
+            </span>
             <button
               type="button"
               onClick={() => goToPage(page + 1)}
               disabled={page + 1 >= totalPages}
-              className="rounded border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/10"
             >
               Next
             </button>

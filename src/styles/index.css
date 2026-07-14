@@ -17,14 +17,14 @@ html.dark {
 body {
   margin: 0;
   min-width: 320px;
-  background: #f8fafc;
+  background: #f6f7f9;
   color: #0f172a;
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
 }
 
 html.dark body {
-  background: #020617;
-  color: #cbd5e1;
+  background: #0b0f19;
+  color: #d6dde8;
 }
 
 a {
@@ -33,11 +33,50 @@ a {
 
 :where(h1, h2, h3, h4, h5, h6) {
   color: #0f172a;
-  letter-spacing: -0.025em;
+  letter-spacing: 0;
 }
 
 html.dark :where(h1, h2, h3, h4, h5, h6) {
-  color: #ffffff;
+  color: #f8fafc;
+}
+
+@layer components {
+  .surface-card {
+    border: 1px solid rgb(226 232 240 / 0.72);
+    border-radius: 0.5rem;
+    background: rgb(255 255 255 / 0.92);
+    box-shadow: 0 18px 50px rgb(15 23 42 / 0.06);
+  }
+
+  .surface-muted {
+    border: 1px solid rgb(226 232 240 / 0.64);
+    border-radius: 0.5rem;
+    background: rgb(248 250 252 / 0.86);
+  }
+
+  .surface-popover {
+    border: 1px solid rgb(226 232 240 / 0.76);
+    border-radius: 0.5rem;
+    background: rgb(255 255 255 / 0.98);
+    box-shadow: 0 24px 70px rgb(15 23 42 / 0.14);
+  }
+
+  html.dark .surface-card {
+    border-color: rgb(255 255 255 / 0.1);
+    background: rgb(22 31 48 / 0.9);
+    box-shadow: 0 24px 70px rgb(0 0 0 / 0.28);
+  }
+
+  html.dark .surface-muted {
+    border-color: rgb(255 255 255 / 0.08);
+    background: rgb(255 255 255 / 0.04);
+  }
+
+  html.dark .surface-popover {
+    border-color: rgb(255 255 255 / 0.12);
+    background: rgb(22 31 48 / 0.98);
+    box-shadow: 0 28px 80px rgb(0 0 0 / 0.38);
+  }
 }
 
 :where(button, a[class*=" px-"], a[class^="px-"]):not(:disabled):not([aria-disabled="true"]) {

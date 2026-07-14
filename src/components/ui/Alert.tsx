@@ -6,16 +6,18 @@ type AlertProps = {
 };
 
 const toneClasses = {
-  error: 'border-red-200/70 bg-red-50/70 text-red-800 dark:border-red-500/40 dark:bg-red-950/30 dark:text-red-200',
+  error:
+    'border-red-200/70 bg-red-50/80 text-red-900 dark:border-red-300/15 dark:bg-red-400/10 dark:text-red-100',
   success:
-    'border-emerald-200/70 bg-emerald-50/70 text-emerald-800 dark:border-emerald-500/40 dark:bg-emerald-950/30 dark:text-emerald-200',
-  info: 'border-white/50 bg-white/40 text-slate-700 dark:border-slate-700/50 dark:bg-slate-900/40 dark:text-slate-300',
+    'border-emerald-200/70 bg-emerald-50/80 text-emerald-900 dark:border-emerald-300/15 dark:bg-emerald-400/10 dark:text-emerald-100',
+  info:
+    'border-slate-200/70 bg-slate-50/85 text-slate-800 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-100',
 };
 
 export function Alert({ tone = 'info', children }: AlertProps) {
   return (
     <div
-      className={`rounded-xl border px-4 py-3 text-sm shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-xl dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)] md:backdrop-blur-2xl ${toneClasses[tone]}`}
+      className={`rounded-lg border px-4 py-3 text-sm font-medium shadow-[0_12px_34px_rgb(15,23,42,0.05)] ${toneClasses[tone]}`}
     >
       {children}
     </div>

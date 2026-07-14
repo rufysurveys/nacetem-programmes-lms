@@ -15,13 +15,13 @@ export function Progress({ percent, label }: ProgressProps) {
         </div>
       ) : null}
       <div
-        className="mt-2 h-2 overflow-hidden rounded bg-slate-100 dark:bg-slate-800"
+        className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-white/[0.08]"
         role="progressbar"
         aria-valuenow={clamped}
         aria-valuemin={0}
         aria-valuemax={100}
       >
-        <div className="h-full rounded bg-brand-700" style={{ width: `${clamped}%` }} />
+        <div className="h-full rounded-full bg-emerald-700 dark:bg-[#10B981]" style={{ width: `${clamped}%` }} />
       </div>
     </div>
   );
