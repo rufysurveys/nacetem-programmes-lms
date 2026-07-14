@@ -1,0 +1,24 @@
+{
+  "title": "Tuition verification",
+  "summary": "Tuition access depends on secure payment verification.",
+  "metrics": [
+    {
+      "label": "Payment status",
+      "value": "Secure",
+      "progress": 86,
+      "tone": "emerald"
+    },
+    {
+      "label": "Verification source",
+      "value": "Paystack",
+      "progress": 76,
+      "tone": "amber"
+    },
+    {
+      "label": "Enrollment unlock",
+      "value": "Protected",
+      "progress": 92,
+      "tone": "cyan"
+    }
+  ]
+}
