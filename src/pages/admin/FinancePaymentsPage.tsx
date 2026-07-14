@@ -83,6 +83,7 @@ export function FinancePaymentsPage() {
       eyebrow="Finance"
       title="Tuition payments"
       description="Finance officers can view tuition payment status, references, and enrollment confirmation."
+      backLink={{ label: 'Back to Admin Dashboard', to: '/admin' }}
     >
       <div className="space-y-6">
         {error ? <Alert tone="error">{error}</Alert> : null}

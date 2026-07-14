@@ -297,6 +297,7 @@ export function LmsAdminPage() {
       eyebrow="LMS Admin"
       title="Manage courses, modules, and lessons"
       description="Create programme courses, organize modules, upload lesson manuals, and add video links."
+      backLink={{ label: 'Back to Admin Dashboard', to: '/admin' }}
     >
       <div className="space-y-6">
         {error ? <Alert tone="error">{error}</Alert> : null}

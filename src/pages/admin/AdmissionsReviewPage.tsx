@@ -146,6 +146,7 @@ export function AdmissionsReviewPage() {
       eyebrow="Admissions Review"
       title="Review submitted applications"
       description="Review paid applications, inspect documents, add internal notes, and update admissions decisions."
+      backLink={{ label: 'Back to Admin Dashboard', to: '/admin' }}
     >
       <div className="space-y-6">
         <Alert>

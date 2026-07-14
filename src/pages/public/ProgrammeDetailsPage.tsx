@@ -155,7 +155,7 @@ export function ProgrammeDetailsPage() {
             <p className="text-sm font-semibold uppercase tracking-wide text-accent-500">
               NACETEM Professional Programme
             </p>
-            <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">
+            <h1 className="mt-4 text-4xl font-bold tracking-tight text-white sm:text-5xl">
               {programme.hero_headline || programme.title}
             </h1>
             <p className="mt-5 max-w-3xl text-lg leading-8 text-white/80">
@@ -432,7 +432,7 @@ export function ProgrammeDetailsPage() {
           <p className="text-sm font-semibold uppercase tracking-wide text-accent-500">
             Start Your Application
           </p>
-          <h2 className="mt-3 text-3xl font-bold">Ready to begin?</h2>
+          <h2 className="mt-3 text-3xl font-bold text-white">Ready to begin?</h2>
           <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-white/75">
             Start your application for {programme.title} and continue from your applicant
             dashboard.

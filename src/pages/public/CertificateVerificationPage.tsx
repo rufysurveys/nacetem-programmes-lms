@@ -38,6 +38,7 @@ export function CertificateVerificationPage() {
       eyebrow="Verification"
       title="Verify certificate"
       description="Enter a NACETEM certificate verification code to confirm an issued certificate."
+      backLink={{ label: 'Back to Home', to: '/' }}
     >
       <div className="space-y-6">
         <form

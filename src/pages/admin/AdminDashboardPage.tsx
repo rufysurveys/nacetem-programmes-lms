@@ -126,9 +126,16 @@ function LmsOverviewStrip() {
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 transition-colors duration-300 dark:bg-emerald-400/10 dark:text-emerald-300">
             <tile.icon className="h-5 w-5" aria-hidden="true" />
           </span>
-          <div>
-            <p className="text-3xl font-extrabold text-slate-950 transition-colors duration-300 dark:text-white">{tile.value}</p>
-            <p className="text-xs uppercase tracking-wider text-slate-500 transition-colors duration-300 dark:text-gray-400">
+          <div className="min-w-0">
+            <p
+              className={[
+                'break-words font-bold text-slate-950 transition-colors duration-300 dark:text-white',
+                typeof tile.value === 'string' ? 'text-sm leading-snug' : 'text-xl leading-tight',
+              ].join(' ')}
+            >
+              {tile.value}
+            </p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 transition-colors duration-300 dark:text-slate-400">
               {tile.label}
             </p>
           </div>

@@ -322,6 +322,7 @@ export function ProgrammesAdminPage() {
       eyebrow="Programme CMS"
       title="Manage programmes"
       description="Create, edit, publish, and maintain programme landing page content from the database."
+      backLink={{ label: 'Back to Admin Dashboard', to: '/admin' }}
     >
       {error ? <Alert tone="error">{error}</Alert> : null}
 

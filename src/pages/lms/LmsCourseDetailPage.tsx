@@ -162,6 +162,7 @@ export function LmsCourseDetailPage() {
       eyebrow="Course"
       title={course.title}
       description={course.description || 'Review modules, watch lessons, download manuals, and track completion.'}
+      backLink={{ label: 'Back to LMS', to: '/lms' }}
     >
       <div className="space-y-6">
         {error ? <Alert tone="error">{error}</Alert> : null}

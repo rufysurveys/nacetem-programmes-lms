@@ -69,9 +69,18 @@ function StatTile({
       <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-emerald-100 bg-emerald-50 text-emerald-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] dark:border-white/[0.06] dark:bg-white/[0.04] dark:text-[#10B981] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
         <Icon className="h-5 w-5" aria-hidden="true" />
       </span>
-      <div className="space-y-2">
-        <p className="text-5xl font-black leading-none tracking-tight text-emerald-700 dark:text-[#10B981]">{value}</p>
-        <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+      <div className="min-w-0 space-y-2">
+        <p
+          className={[
+            'break-words font-black text-emerald-700 dark:text-[#10B981]',
+            typeof value === 'string'
+              ? 'text-sm leading-snug'
+              : 'text-5xl leading-none tracking-tight',
+          ].join(' ')}
+        >
+          {value}
+        </p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
           {label}
         </p>
       </div>

@@ -1,6 +1,6 @@
 import { SlidersHorizontal } from 'lucide-react';
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { PageShell } from '../../components/layout/PageShell';
 import { Alert } from '../../components/ui/Alert';
 import { LoadingState } from '../../components/ui/LoadingState';
@@ -179,11 +179,9 @@ export function LmsForumTopicPage() {
       eyebrow={topic.category?.name ?? 'Course forum'}
       title={topic.title}
       description={`Started by ${authorLabel}`}
+      backLink={{ label: 'Back to Forum', to: `/lms/courses/${courseId}/forum` }}
     >
       <div className="space-y-5">
-        <Link to={`/lms/courses/${courseId}/forum`} className="text-sm font-semibold text-brand-700 hover:underline dark:text-emerald-300">
-          Back to forum
-        </Link>
         {error ? <Alert tone="error">{error}</Alert> : null}
         {topic.status !== 'open' ? (
           <Alert tone="info">
