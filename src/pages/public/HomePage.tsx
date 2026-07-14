@@ -8,6 +8,7 @@ import {
   GraduationCap,
   Handshake,
 } from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PartnersSection } from '../../components/public/PartnersSection';
 import { PlaceholderCard } from '../../components/ui/PlaceholderCard';
@@ -80,8 +81,103 @@ const impactStats = [
   { value: '100%', label: 'Verified Access' },
 ];
 
+type ConsoleMetricTone = 'emerald' | 'amber' | 'cyan';
+
+type ConsoleMetric = {
+  label: string;
+  value: string;
+  progress: number;
+  tone: ConsoleMetricTone;
+};
+
+type AcademyConsoleData = {
+  title?: string;
+  summary?: string;
+  metrics: ConsoleMetric[];
+};
+
+type ConsoleOptionKey = 'review' | 'tuition' | 'courses';
+
+const consoleOptions: Array<{
+  key: ConsoleOptionKey;
+  icon: typeof FileCheck2;
+  label: string;
+  endpoint: string;
+}> = [
+  { key: 'review', icon: FileCheck2, label: 'Review', endpoint: '/api/v1/academy/review' },
+  { key: 'tuition', icon: CreditCard, label: 'Tuition', endpoint: '/api/v1/academy/tuition' },
+  { key: 'courses', icon: BookOpenCheck, label: 'Courses', endpoint: '/api/v1/academy/courses' },
+];
+
+const metricToneClasses: Record<ConsoleMetricTone, string> = {
+  emerald: 'bg-emerald-500',
+  amber: 'bg-amber-500',
+  cyan: 'bg-cyan-400',
+};
+
+function isConsoleMetricTone(value: unknown): value is ConsoleMetricTone {
+  return value === 'emerald' || value === 'amber' || value === 'cyan';
+}
+
+function normalizeAcademyConsoleData(payload: unknown): AcademyConsoleData {
+  const source = payload && typeof payload === 'object' ? (payload as Record<string, unknown>) : {};
+  const metricsSource = Array.isArray(source.metrics) ? source.metrics : [];
+
+  return {
+    title: typeof source.title === 'string' ? source.title : undefined,
+    summary: typeof source.summary === 'string' ? source.summary : undefined,
+    metrics: metricsSource
+      .filter((metric): metric is Record<string, unknown> => Boolean(metric && typeof metric === 'object'))
+      .map((metric) => {
+        const progress = Number(metric.progress);
+
+        return {
+          label: typeof metric.label === 'string' ? metric.label : 'Academy metric',
+          value: typeof metric.value === 'string' ? metric.value : String(metric.value ?? ''),
+          progress: Number.isFinite(progress) ? Math.min(Math.max(progress, 0), 100) : 0,
+          tone: isConsoleMetricTone(metric.tone) ? metric.tone : 'emerald',
+        };
+      }),
+  };
+}
+
 export function HomePage() {
   const { isAuthenticated } = useAuth();
+  const [data, setData] = useState<AcademyConsoleData | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [activeConsoleOption, setActiveConsoleOption] = useState<ConsoleOptionKey | null>(null);
+
+  const loadConsoleData = async (option: (typeof consoleOptions)[number]) => {
+    setIsLoading(true);
+    setError(null);
+    setActiveConsoleOption(option.key);
+
+    try {
+      const response = await fetch(option.endpoint, {
+        headers: {
+          Accept: 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(`Academy console request failed with status ${response.status}`);
+      }
+
+      const payload = await response.json();
+      const nextData = normalizeAcademyConsoleData(payload);
+
+      setData({
+        ...nextData,
+        title: nextData.title ?? `${option.label} data`,
+      });
+    } catch {
+      setData(null);
+      setError('Failed to retrieve academy data. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <div className="bg-transparent">
@@ -142,7 +238,7 @@ export function HomePage() {
                       Floating academy console
                     </p>
                     <p className="mt-1 text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
-                      Verified learning journey
+                      {data?.title ?? 'Verified learning journey'}
                     </p>
                   </div>
                   <span className="grid h-11 w-11 place-items-center rounded-xl border border-amber-200 bg-amber-100 text-amber-700 dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-300 dark:shadow-[0_0_18px_rgba(245,158,11,0.2)]">
@@ -150,51 +246,93 @@ export function HomePage() {
                   </span>
                 </div>
 
-                <div className="mt-5 grid gap-3">
-                  {[
-                    { label: 'Application submitted', value: '100%', color: 'bg-emerald-500' },
-                    { label: 'Payment verification', value: 'Secure', color: 'bg-amber-500' },
-                    { label: 'LMS access', value: 'Role-based', color: 'bg-cyan-400' },
-                  ].map((item) => (
+                <div className="mt-5 grid gap-3" aria-live="polite">
+                  {isLoading ? (
+                    Array.from({ length: 3 }).map((_, index) => (
+                      <div
+                        key={`academy-console-loading-${index}`}
+                        className="rounded-xl border border-white/50 bg-white/40 p-4 shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-xl dark:border-slate-700/50 dark:bg-slate-900/40 dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)] md:backdrop-blur-2xl"
+                      >
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="h-4 w-36 animate-pulse rounded-full bg-slate-200 dark:bg-slate-700" />
+                          <span className="h-3 w-14 animate-pulse rounded-full bg-slate-200 dark:bg-slate-700" />
+                        </div>
+                        <div className="mt-3 h-2 animate-pulse rounded-full bg-slate-200 dark:bg-slate-700" />
+                      </div>
+                    ))
+                  ) : error ? (
                     <div
-                      key={item.label}
-                      className="rounded-xl border border-white/50 bg-white/40 p-4 shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-xl transition-all duration-300 hover:bg-white/60 hover:shadow-lg dark:border-slate-700/50 dark:bg-slate-900/40 dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)] dark:hover:bg-slate-800/50 md:backdrop-blur-2xl"
+                      role="alert"
+                      className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-center text-sm font-semibold text-rose-700 shadow-sm dark:border-rose-400/20 dark:bg-rose-500/10 dark:text-rose-200"
                     >
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                          {item.label}
-                        </span>
-                        <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                          {item.value}
-                        </span>
-                      </div>
-                      <div className="mt-3 h-2 rounded-full bg-slate-100 dark:bg-slate-700">
-                        <div className={`h-2 rounded-full ${item.color}`} style={{ width: '76%' }} />
-                      </div>
+                      {error}
                     </div>
-                  ))}
+                  ) : data?.metrics.length ? (
+                    data.metrics.map((item) => (
+                      <div
+                        key={`${item.label}-${item.value}`}
+                        className="rounded-xl border border-white/50 bg-white/40 p-4 shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-xl transition-all duration-300 hover:bg-white/60 hover:shadow-lg dark:border-slate-700/50 dark:bg-slate-900/40 dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)] dark:hover:bg-slate-800/50 md:backdrop-blur-2xl"
+                      >
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                            {item.label}
+                          </span>
+                          <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                            {item.value}
+                          </span>
+                        </div>
+                        <div className="mt-3 h-2 rounded-full bg-slate-100 dark:bg-slate-700">
+                          <div
+                            className={`h-2 rounded-full ${metricToneClasses[item.tone]}`}
+                            style={{ width: `${item.progress}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="rounded-xl border border-white/50 bg-white/40 px-5 py-8 text-center shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-xl dark:border-slate-700/50 dark:bg-slate-900/40 dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)] md:backdrop-blur-2xl">
+                      <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">
+                        Select a console option to load academy data.
+                      </p>
+                    </div>
+                  )}
+
+                  {data?.summary ? (
+                    <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-center text-xs font-bold uppercase tracking-wide text-emerald-800 dark:border-emerald-400/20 dark:bg-emerald-500/10 dark:text-emerald-200">
+                      {data.summary}
+                    </p>
+                  ) : null}
                 </div>
 
                 <div className="mt-5 grid grid-cols-3 gap-3">
-                  {[
-                    { icon: FileCheck2, label: 'Review' },
-                    { icon: CreditCard, label: 'Tuition' },
-                    { icon: BookOpenCheck, label: 'Courses' },
-                  ].map((item) => {
+                  {consoleOptions.map((item) => {
                     const Icon = item.icon;
+                    const isActive = activeConsoleOption === item.key;
+
                     return (
-                      <div
+                      <button
                         key={item.label}
-                        className="rounded-xl border border-white/50 bg-white/40 p-3 text-center shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:bg-white/60 hover:shadow-lg dark:border-slate-700/50 dark:bg-slate-900/40 dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)] dark:hover:border-emerald-500/50 dark:hover:bg-slate-800/50 md:backdrop-blur-2xl"
+                        type="button"
+                        disabled={isLoading}
+                        onClick={() => void loadConsoleData(item)}
+                        className={`rounded-xl border p-3 text-center shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:bg-white/60 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)] dark:hover:border-emerald-500/50 dark:hover:bg-slate-800/50 dark:focus:ring-offset-slate-950 md:backdrop-blur-2xl ${
+                          isActive
+                            ? 'border-emerald-300 bg-emerald-50/80 dark:border-emerald-500/50 dark:bg-emerald-500/10'
+                            : 'border-white/50 bg-white/40 dark:border-slate-700/50 dark:bg-slate-900/40'
+                        }`}
                       >
-                        <Icon
-                          className="mx-auto h-5 w-5 text-emerald-700 dark:text-emerald-300"
-                          aria-hidden="true"
-                        />
+                        {isLoading && isActive ? (
+                          <span className="mx-auto block h-5 w-5 animate-spin rounded-full border-2 border-emerald-200 border-t-emerald-700 dark:border-emerald-400/20 dark:border-t-emerald-300" />
+                        ) : (
+                          <Icon
+                            className="mx-auto h-5 w-5 text-emerald-700 dark:text-emerald-300"
+                            aria-hidden="true"
+                          />
+                        )}
                         <p className="mt-2 text-xs font-bold text-slate-600 dark:text-slate-300">
                           {item.label}
                         </p>
-                      </div>
+                      </button>
                     );
                   })}
                 </div>
