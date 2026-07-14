@@ -110,12 +110,10 @@ export function LmsForumPage() {
       eyebrow="Course discussion"
       title={courseTitle}
       description="Ask questions, share ideas, and learn with your course community."
+      backLink={{ label: backLabel, to: backHref }}
     >
       <div className="space-y-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <Link to={backHref} className="text-sm font-semibold text-brand-700 hover:underline dark:text-emerald-300">
-            {backLabel}
-          </Link>
+        <div className="flex justify-end">
           <button
             type="button"
             onClick={() => setShowComposer((value) => !value)}

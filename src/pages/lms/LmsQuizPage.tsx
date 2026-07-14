@@ -138,6 +138,7 @@ export function LmsQuizPage() {
       eyebrow="Quiz"
       title={context.quiz.title}
       description={`${context.course.title} - Pass mark ${context.quiz.pass_mark}%.`}
+      backLink={{ label: 'Back to Course', to: `/lms/courses/${courseId}` }}
     >
       <div className="space-y-6">
         {error ? <Alert tone="error">{error}</Alert> : null}

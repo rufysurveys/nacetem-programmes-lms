@@ -51,6 +51,7 @@ export function LmsCertificatesPage() {
       eyebrow="Certificates"
       title="My certificates"
       description="View certificates issued after passing course quizzes."
+      backLink={{ label: 'Back to LMS', to: '/lms' }}
     >
       <div className="space-y-6">
         {error ? <Alert tone="error">{error}</Alert> : null}

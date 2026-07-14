@@ -121,8 +121,15 @@ function LmsOverviewStrip() {
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-200">
             <tile.icon className="h-4 w-4" aria-hidden="true" />
           </span>
-          <div>
-            <p className="text-xl font-bold text-slate-950 dark:text-white">{tile.value}</p>
+          <div className="min-w-0">
+            <p
+              className={[
+                'break-words font-bold text-slate-950 dark:text-white',
+                typeof tile.value === 'string' ? 'text-sm leading-snug' : 'text-xl leading-tight',
+              ].join(' ')}
+            >
+              {tile.value}
+            </p>
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
               {tile.label}
             </p>

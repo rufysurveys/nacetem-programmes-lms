@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { ArrowLeft } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 type PageShellProps = {
   eyebrow?: string;
@@ -6,6 +8,10 @@ type PageShellProps = {
   title: string;
   description?: string;
   align?: 'left' | 'center';
+  backLink?: {
+    label: string;
+    to: string;
+  };
   children: ReactNode;
 };
 
@@ -15,6 +21,7 @@ export function PageShell({
   title,
   description,
   align = 'left',
+  backLink,
   children,
 }: PageShellProps) {
   const centered = align === 'center';
@@ -29,6 +36,15 @@ export function PageShell({
       ].join(' ')}
     >
       <div className={['mb-8 max-w-3xl', centered ? 'mx-auto text-center' : ''].join(' ')}>
+        {backLink ? (
+          <Link
+            to={backLink.to}
+            className="mb-6 inline-flex items-center gap-2 rounded border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-brand-700 dark:hover:bg-brand-950/40"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            {backLink.label}
+          </Link>
+        ) : null}
         {eyebrow ? (
           <p className={`mb-3 ${eyebrowClassName}`}>
             {eyebrow}

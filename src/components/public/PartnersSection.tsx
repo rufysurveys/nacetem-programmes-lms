@@ -51,7 +51,7 @@ export function PartnersSection({ compact = false }: PartnersSectionProps) {
               return (
                 <article
                   key={partner.name}
-                  className="flex min-h-32 items-start gap-4 rounded border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                  className="flex min-h-32 items-start gap-4 rounded-lg border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
                 >
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-emerald-200">
                     <Icon className="h-5 w-5" aria-hidden="true" />

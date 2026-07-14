@@ -50,6 +50,7 @@ export function CertificatesAdminPage() {
       eyebrow="Certificates"
       title="Issued certificates"
       description="View generated certificates and verification codes."
+      backLink={{ label: 'Back to Admin Dashboard', to: '/admin' }}
     >
       <div className="space-y-6">
         {error ? <Alert tone="error">{error}</Alert> : null}
