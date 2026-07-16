@@ -11,6 +11,7 @@ import {
   HelpCircle,
   Layers3,
   MapPinned,
+  Pencil,
   Sparkles,
   Users,
 } from 'lucide-react';
@@ -18,7 +19,9 @@ import type { ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Alert } from '../../components/ui/Alert';
 import { LoadingState } from '../../components/ui/LoadingState';
+import { useAuth } from '../../hooks/useAuth';
 import { usePublishedProgramme } from '../../hooks/useProgrammes';
+import { isAdminRole } from '../../lib/auth/roles';
 import { formatCurrency } from '../../lib/utils/format';
 import { getProgrammeImageUrl } from '../../lib/utils/programmeImages';
 
@@ -107,7 +110,9 @@ function MetricCard({ icon, label, value }: MetricCardProps) {
 
 export function ProgrammeDetailsPage() {
   const { programmeSlug } = useParams();
+  const { profile } = useAuth();
   const { data: programme, error, loading } = usePublishedProgramme(programmeSlug);
+  const canEditProgramme = isAdminRole(profile?.role);
 
   if (loading) {
     return <LoadingState title="Loading programme" description="Fetching programme details." />;
@@ -141,6 +146,26 @@ export function ProgrammeDetailsPage() {
 
   return (
     <>
+      {canEditProgramme ? (
+        <section className="border-b border-brand-100 bg-brand-50 text-brand-900 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-50">
+          <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+            <div>
+              <p className="text-sm font-semibold">Admin view</p>
+              <p className="mt-1 text-sm text-brand-900/75 dark:text-emerald-50">
+                Edit this programme in the CMS to update fees, FAQs, and public page content.
+              </p>
+            </div>
+            <Link
+              to={`/admin/programmes?edit=${programme.slug}`}
+              className="inline-flex items-center justify-center gap-2 rounded bg-brand-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-600"
+            >
+              <Pencil className="h-4 w-4" aria-hidden="true" />
+              Edit in CMS
+            </Link>
+          </div>
+        </section>
+      ) : null}
+
       <section className="relative overflow-hidden bg-brand-900 text-white">
         {programmeImageUrl ? (
           <img

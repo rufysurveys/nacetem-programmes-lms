@@ -33,7 +33,7 @@ type AdminModuleCardProps = {
 
 function actionClass(variant: AdminAction['variant']) {
   if (variant === 'secondary') {
-    return 'inline-flex h-10 items-center justify-center rounded-lg border border-gray-600 px-4 py-2 text-sm font-semibold text-gray-300 transition-all hover:bg-gray-700 hover:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-slate-950';
+    return 'inline-flex h-10 items-center justify-center rounded-lg border border-gray-600 px-4 py-2 text-sm font-semibold text-black transition-all hover:bg-gray-100 hover:text-black focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:bg-white dark:text-black dark:hover:bg-gray-100 dark:hover:text-black dark:focus:ring-offset-slate-950';
   }
 
   return 'inline-flex h-10 items-center justify-center rounded-lg bg-emerald-500 px-4 py-2 text-sm font-bold text-gray-900 shadow-sm transition-all hover:-translate-y-0.5 hover:bg-emerald-400 hover:shadow-[0_14px_28px_rgba(16,185,129,0.2)] focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-slate-950';
@@ -173,7 +173,7 @@ export function AdminDashboardPage() {
       description: 'Review submitted applications, inspect uploaded documents, and record decisions.',
       icon: FileText,
       iconClass: 'text-emerald-700 dark:text-emerald-200',
-      actions: [{ label: 'Review Applications', to: '/admin/admissions', variant: 'secondary' as const }],
+      actions: [{ label: 'Review Applications', to: '/admin/admissions' }],
       visible: isAdmissionsReviewerRole(profile?.role),
     },
     {
@@ -181,7 +181,7 @@ export function AdminDashboardPage() {
       description: 'View tuition payment references, verification status, and enrollment records.',
       icon: CreditCard,
       iconClass: 'text-emerald-700 dark:text-emerald-200',
-      actions: [{ label: 'View Payments', to: '/admin/finance', variant: 'secondary' as const }],
+      actions: [{ label: 'View Payments', to: '/admin/finance' }],
       visible: isFinanceRole(profile?.role),
     },
   ];
