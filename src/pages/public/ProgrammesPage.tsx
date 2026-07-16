@@ -1,10 +1,12 @@
-import { ArrowRight, Clock, CreditCard, GraduationCap, MapPinned, Search } from 'lucide-react';
+import { ArrowRight, Clock, CreditCard, GraduationCap, MapPinned, Pencil, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PartnersSection } from '../../components/public/PartnersSection';
 import { Alert } from '../../components/ui/Alert';
 import { LoadingState } from '../../components/ui/LoadingState';
+import { useAuth } from '../../hooks/useAuth';
 import { usePublishedProgrammes } from '../../hooks/useProgrammes';
+import { isAdminRole } from '../../lib/auth/roles';
 import { formatCurrency } from '../../lib/utils/format';
 import { getProgrammeImageUrl } from '../../lib/utils/programmeImages';
 
@@ -42,10 +44,12 @@ function durationInMonths(duration: string) {
 
 export function ProgrammesPage() {
   const { data: programmes, error, loading } = usePublishedProgrammes();
+  const { profile } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStudyMode, setSelectedStudyMode] = useState('all');
   const [selectedProgramType, setSelectedProgramType] = useState('all');
   const [sortBy, setSortBy] = useState<SortOption>('title-asc');
+  const canEditProgrammes = isAdminRole(profile?.role);
 
   const studyModes = useMemo(
     () => [...new Set(programmes.map((programme) => programme.study_mode).filter(Boolean))].sort(),
@@ -128,6 +132,24 @@ export function ProgrammesPage() {
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         {error ? <Alert tone="error">{error}</Alert> : null}
+
+        {canEditProgrammes ? (
+          <div className="mb-6 flex flex-col gap-3 rounded border border-brand-100 bg-brand-50 p-4 text-brand-900 sm:flex-row sm:items-center sm:justify-between dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-50">
+            <div>
+              <p className="text-sm font-semibold">Admin editing is available</p>
+              <p className="mt-1 text-sm leading-6 text-brand-900/75 dark:text-emerald-50">
+                Programme fees, FAQs, and landing page copy are managed from the CMS.
+              </p>
+            </div>
+            <Link
+              to="/admin/programmes"
+              className="inline-flex items-center justify-center gap-2 rounded bg-brand-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-600"
+            >
+              <Pencil className="h-4 w-4" aria-hidden="true" />
+              Open CMS
+            </Link>
+          </div>
+        ) : null}
 
         {!error && programmes.length > 0 ? (
           <div className="mb-8 grid gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900 sm:grid-cols-2 lg:grid-cols-[minmax(260px,1fr)_repeat(3,minmax(150px,0.45fr))]">
@@ -237,6 +259,15 @@ export function ProgrammesPage() {
                       <GraduationCap className="h-4 w-4" aria-hidden="true" />
                       Apply Now
                     </Link>
+                    {canEditProgrammes ? (
+                      <Link
+                        to={`/admin/programmes?edit=${programme.slug}`}
+                        className="inline-flex items-center gap-2 rounded border border-brand-200 bg-brand-50 px-4 py-2 text-sm font-semibold text-brand-800 transition hover:bg-brand-100 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-100 dark:hover:bg-emerald-500/20"
+                      >
+                        <Pencil className="h-4 w-4" aria-hidden="true" />
+                        Edit in CMS
+                      </Link>
+                    ) : null}
                   </div>
                 </div>
               </article>

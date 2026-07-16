@@ -124,3 +124,15 @@ export async function updateProgramme(id: string, values: ProgrammeFormValues) {
 
   return toProgramme(data);
 }
+
+export async function deleteProgramme(id: string) {
+  const client = requireSupabase();
+  const { error } = await client
+    .from('programmes')
+    .delete()
+    .eq('id', id);
+
+  if (error) {
+    throw error;
+  }
+}
