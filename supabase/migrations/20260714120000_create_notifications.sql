@@ -1,6 +1,7 @@
 -- Notifications feature: recipient-scoped inbox, fed by trusted server-side
 -- event producers only (never a client-side insert). See
--- integration-docs/notifications/NOTIFICATIONS_PLAN.md for the full design
+-- integration-docs/notifications/NOTIFICATIONS_REVIEW.md and
+-- INTEGRATION_LOG.md's "Feature 2: Notifications" entry for the full design
 -- rationale, including why there is deliberately no INSERT policy below.
 
 create type public.notification_type as enum ('forum_reply', 'forum_moderation', 'announcement');
