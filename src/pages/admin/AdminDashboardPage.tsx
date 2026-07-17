@@ -1,4 +1,4 @@
-import { Award, BookOpen, CreditCard, FileEdit, FileText, LayoutDashboard, Layers, Users } from 'lucide-react';
+import { Award, BookOpen, CreditCard, FileEdit, FileText, LayoutDashboard, Layers, Megaphone, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -14,7 +14,6 @@ const futureModules = [
   'User roles',
   'Certificate automation',
   'Audit reports',
-  'Notifications',
 ];
 
 type AdminAction = {
@@ -183,6 +182,14 @@ export function AdminDashboardPage() {
       iconClass: 'text-emerald-700 dark:text-emerald-200',
       actions: [{ label: 'View Payments', to: '/admin/finance' }],
       visible: isFinanceRole(profile?.role),
+    },
+    {
+      title: 'Announcements',
+      description: 'Send a broadcast notification to every user, a specific role, or one programme\'s active students.',
+      icon: Megaphone,
+      iconClass: 'text-emerald-700 dark:text-emerald-200',
+      actions: [{ label: 'Send Announcement', to: '/admin/announcements' }],
+      visible: true,
     },
   ];
 

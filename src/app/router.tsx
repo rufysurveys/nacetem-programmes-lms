@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { MainLayout } from '../components/layout/MainLayout';
+import { AdminAnnouncementsPage } from '../pages/admin/AdminAnnouncementsPage';
 import { AdminDashboardPage } from '../pages/admin/AdminDashboardPage';
 import { AdmissionsReviewPage } from '../pages/admin/AdmissionsReviewPage';
 import { CertificatesAdminPage } from '../pages/admin/CertificatesAdminPage';
@@ -19,6 +20,7 @@ import { LmsForumPage } from '../pages/lms/LmsForumPage';
 import { LmsForumTopicPage } from '../pages/lms/LmsForumTopicPage';
 import { LmsQuizPage } from '../pages/lms/LmsQuizPage';
 import { InstructorCoursesPage } from '../pages/instructor/InstructorCoursesPage';
+import { NotificationsPage } from '../pages/notifications/NotificationsPage';
 import { ApplyPage } from '../pages/public/ApplyPage';
 import { CertificateVerificationPage } from '../pages/public/CertificateVerificationPage';
 import { HomePage } from '../pages/public/HomePage';
@@ -150,6 +152,22 @@ export const router = createBrowserRouter([
         element: (
           <ProtectedRoute allowedRoles={['admin']}>
             <CertificatesAdminPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'admin/announcements',
+        element: (
+          <ProtectedRoute allowedRoles={['admin']}>
+            <AdminAnnouncementsPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'notifications',
+        element: (
+          <ProtectedRoute>
+            <NotificationsPage />
           </ProtectedRoute>
         ),
       },
