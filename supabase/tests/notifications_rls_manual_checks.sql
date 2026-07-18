@@ -17,6 +17,12 @@
 --      enrolled+active in, matching whatever forum test data you already
 --      have from forum_rls_manual_checks.sql (this file reuses that setup
 --      to exercise the forum_reply notification producer).
+--   4. instructor_a: profiles.role = 'instructor', assigned (via
+--      lms_course_instructors) to the same course as the topic above --
+--      reuse the instructor set up for forum_instructor_rls_manual_checks.sql.
+--   5. Two distinct published programme ids where student_a is actively
+--      enrolled in one and NOT the other -- <programme_x_id> (student_a's)
+--      and <programme_y_id> (a different one) below.
 
 -- =========================================================================
 -- 1. A user can read only their own notifications, never another user's,
@@ -163,4 +169,210 @@ set local request.jwt.claims = '{"sub":"<admin_e_id>","role":"authenticated"}';
 -- have notification_preference in ('all','important') for an 'important'
 -- severity announcement, or 'all' only for a 'general' one)
 select public.create_admin_announcement('RLS test announcement', 'Body', 'important', null, null) as recipient_count;
+rollback;
+
+-- =========================================================================
+-- 10. forum_topic_moderation producer: a non-author moderator changing a
+--     topic's status notifies its author (Codex finding M-03 -- this
+--     producer previously had no dedicated SQL scenario, only ad hoc
+--     browser verification).
+-- =========================================================================
+begin;
+update public.profiles set notification_preference = 'important' where id = '<student_a_id>';
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"<student_a_id>","role":"authenticated"}';
+insert into public.forum_topics (course_id, category_id, title, body)
+values ('<course_x_id>', '<any_active_category_id>', 'Notif topic moderation test', 'Test body');
+
+set local request.jwt.claims = '{"sub":"<instructor_a_id>","role":"authenticated"}';
+update public.forum_topics set status = 'locked' where title = 'Notif topic moderation test';
+
+reset role;
+-- Expect: 1 row, recipient_id = student_a
+select recipient_id, type from public.notifications
+where type = 'forum_moderation' and title like '%Notif topic moderation test%';
+rollback;
+
+-- =========================================================================
+-- 11. Self-moderation does not self-notify: an author changing their own
+--     topic's status (e.g. self-delete) must not create a notification.
+-- =========================================================================
+begin;
+update public.profiles set notification_preference = 'important' where id = '<student_a_id>';
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"<student_a_id>","role":"authenticated"}';
+insert into public.forum_topics (course_id, category_id, title, body)
+values ('<course_x_id>', '<any_active_category_id>', 'Notif self-moderation test', 'Test body');
+
+update public.forum_topics set status = 'removed' where title = 'Notif self-moderation test';
+
+reset role;
+-- Expect: 0 rows
+select count(*) as should_be_zero from public.notifications
+where type = 'forum_moderation' and title like '%Notif self-moderation test%';
+rollback;
+
+-- =========================================================================
+-- 12. forum_reply_moderation producer: a non-author moderator changing a
+--     reply's status notifies the reply's author.
+-- =========================================================================
+begin;
+update public.profiles set notification_preference = 'important' where id = '<student_a_id>';
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"<student_a_id>","role":"authenticated"}';
+insert into public.forum_topics (course_id, category_id, title, body)
+values ('<course_x_id>', '<any_active_category_id>', 'Notif reply moderation test', 'Test body');
+insert into public.forum_replies (topic_id, body)
+select id, 'Reply to be moderated' from public.forum_topics where title = 'Notif reply moderation test';
+
+set local request.jwt.claims = '{"sub":"<instructor_a_id>","role":"authenticated"}';
+update public.forum_replies set status = 'removed' where body = 'Reply to be moderated';
+
+reset role;
+-- Expect: 1 row, recipient_id = student_a
+select recipient_id, type from public.notifications
+where type = 'forum_moderation' and title like '%Notif reply moderation test%';
+rollback;
+
+-- =========================================================================
+-- 13. H-01 regression: a topic title at forum_topics' own 160-character
+--     maximum must not break reply creation or the resulting notification.
+--     Before the corrective migration, this insert would fail with a
+--     notifications.title check-constraint violation, which aborted the
+--     reply insert itself -- confirming this now succeeds is the direct
+--     regression test for that bug.
+-- =========================================================================
+begin;
+update public.profiles set notification_preference = 'all' where id = '<student_a_id>';
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"<student_a_id>","role":"authenticated"}';
+-- Exactly 160 characters:
+insert into public.forum_topics (course_id, category_id, title, body)
+values (
+  '<course_x_id>', '<any_active_category_id>',
+  repeat('A', 160),
+  'Test body'
+);
+
+set local request.jwt.claims = '{"sub":"<student_b_id>","role":"authenticated"}';
+insert into public.forum_replies (topic_id, body)
+select id, 'Reply to long-title topic' from public.forum_topics where title = repeat('A', 160);
+
+reset role;
+-- Expect: 1 row; title is <= 160 chars (truncated with a trailing "...")
+select recipient_id, char_length(title) as title_length, title from public.notifications
+where type = 'forum_reply' and body like '%Reply to long-title topic%';
+rollback;
+
+-- =========================================================================
+-- 14. H-01 regression, moderation path: same boundary, via a status change
+--     instead of a reply.
+-- =========================================================================
+begin;
+update public.profiles set notification_preference = 'important' where id = '<student_a_id>';
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"<student_a_id>","role":"authenticated"}';
+insert into public.forum_topics (course_id, category_id, title, body)
+values ('<course_x_id>', '<any_active_category_id>', repeat('B', 160), 'Test body');
+
+set local request.jwt.claims = '{"sub":"<instructor_a_id>","role":"authenticated"}';
+update public.forum_topics set status = 'locked' where title = repeat('B', 160);
+
+reset role;
+-- Expect: 1 row; title is <= 160 chars
+select char_length(title) as title_length, title from public.notifications
+where type = 'forum_moderation' and title like 'Your topic "BBB%';
+rollback;
+
+-- =========================================================================
+-- 15. M-01: create_admin_announcement() rejects a role AND a programme
+--     given together -- exactly one audience mode is allowed, not an
+--     undocumented intersection.
+-- =========================================================================
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"<admin_e_id>","role":"authenticated"}';
+-- Expect: raises an exception ("Choose one audience: everyone, one role, or one programme...")
+select public.create_admin_announcement('Test', 'Body', 'general', 'student', '<programme_x_id>');
+rollback;
+
+-- =========================================================================
+-- 16. M-01: a programme-scoped announcement reaches only actively-enrolled
+--     students of that programme -- not students of a different programme,
+--     and not a staff profile that happens to hold an enrolment-like row.
+-- =========================================================================
+begin;
+update public.profiles set notification_preference = 'all' where id = '<student_a_id>';
+-- student_a must be actively enrolled in <programme_x_id> and NOT in
+-- <programme_y_id> per this file's prerequisites.
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"<admin_e_id>","role":"authenticated"}';
+select public.create_admin_announcement('Programme-scoped test', 'Body', 'general', null, '<programme_x_id>');
+
+reset role;
+-- Expect: 1 row for student_a
+select count(*) as should_be_one from public.notifications
+where recipient_id = '<student_a_id>' and title = 'Programme-scoped test';
+
+-- Expect: 0 rows -- confirms the wrong-programme case is excluded, run as
+-- its own check by re-issuing the RPC scoped to programme_y and confirming
+-- student_a does not appear:
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"<admin_e_id>","role":"authenticated"}';
+select public.create_admin_announcement('Programme-scoped test 2', 'Body', 'general', null, '<programme_y_id>');
+reset role;
+select count(*) as should_be_zero from public.notifications
+where recipient_id = '<student_a_id>' and title = 'Programme-scoped test 2';
+rollback;
+
+-- =========================================================================
+-- 17. M-02: read-state is monotonic and server-timestamped. A recipient
+--     cannot reverse a read notification back to unread, cannot set an
+--     arbitrary read_at, and cannot submit an inconsistent
+--     is_read/read_at combination.
+-- =========================================================================
+begin;
+insert into public.notifications (recipient_id, type, severity, title, body)
+values ('<student_a_id>', 'announcement', 'general', 'Read-state test', 'Body');
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"<student_a_id>","role":"authenticated"}';
+
+-- Genuine transition: unread -> read. read_at must be server-set (now()),
+-- not whatever the client sends.
+update public.notifications
+set is_read = true, read_at = '2000-01-01'::timestamptz
+where title = 'Read-state test';
+
+select is_read, (read_at > now() - interval '1 minute') as read_at_is_recent
+from public.notifications where title = 'Read-state test';
+-- Expect: is_read = true, read_at_is_recent = true (NOT the year-2000 value submitted).
+
+-- Attempted reversal: read -> unread must be silently discarded.
+update public.notifications set is_read = false where title = 'Read-state test';
+select is_read from public.notifications where title = 'Read-state test';
+-- Expect: still true.
+rollback;
+
+begin;
+insert into public.notifications (recipient_id, type, severity, title, body)
+values ('<student_a_id>', 'announcement', 'general', 'Read-state test 2', 'Body');
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"<student_a_id>","role":"authenticated"}';
+
+-- Malformed combination while still unread: is_read stays false, but
+-- read_at must not be settable to a non-null value alongside it.
+update public.notifications
+set is_read = false, read_at = now()
+where title = 'Read-state test 2';
+
+select is_read, read_at from public.notifications where title = 'Read-state test 2';
+-- Expect: is_read = false, read_at = null.
 rollback;

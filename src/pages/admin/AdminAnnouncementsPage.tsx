@@ -7,11 +7,18 @@ import { createAnnouncement } from '../../services/notification.service';
 import type { NotificationSeverity } from '../../types/notification';
 import type { UserRole } from '../../types/auth';
 
-const AUDIENCE_ROLES: { value: UserRole | ''; label: string }[] = [
-  { value: '', label: 'Every role' },
-  { value: 'student', label: 'Students only' },
-  { value: 'instructor', label: 'Instructors only' },
-  { value: 'applicant', label: 'Applicants only' },
+type AudienceMode = 'everyone' | 'role' | 'programme';
+
+// Deliberately a curated subset of UserRole, not every role the database
+// accepts: these are the audiences a broadcast realistically targets.
+// Internal staff roles (admin, super_admin, admissions_officer,
+// finance_officer) are excluded from this selector by design -- they are
+// not who an "announcement" is for -- even though create_admin_announcement()
+// itself does not restrict p_audience_role to this subset.
+const AUDIENCE_ROLES: { value: UserRole; label: string }[] = [
+  { value: 'student', label: 'Students' },
+  { value: 'instructor', label: 'Instructors' },
+  { value: 'applicant', label: 'Applicants' },
 ];
 
 export function AdminAnnouncementsPage() {
@@ -19,7 +26,8 @@ export function AdminAnnouncementsPage() {
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [severity, setSeverity] = useState<NotificationSeverity>('general');
-  const [audienceRole, setAudienceRole] = useState<UserRole | ''>('');
+  const [audienceMode, setAudienceMode] = useState<AudienceMode>('everyone');
+  const [audienceRole, setAudienceRole] = useState<UserRole>('student');
   const [audienceProgrammeId, setAudienceProgrammeId] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -27,6 +35,12 @@ export function AdminAnnouncementsPage() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    if (audienceMode === 'programme' && !audienceProgrammeId) {
+      setError('Choose a programme, or switch the audience back to "Everyone" or "By role".');
+      return;
+    }
+
     setSending(true);
     setError(null);
     setMessage(null);
@@ -36,14 +50,15 @@ export function AdminAnnouncementsPage() {
         title,
         body,
         severity,
-        audienceRole: audienceRole || undefined,
-        audienceProgrammeId: audienceProgrammeId || undefined,
+        audienceRole: audienceMode === 'role' ? audienceRole : undefined,
+        audienceProgrammeId: audienceMode === 'programme' ? audienceProgrammeId : undefined,
       });
       setMessage(`Announcement sent to ${recipientCount} recipient(s).`);
       setTitle('');
       setBody('');
       setSeverity('general');
-      setAudienceRole('');
+      setAudienceMode('everyone');
+      setAudienceRole('student');
       setAudienceProgrammeId('');
     } catch (sendError) {
       setError(sendError instanceof Error ? sendError.message : 'Unable to send the announcement.');
@@ -86,28 +101,58 @@ export function AdminAnnouncementsPage() {
           />
         </label>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200">
-            Priority
-            <select
-              value={severity}
-              onChange={(event) => setSeverity(event.target.value as NotificationSeverity)}
-              className="mt-2 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-slate-900 dark:border-white/10 dark:bg-[#0B0F19] dark:text-slate-100"
-            >
-              <option value="general">General</option>
-              <option value="important">Important</option>
-            </select>
-            <span className="mt-1 block text-xs font-normal text-slate-500 dark:text-slate-400">
-              Recipients who set their preference to &quot;important updates only&quot; only receive important announcements.
-            </span>
-          </label>
+        <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200">
+          Priority
+          <select
+            value={severity}
+            onChange={(event) => setSeverity(event.target.value as NotificationSeverity)}
+            className="mt-2 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-slate-900 dark:border-white/10 dark:bg-[#0B0F19] dark:text-slate-100"
+          >
+            <option value="general">General</option>
+            <option value="important">Important</option>
+          </select>
+          <span className="mt-1 block text-xs font-normal text-slate-500 dark:text-slate-400">
+            Recipients who set their preference to &quot;important updates only&quot; only receive important announcements.
+          </span>
+        </label>
 
-          <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200">
-            Audience role
+        <fieldset className="space-y-3">
+          <legend className="text-sm font-semibold text-slate-700 dark:text-slate-200">Audience</legend>
+          <div className="grid gap-2 sm:grid-cols-3">
+            {(
+              [
+                { value: 'everyone', label: 'Everyone' },
+                { value: 'role', label: 'By role' },
+                { value: 'programme', label: 'By programme' },
+              ] as const
+            ).map((option) => (
+              <label
+                key={option.value}
+                className={[
+                  'flex cursor-pointer items-center justify-center gap-2 rounded-md border px-3 py-2 text-sm font-semibold transition',
+                  audienceMode === option.value
+                    ? 'border-emerald-600 bg-emerald-50 text-emerald-800 dark:border-[#10B981]/60 dark:bg-[#10B981]/10 dark:text-[#10B981]'
+                    : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5',
+                ].join(' ')}
+              >
+                <input
+                  type="radio"
+                  name="audienceMode"
+                  value={option.value}
+                  checked={audienceMode === option.value}
+                  onChange={() => setAudienceMode(option.value)}
+                  className="sr-only"
+                />
+                {option.label}
+              </label>
+            ))}
+          </div>
+
+          {audienceMode === 'role' ? (
             <select
               value={audienceRole}
-              onChange={(event) => setAudienceRole(event.target.value as UserRole | '')}
-              className="mt-2 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-slate-900 dark:border-white/10 dark:bg-[#0B0F19] dark:text-slate-100"
+              onChange={(event) => setAudienceRole(event.target.value as UserRole)}
+              className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-slate-900 dark:border-white/10 dark:bg-[#0B0F19] dark:text-slate-100"
             >
               {AUDIENCE_ROLES.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -115,28 +160,30 @@ export function AdminAnnouncementsPage() {
                 </option>
               ))}
             </select>
-          </label>
-        </div>
+          ) : null}
 
-        <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200">
-          Limit to programme (optional)
-          <select
-            value={audienceProgrammeId}
-            onChange={(event) => setAudienceProgrammeId(event.target.value)}
-            disabled={loadingProgrammes}
-            className="mt-2 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-slate-900 dark:border-white/10 dark:bg-[#0B0F19] dark:text-slate-100"
-          >
-            <option value="">Every programme</option>
-            {programmes.map((programme) => (
-              <option key={programme.id} value={programme.id}>
-                {programme.title}
-              </option>
-            ))}
-          </select>
-          <span className="mt-1 block text-xs font-normal text-slate-500 dark:text-slate-400">
-            Only actively enrolled, payment-verified students of this programme receive the announcement.
-          </span>
-        </label>
+          {audienceMode === 'programme' ? (
+            <>
+              <select
+                value={audienceProgrammeId}
+                onChange={(event) => setAudienceProgrammeId(event.target.value)}
+                disabled={loadingProgrammes}
+                required
+                className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-slate-900 dark:border-white/10 dark:bg-[#0B0F19] dark:text-slate-100"
+              >
+                <option value="">Choose a programme</option>
+                {programmes.map((programme) => (
+                  <option key={programme.id} value={programme.id}>
+                    {programme.title}
+                  </option>
+                ))}
+              </select>
+              <p className="text-xs font-normal text-slate-500 dark:text-slate-400">
+                Only actively enrolled, payment-verified students of this programme receive the announcement.
+              </p>
+            </>
+          ) : null}
+        </fieldset>
 
         <button
           type="submit"
