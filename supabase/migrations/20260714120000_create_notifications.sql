@@ -219,7 +219,7 @@ begin
   end if;
 
   insert into public.notifications (recipient_id, actor_id, type, severity, title, body)
-  select distinct p.id, auth.uid(), 'announcement', p_severity, p_title, p_body
+  select distinct p.id, auth.uid(), 'announcement'::public.notification_type, p_severity, p_title, p_body
   from public.profiles p
   left join public.enrollments e
     on e.applicant_id = p.id and e.status = 'active' and e.lms_access_granted = true
