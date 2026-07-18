@@ -234,3 +234,11 @@ begin
   return v_count;
 end;
 $$;
+
+-- Required for the NotificationBell's postgres_changes subscription to
+-- receive anything at all: a table isn't broadcast over Realtime just
+-- because RLS is enabled on it -- it must be explicitly added to the
+-- supabase_realtime publication. Realtime still respects RLS on top of
+-- this: a client only receives change events for rows its own SELECT
+-- policy would let it read, so this does not widen access.
+alter publication supabase_realtime add table public.notifications;
