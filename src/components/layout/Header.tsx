@@ -91,10 +91,10 @@ export function Header() {
         </div>
       </div>
       {canSeeAdminSection ? (
-        <div className="border-b border-slate-200/70 bg-white/80 backdrop-blur-xl dark:border-white/10 dark:bg-[#0B0F19]/82">
-          <div className="mx-auto max-w-7xl px-4 py-2 sm:px-6 lg:px-8">
+        <div className="border-b border-slate-200/70 bg-white/90 backdrop-blur-xl dark:border-white/10 dark:bg-[#0B0F19]">
+          <div className="mx-auto flex max-w-7xl items-center px-4 py-1.5 sm:px-6 lg:px-8">
             <details className="group relative inline-block">
-              <summary className="inline-flex cursor-pointer list-none items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-300 dark:hover:bg-[#10B981]/10 dark:hover:text-[#10B981] [&::-webkit-details-marker]:hidden">
+              <summary className="inline-flex cursor-pointer list-none items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-300 dark:hover:bg-[#10B981]/10 dark:hover:text-[#10B981] [&::-webkit-details-marker]:hidden">
                 <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                 Workspace tools
                 <ChevronDown className="h-3.5 w-3.5 transition group-open:rotate-180" aria-hidden="true" />

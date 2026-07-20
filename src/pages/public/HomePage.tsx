@@ -1,5 +1,6 @@
 import {
   Award,
+  ArrowRight,
   BadgeCheck,
   BookMarked,
   BookOpenCheck,
@@ -131,20 +132,27 @@ export function HomePage() {
 
   return (
     <div className="bg-transparent">
-      <section className="relative overflow-hidden">
+      <section className="relative isolate overflow-hidden">
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,rgba(20,124,105,0.16),transparent_34%),linear-gradient(135deg,rgba(255,255,255,0.92),rgba(240,247,245,0.86)_48%,rgba(217,236,231,0.72))] dark:bg-[radial-gradient(circle_at_top_left,rgba(16,185,129,0.2),transparent_34%),linear-gradient(135deg,rgba(2,6,23,0.98),rgba(6,52,46,0.9)_54%,rgba(15,23,42,0.98))]" />
+        <div className="pointer-events-none absolute -left-28 top-6 -z-10 h-72 w-72 rounded-full border border-emerald-600/10 dark:border-emerald-300/10" />
+        <div className="pointer-events-none absolute -left-16 top-20 -z-10 h-44 w-44 rounded-full border border-emerald-600/10 dark:border-emerald-300/10" />
+        <div className="pointer-events-none absolute right-[12%] top-10 -z-10 h-px w-40 rotate-[-24deg] bg-gradient-to-r from-transparent via-amber-400/50 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-t from-slate-50 to-transparent dark:from-slate-950" />
-        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[1.04fr_0.96fr] lg:items-center lg:px-8 lg:py-24">
+        <div className="home-hero-layout mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1.04fr_0.96fr] lg:items-center lg:px-8 lg:py-20">
           <div className="flex flex-col justify-center">
-            <span className="inline-flex w-fit rounded-full border border-amber-200 bg-amber-100 px-4 py-2 text-xs font-bold uppercase tracking-wide text-amber-800 shadow-sm dark:border-amber-400/50 dark:bg-amber-400/10 dark:text-amber-200 dark:shadow-[0_0_18px_rgba(245,158,11,0.16)]">
+            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-amber-300/80 bg-amber-50/90 px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-amber-800 shadow-sm dark:border-amber-400/40 dark:bg-amber-400/10 dark:text-amber-200 dark:shadow-[0_0_18px_rgba(245,158,11,0.16)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-500 shadow-[0_0_0_4px_rgba(245,158,11,0.12)]" />
               Admissions + Programmes + LMS
             </span>
-            <h1 className="mt-6 max-w-3xl text-5xl font-extrabold leading-tight text-slate-950 dark:text-white sm:text-6xl">
-              NACETEM Programme Admissions and Learning Platform
+            <h1 className="mt-5 max-w-3xl text-4xl font-extrabold leading-[1.08] tracking-[-0.035em] text-slate-950 dark:text-white sm:text-5xl lg:text-6xl">
+              Learn, apply, and advance
+              <span className="block text-emerald-700 dark:text-emerald-400">
+                in one trusted platform.
+              </span>
             </h1>
-            <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-700 dark:text-slate-100">
-              A modern foundation for programme landing pages, application review, verified
-              enrollment, and student learning access.
+            <p className="mt-5 max-w-xl text-base leading-7 text-slate-700 dark:text-slate-200 sm:text-lg sm:leading-8">
+              Discover NACETEM programmes, complete your application, and continue into a secure
+              learning experience—all from one place.
             </p>
             <div className="mt-7 grid max-w-2xl gap-3 sm:grid-cols-3">
               {[
@@ -160,12 +168,13 @@ export function HomePage() {
                 </span>
               ))}
             </div>
-            <div className="mt-9 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 to="/programmes"
-                className="rounded-xl bg-emerald-700 px-6 py-3 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-1 hover:bg-emerald-600 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 active:scale-95 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400 dark:focus:ring-offset-slate-900"
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-6 py-3 text-sm font-bold text-white shadow-[0_12px_30px_rgba(4,120,87,0.22)] transition-all duration-200 hover:-translate-y-1 hover:bg-emerald-600 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 active:scale-95 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400 dark:focus:ring-offset-slate-900"
               >
-                View Programmes
+                Explore Programmes
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               {!isAuthenticated ? (
                 <Link
@@ -398,7 +407,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="border-y border-emerald-500/20 bg-emerald-600/20 backdrop-blur-lg dark:bg-emerald-900/30">
+      <section className="border-y border-emerald-500/20 bg-[#082c29] backdrop-blur-lg dark:bg-[#082c29]">
         <div className="mx-auto grid max-w-7xl gap-6 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
           {impactStats.map((stat) => (
             <div key={stat.label} className="text-center">

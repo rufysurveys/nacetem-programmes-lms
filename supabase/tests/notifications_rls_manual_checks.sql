@@ -12,7 +12,7 @@
 --
 -- Prerequisites (fill in real UUIDs from your test project):
 --   1. student_a, student_b: two distinct profiles with role = 'student'.
---   2. admin_e: profiles.role = 'admin' (or 'super_admin').
+--   2. admin_e: profiles.role = 'admin'.
 --   3. A forum topic authored by student_a, and a course student_b is
 --      enrolled+active in, matching whatever forum test data you already
 --      have from forum_rls_manual_checks.sql (this file reuses that setup
@@ -23,6 +23,7 @@
 --   5. Two distinct published programme ids where student_a is actively
 --      enrolled in one and NOT the other -- <programme_x_id> (student_a's)
 --      and <programme_y_id> (a different one) below.
+--   6. super_admin: a distinct profile with role = 'super_admin'.
 
 -- =========================================================================
 -- 1. A user can read only their own notifications, never another user's,
@@ -42,6 +43,180 @@ set local request.jwt.claims = '{"sub":"<student_b_id>","role":"authenticated"}'
 -- Expect: 0 rows -- student_b must not see student_a's notification
 select count(*) as should_be_zero from public.notifications where id = '<notification_id>';
 rollback;
+
+-- =========================================================================
+-- 18. Announcement history is RPC-only, and non-admin or missing-profile
+--     callers cannot read it through either the table or the RPC.
+-- =========================================================================
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"<student_a_id>","role":"authenticated"}';
+
+-- Expect: permission denied (table privileges are revoked and no direct RLS
+-- policy exists).
+select count(*) as should_be_zero from public.admin_announcements;
+rollback;
+
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"<student_a_id>","role":"authenticated"}';
+-- Expect: raises "Only admin or super_admin may view announcement history."
+select * from public.get_admin_announcement_history(0, 20);
+rollback;
+
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated"}';
+-- Expect: same rejection. This specifically verifies a NULL role cannot pass
+-- a SQL `not in (...)` check through three-valued logic.
+select * from public.get_admin_announcement_history(0, 20);
+rollback;
+
+-- =========================================================================
+-- 19. A non-admin cannot retract an announcement.
+-- =========================================================================
+begin;
+insert into public.admin_announcements (
+  actor_id, actor_name, severity, title, body, audience_kind
+)
+values (
+  '<admin_e_id>', 'Admin E', 'general', 'Non-admin retraction test', 'Body', 'everyone'
+)
+returning id;
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"<student_a_id>","role":"authenticated"}';
+-- Expect: raises "Only admin or super_admin may retract announcements."
+select public.retract_admin_announcement('<announcement_id>', 'Should be denied');
+rollback;
+
+-- =========================================================================
+-- 20. An admin can retract their own announcement. Recipient copies are
+--     removed, but the canonical history row and reason remain.
+-- =========================================================================
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"<admin_e_id>","role":"authenticated"}';
+
+select public.create_admin_announcement(
+  'Owned retraction test',
+  'This recipient copy should be retracted.',
+  'important',
+  null,
+  null
+);
+
+reset role;
+select id from public.admin_announcements
+where title = 'Owned retraction test'
+order by created_at desc limit 1;
+-- Substitute the returned id below.
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"<admin_e_id>","role":"authenticated"}';
+select public.retract_admin_announcement(
+  '<owned_announcement_id>',
+  'Superseded by corrected guidance'
+) as removed_recipient_count;
+
+reset role;
+-- Expect: 0 recipient copies, but exactly 1 retained, retracted history row.
+select count(*) as should_be_zero
+from public.notifications where announcement_id = '<owned_announcement_id>';
+select count(*) as should_be_one
+from public.admin_announcements
+where id = '<owned_announcement_id>'
+  and retracted_at is not null
+  and retracted_by = '<admin_e_id>'
+  and retraction_reason = 'Superseded by corrected guidance';
+rollback;
+
+-- =========================================================================
+-- 21. An ordinary admin cannot retract another administrator's or a
+--     super-administrator's announcement.
+-- =========================================================================
+begin;
+insert into public.admin_announcements (
+  actor_id, actor_name, severity, title, body, audience_kind
+)
+values (
+  '<super_admin_id>', 'Super Admin', 'important', 'Protected owner test', 'Body', 'everyone'
+)
+returning id;
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"<admin_e_id>","role":"authenticated"}';
+-- Expect: raises "Administrators may retract only announcements they created."
+select public.retract_admin_announcement('<protected_announcement_id>', 'Should be denied');
+rollback;
+
+-- =========================================================================
+-- 22. A super-admin may retract another admin's announcement, while the
+--     canonical audit record remains.
+-- =========================================================================
+begin;
+insert into public.admin_announcements (
+  actor_id, actor_name, severity, title, body, audience_kind, recipient_count
+)
+values (
+  '<admin_e_id>', 'Admin E', 'important', 'Super-admin retraction test', 'Body', 'everyone', 1
+)
+returning id;
+
+insert into public.notifications (
+  recipient_id, actor_id, type, severity, title, body, announcement_id
+)
+values (
+  '<student_a_id>', '<admin_e_id>', 'announcement', 'important',
+  'Super-admin retraction test', 'Body', '<super_retract_announcement_id>'
+);
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"<super_admin_id>","role":"authenticated"}';
+select public.retract_admin_announcement(
+  '<super_retract_announcement_id>',
+  'Super-admin policy correction'
+) as should_remove_one;
+
+reset role;
+select count(*) as should_be_zero from public.notifications
+where announcement_id = '<super_retract_announcement_id>';
+select count(*) as should_be_one from public.admin_announcements
+where id = '<super_retract_announcement_id>'
+  and retracted_by = '<super_admin_id>'
+  and retraction_reason = 'Super-admin policy correction';
+rollback;
+
+-- =========================================================================
+-- 23. Admin history is paginated and rejects unsafe bounds.
+-- =========================================================================
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"<admin_e_id>","role":"authenticated"}';
+
+-- Expect: at most 5 rows, newest first, and every returned row carries the
+-- complete total_count for page controls.
+select * from public.get_admin_announcement_history(0, 5);
+
+-- Run each invalid call separately because the expected exception aborts its
+-- transaction. Expect "Invalid pagination" for each.
+select * from public.get_admin_announcement_history(-1, 20);
+rollback;
+
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"<admin_e_id>","role":"authenticated"}';
+select * from public.get_admin_announcement_history(0, 101);
+rollback;
+
+-- =========================================================================
+-- 24. Legacy backfill never invents an audience. Any migrated legacy row is
+--     explicitly labelled legacy_unknown with no role/programme claim.
+-- =========================================================================
+select count(*) as should_be_zero
+from public.admin_announcements
+where audience_kind = 'legacy_unknown'
+  and (audience_role is not null or audience_programme_id is not null);
 
 -- =========================================================================
 -- 2. The owning user can read their own notification.

@@ -1,6 +1,10 @@
 import { supabase } from '../lib/supabase/client';
 import type { Paginated } from '../types/forum';
-import type { Notification, NotificationSeverity } from '../types/notification';
+import type {
+  AdminAnnouncement,
+  Notification,
+  NotificationSeverity,
+} from '../types/notification';
 import type { UserRole } from '../types/auth';
 
 const PAGE_SIZE = 20;
@@ -107,6 +111,35 @@ export async function createAnnouncement(values: {
     p_severity: values.severity,
     p_audience_role: values.audienceRole ?? null,
     p_audience_programme_id: values.audienceProgrammeId ?? null,
+  });
+
+  if (error) throw error;
+  return (data ?? 0) as number;
+}
+
+export async function getAdminAnnouncementHistory(
+  page = 0,
+): Promise<Paginated<AdminAnnouncement>> {
+  const { data, error } = await requireSupabase().rpc('get_admin_announcement_history', {
+    p_page: page,
+    p_page_size: PAGE_SIZE,
+  });
+
+  if (error) throw error;
+  const rows = (data ?? []) as (AdminAnnouncement & { total_count: number })[];
+
+  return {
+    items: rows,
+    total: rows[0]?.total_count ?? 0,
+    page,
+    pageSize: PAGE_SIZE,
+  };
+}
+
+export async function retractAdminAnnouncement(id: string, reason: string): Promise<number> {
+  const { data, error } = await requireSupabase().rpc('retract_admin_announcement', {
+    p_announcement_id: id,
+    p_reason: reason.trim(),
   });
 
   if (error) throw error;

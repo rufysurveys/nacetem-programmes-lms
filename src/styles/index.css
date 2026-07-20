@@ -104,6 +104,24 @@ html.dark :where(h1, h2, h3, h4, h5, h6) {
   transform: none !important;
 }
 
+@media (max-height: 700px) and (min-width: 1024px) {
+  .home-hero-layout {
+    padding-top: 2.5rem;
+    padding-bottom: 2.5rem;
+  }
+}
+
+@keyframes curriculum-track-reveal {
+  from {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
 @keyframes partner-marquee {
   0% {
     transform: translateX(0);
