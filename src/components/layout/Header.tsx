@@ -9,6 +9,7 @@ import {
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { canAccessRoute, isAdminSectionRole, LMS_ROUTE_ROLES } from '../../lib/auth/roles';
+import { MessagesBell } from './MessagesBell';
 import { NotificationBell } from './NotificationBell';
 
 const navItems = [
@@ -65,6 +66,7 @@ export function Header() {
           </nav>
 
           <div className="flex items-center justify-start gap-2 lg:justify-end">
+            {isAuthenticated ? <MessagesBell /> : null}
             {isAuthenticated ? <NotificationBell /> : null}
             {isAuthenticated ? (
               <NavLink

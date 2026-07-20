@@ -20,6 +20,8 @@ import { LmsForumPage } from '../pages/lms/LmsForumPage';
 import { LmsForumTopicPage } from '../pages/lms/LmsForumTopicPage';
 import { LmsQuizPage } from '../pages/lms/LmsQuizPage';
 import { InstructorCoursesPage } from '../pages/instructor/InstructorCoursesPage';
+import { ConversationThreadPage } from '../pages/messages/ConversationThreadPage';
+import { MessagesPage } from '../pages/messages/MessagesPage';
 import { NotificationsPage } from '../pages/notifications/NotificationsPage';
 import { ApplyPage } from '../pages/public/ApplyPage';
 import { CertificateVerificationPage } from '../pages/public/CertificateVerificationPage';
@@ -168,6 +170,22 @@ export const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <NotificationsPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'messages',
+        element: (
+          <ProtectedRoute allowedRoles={['applicant', 'student', 'instructor', 'admin']}>
+            <MessagesPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'messages/:conversationId',
+        element: (
+          <ProtectedRoute allowedRoles={['applicant', 'student', 'instructor', 'admin']}>
+            <ConversationThreadPage />
           </ProtectedRoute>
         ),
       },
