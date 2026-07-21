@@ -10,6 +10,7 @@ export type Conversation = {
   other_participant: MessagingParticipant | null;
   last_read_at: string | null;
   unread: boolean;
+  last_message_preview?: string | null;
 };
 
 export type Message = {

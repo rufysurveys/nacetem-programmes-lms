@@ -112,6 +112,11 @@ export function MessagesPage() {
                       </span>
                     ) : null}
                   </div>
+                  {conversation.last_message_preview ? (
+                    <p className="mt-1 truncate text-sm text-slate-500 dark:text-slate-400">
+                      {conversation.last_message_preview}
+                    </p>
+                  ) : null}
                   <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">
                     {timeAgo(conversation.last_message_at)}
                   </p>

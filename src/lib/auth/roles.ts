@@ -43,6 +43,13 @@ export function isAdminSectionRole(role?: UserRole | null) {
 // super_admin does not need to be listed separately here.
 export const LMS_ROUTE_ROLES: UserRole[] = ['student', 'admin'];
 
+// Roles ProtectedRoute admits onto /messages and /messages/:conversationId
+// (see router.tsx). Header uses this same list to decide whether to show
+// MessagesBell, so nav visibility can never drift from what the route
+// guard actually allows (e.g. admissions_officer/finance_officer are
+// deliberately excluded from both).
+export const MESSAGING_ROUTE_ROLES: UserRole[] = ['applicant', 'student', 'instructor', 'admin'];
+
 // The single rule for "does this role get complete LMS access with no
 // tuition-payment condition". Kept next to isAdminRole so nothing else in
 // the app needs to redefine or hard-code this population.

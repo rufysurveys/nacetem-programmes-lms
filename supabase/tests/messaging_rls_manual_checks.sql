@@ -10,8 +10,20 @@
 -- action, as one self-contained script (setup + impersonation + check +
 -- rollback all together) -- splitting a block across multiple separate
 -- "Run" actions produces a vacuous pass, since an uncommitted transaction
--- is silently rolled back between actions (this exact mistake was made
--- and caught during Notifications' verification).
+-- is silently rolled back between actions.
+--
+-- Revised for Codex's CODEX_REVIEW.md finding M-02. Every scenario that
+-- needs a fresh conversation now stashes its generated id in a temporary
+-- table (`on commit drop`, `grant select ... to authenticated`) so the
+-- real id survives a `set local role authenticated` switch within the
+-- same transaction -- a plain subquery against `conversations` under an
+-- impersonated, RLS-restricted session silently returns zero rows instead
+-- (this was found live: a "should be blocked" test passed for the wrong
+-- reason -- the insert had nothing to reference, not because RLS stopped
+-- it). Scenarios that seed a message now do so AFTER switching to the
+-- legitimate sender's own identity, not as the unauthenticated setup
+-- role -- otherwise the sender_id trigger (`new.sender_id := auth.uid()`)
+-- forces sender_id to NULL and the seed insert itself fails.
 --
 -- Prerequisites (fill in real UUIDs from your test project, reusing the
 -- accounts already set up for forum_rls_manual_checks.sql):
@@ -93,37 +105,63 @@ rollback;
 --    superuser-inserted row (bypassing RLS to simulate existing data).
 -- =========================================================================
 begin;
-insert into public.conversations default values returning id;
--- Substitute the returned id as <conversation_id> below.
-insert into public.conversation_participants (conversation_id, user_id)
-values ('<conversation_id>', '<student_a_id>'), ('<conversation_id>', '<instructor_a_id>');
-insert into public.messages (conversation_id, sender_id, body)
-values ('<conversation_id>', '<student_a_id>', 'Isolation test message');
+create temporary table t_ctx (conversation_id uuid) on commit drop;
 
+insert into public.conversations default values;
+insert into t_ctx select id from public.conversations order by created_at desc limit 1;
+insert into public.conversation_participants (conversation_id, user_id)
+select conversation_id, '<student_a_id>' from t_ctx
+union all
+select conversation_id, '<instructor_a_id>' from t_ctx;
+
+grant select on t_ctx to authenticated;
+
+-- Seed one message as the legitimate participant so the sender_id trigger
+-- (`new.sender_id := auth.uid()`) has a real authenticated caller instead
+-- of forcing NULL into a not-null column.
 set local role authenticated;
+set local request.jwt.claims = '{"sub":"<student_a_id>","role":"authenticated"}';
+insert into public.messages (conversation_id, sender_id, body)
+select conversation_id, '<student_a_id>', 'Isolation test message' from t_ctx;
+
+-- Now impersonate the unrelated third party and confirm total isolation.
 set local request.jwt.claims = '{"sub":"<student_c_id>","role":"authenticated"}';
 -- Expect: 0 rows for all three
 select
-  (select count(*) from public.conversations where id = '<conversation_id>') as conv_should_be_zero,
-  (select count(*) from public.conversation_participants where conversation_id = '<conversation_id>') as participants_should_be_zero,
-  (select count(*) from public.messages where conversation_id = '<conversation_id>') as messages_should_be_zero;
+  (select count(*) from public.conversations where id = (select conversation_id from t_ctx)) as conv_should_be_zero,
+  (select count(*) from public.conversation_participants where conversation_id = (select conversation_id from t_ctx)) as participants_should_be_zero,
+  (select count(*) from public.messages where conversation_id = (select conversation_id from t_ctx)) as messages_should_be_zero;
 rollback;
 
 -- =========================================================================
--- 7. Both real participants CAN read the conversation and its messages.
+-- 7. Both real participants CAN read the conversation and its messages
+--    -- checked from EACH participant's own identity, not just one.
 -- =========================================================================
 begin;
-insert into public.conversations default values returning id;
--- Substitute the returned id as <conversation_id> below.
+create temporary table t_ctx (conversation_id uuid) on commit drop;
+
+insert into public.conversations default values;
+insert into t_ctx select id from public.conversations order by created_at desc limit 1;
 insert into public.conversation_participants (conversation_id, user_id)
-values ('<conversation_id>', '<student_a_id>'), ('<conversation_id>', '<instructor_a_id>');
-insert into public.messages (conversation_id, sender_id, body)
-values ('<conversation_id>', '<student_a_id>', 'Both-participants test message');
+select conversation_id, '<student_a_id>' from t_ctx
+union all
+select conversation_id, '<instructor_a_id>' from t_ctx;
+
+grant select on t_ctx to authenticated;
 
 set local role authenticated;
+set local request.jwt.claims = '{"sub":"<student_a_id>","role":"authenticated"}';
+insert into public.messages (conversation_id, sender_id, body)
+select conversation_id, '<student_a_id>', 'Both-participants test message' from t_ctx;
+
+-- Expect: 1 row, as student_a (the sender).
+select count(*) as student_a_should_be_one
+from public.messages where conversation_id = (select conversation_id from t_ctx);
+
+-- Expect: 1 row, as instructor_a (the other participant).
 set local request.jwt.claims = '{"sub":"<instructor_a_id>","role":"authenticated"}';
--- Expect: 1 row
-select count(*) as should_be_one from public.messages where conversation_id = '<conversation_id>';
+select count(*) as instructor_a_should_be_one
+from public.messages where conversation_id = (select conversation_id from t_ctx);
 rollback;
 
 -- =========================================================================
@@ -131,16 +169,22 @@ rollback;
 --    conversation.
 -- =========================================================================
 begin;
-insert into public.conversations default values returning id;
--- Substitute the returned id as <conversation_id> below.
+create temporary table t_ctx (conversation_id uuid) on commit drop;
+
+insert into public.conversations default values;
+insert into t_ctx select id from public.conversations order by created_at desc limit 1;
 insert into public.conversation_participants (conversation_id, user_id)
-values ('<conversation_id>', '<student_a_id>'), ('<conversation_id>', '<instructor_a_id>');
+select conversation_id, '<student_a_id>' from t_ctx
+union all
+select conversation_id, '<instructor_a_id>' from t_ctx;
+
+grant select on t_ctx to authenticated;
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"<student_c_id>","role":"authenticated"}';
 -- Expect: insert fails (RLS violation)
 insert into public.messages (conversation_id, sender_id, body)
-values ('<conversation_id>', '<student_c_id>', 'Should be blocked');
+select conversation_id, '<student_c_id>', 'Should be blocked' from t_ctx;
 rollback;
 
 -- =========================================================================
@@ -148,17 +192,22 @@ rollback;
 --    attributed to themselves regardless of what the client sends.
 -- =========================================================================
 begin;
-insert into public.conversations default values returning id;
--- Substitute the returned id as <conversation_id> below.
+create temporary table t_ctx (conversation_id uuid) on commit drop;
+
+insert into public.conversations default values;
+insert into t_ctx select id from public.conversations order by created_at desc limit 1;
 insert into public.conversation_participants (conversation_id, user_id)
-values ('<conversation_id>', '<student_a_id>'), ('<conversation_id>', '<instructor_a_id>');
+select conversation_id, '<student_a_id>' from t_ctx
+union all
+select conversation_id, '<instructor_a_id>' from t_ctx;
+
+grant select on t_ctx to authenticated;
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"<student_a_id>","role":"authenticated"}';
 insert into public.messages (conversation_id, sender_id, body)
-values ('<conversation_id>', '<instructor_a_id>', 'Attempted spoof');
+select conversation_id, '<instructor_a_id>', 'Attempted spoof' from t_ctx;
 
-reset role;
 -- Expect: sender_id is student_a, NOT instructor_a as the payload requested
 select sender_id from public.messages where body = 'Attempted spoof';
 rollback;
@@ -183,52 +232,95 @@ rollback;
 --     server's own clock, never a client-supplied value.
 -- =========================================================================
 begin;
-insert into public.conversations default values returning id;
--- Substitute the returned id as <conversation_id> below.
+create temporary table t_ctx (conversation_id uuid) on commit drop;
+
+insert into public.conversations default values;
+insert into t_ctx select id from public.conversations order by created_at desc limit 1;
 insert into public.conversation_participants (conversation_id, user_id)
-values ('<conversation_id>', '<student_a_id>'), ('<conversation_id>', '<instructor_a_id>');
+select conversation_id, '<student_a_id>' from t_ctx
+union all
+select conversation_id, '<instructor_a_id>' from t_ctx;
+
+grant select on t_ctx to authenticated;
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"<student_a_id>","role":"authenticated"}';
 
 update public.conversation_participants
 set last_read_at = '2000-01-01'::timestamptz
-where conversation_id = '<conversation_id>' and user_id = '<student_a_id>';
+where conversation_id = (select conversation_id from t_ctx) and user_id = '<student_a_id>';
 
+-- Expect: true (NOT the year-2000 value submitted -- forced to now())
 select (last_read_at > now() - interval '1 minute') as read_at_is_recent
 from public.conversation_participants
-where conversation_id = '<conversation_id>' and user_id = '<student_a_id>';
--- Expect: true (NOT the year-2000 value submitted)
+where conversation_id = (select conversation_id from t_ctx) and user_id = '<student_a_id>';
+
+-- Attempt to un-read by explicitly submitting NULL (Codex M-01).
+update public.conversation_participants
+set last_read_at = null
+where conversation_id = (select conversation_id from t_ctx) and user_id = '<student_a_id>';
+
+-- Expect: true -- the NULL attempt must be ignored, preserving the last
+-- genuine read timestamp rather than reverting to unread.
+select (last_read_at is not null) as still_marked_read
+from public.conversation_participants
+where conversation_id = (select conversation_id from t_ctx) and user_id = '<student_a_id>';
 rollback;
 
 -- =========================================================================
 -- 12. A user cannot update another participant's read marker.
 -- =========================================================================
 begin;
-insert into public.conversations default values returning id;
--- Substitute the returned id as <conversation_id> below.
+create temporary table t_ctx (conversation_id uuid) on commit drop;
+
+insert into public.conversations default values;
+insert into t_ctx select id from public.conversations order by created_at desc limit 1;
 insert into public.conversation_participants (conversation_id, user_id)
-values ('<conversation_id>', '<student_a_id>'), ('<conversation_id>', '<instructor_a_id>');
+select conversation_id, '<student_a_id>' from t_ctx
+union all
+select conversation_id, '<instructor_a_id>' from t_ctx;
+
+grant select on t_ctx to authenticated;
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"<student_a_id>","role":"authenticated"}';
 -- Expect: 0 rows affected -- student_a does not own instructor_a's participant row
 update public.conversation_participants
 set last_read_at = now()
-where conversation_id = '<conversation_id>' and user_id = '<instructor_a_id>';
+where conversation_id = (select conversation_id from t_ctx) and user_id = '<instructor_a_id>';
 
-select last_read_at from public.conversation_participants
-where conversation_id = '<conversation_id>' and user_id = '<instructor_a_id>';
 -- Expect: null (unchanged)
+select last_read_at from public.conversation_participants
+where conversation_id = (select conversation_id from t_ctx) and user_id = '<instructor_a_id>';
 rollback;
 
 -- =========================================================================
 -- 13. get_messaging_contacts() returns the expected relationship-scoped
---     list -- student_a sees instructor_a (and any admin), not student_c.
+--     list from EVERY caller shape: student, instructor (Codex H-02 --
+--     this exact case returned zero rows before the correction), and
+--     admin (should see everyone, per can_message_user()'s own rule).
 -- =========================================================================
 begin;
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"<student_a_id>","role":"authenticated"}';
 select id, context from public.get_messaging_contacts() order by context;
--- Expect: instructor_a's row present, no row for student_c
+-- Expect: instructor_a's row present, an Administrator row present, no
+-- row for student_c.
+rollback;
+
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"<instructor_a_id>","role":"authenticated"}';
+select id, context from public.get_messaging_contacts() order by context;
+-- Expect (H-02 regression check): student_a's row present (context
+-- "Student, <programme>"), NOT zero rows.
+rollback;
+
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"<admin_e_id>","role":"authenticated"}';
+select count(*) as admin_should_see_everyone_else
+from public.get_messaging_contacts();
+-- Expect: includes student_a, instructor_a, and student_c (every other
+-- profile), matching can_message_user()'s "admin may reach anyone" rule.
 rollback;

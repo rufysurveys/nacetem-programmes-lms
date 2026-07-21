@@ -1,5 +1,5 @@
 import { UserPlus, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert } from '../ui/Alert';
 import { LoadingState } from '../ui/LoadingState';
 import { getMessagingContacts, startConversation } from '../../services/messaging.service';
@@ -10,11 +10,16 @@ type NewConversationPickerProps = {
   onStarted: (conversationId: string) => void;
 };
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
+
 export function NewConversationPicker({ onClose, onStarted }: NewConversationPickerProps) {
   const [contacts, setContacts] = useState<MessagingContact[]>([]);
   const [loading, setLoading] = useState(true);
   const [starting, setStarting] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -26,6 +31,41 @@ export function NewConversationPicker({ onClose, onStarted }: NewConversationPic
       mounted = false;
     };
   }, []);
+
+  useEffect(() => {
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    closeButtonRef.current?.focus();
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose();
+        return;
+      }
+
+      if (event.key !== 'Tab' || !dialogRef.current) return;
+
+      const focusable = Array.from(dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
+      if (focusable.length === 0) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      previouslyFocused?.focus();
+    };
+  }, [onClose]);
 
   async function handleSelect(contact: MessagingContact) {
     setStarting(contact.id);
@@ -41,10 +81,11 @@ export function NewConversationPicker({ onClose, onStarted }: NewConversationPic
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4" role="dialog" aria-modal="true" aria-label="Start a new conversation">
-      <div className="w-full max-w-md rounded-xl border border-slate-200/70 bg-white p-5 shadow-xl dark:border-white/10 dark:bg-[#161F30]">
+      <div ref={dialogRef} className="w-full max-w-md rounded-xl border border-slate-200/70 bg-white p-5 shadow-xl dark:border-white/10 dark:bg-[#161F30]">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold text-slate-950 dark:text-white">New message</h2>
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             aria-label="Close"

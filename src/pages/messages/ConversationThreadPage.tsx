@@ -13,6 +13,21 @@ import {
 } from '../../services/messaging.service';
 import type { Conversation, Message } from '../../types/messaging';
 
+// Merges a freshly-fetched page of messages into what's already loaded,
+// de-duplicating by id and re-sorting ascending. Used for the initial
+// load, the realtime refresh, and the post-send refresh -- all of which
+// only ever re-fetch the NEWEST page (page 0), so a plain merge (rather
+// than a replace) is what keeps any earlier "load older" history intact.
+function mergeMessages(existing: Message[], incoming: Message[]): Message[] {
+  const byId = new Map(existing.map((message) => [message.id, message]));
+  for (const message of incoming) {
+    byId.set(message.id, message);
+  }
+  return Array.from(byId.values()).sort(
+    (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
+  );
+}
+
 export function ConversationThreadPage() {
   const { conversationId } = useParams();
   const { profile } = useAuth();
@@ -22,7 +37,12 @@ export function ConversationThreadPage() {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  const [oldestPageLoaded, setOldestPageLoaded] = useState(0);
+  const [totalMessages, setTotalMessages] = useState(0);
+  const [pageSize, setPageSize] = useState(20);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const hasMoreOlder = (oldestPageLoaded + 1) * pageSize < totalMessages;
 
   const loadThread = useCallback(async () => {
     if (!conversationId) return;
@@ -32,6 +52,9 @@ export function ConversationThreadPage() {
     ]);
     setConversation(conversationResult);
     setMessages(messagesResult.items);
+    setOldestPageLoaded(0);
+    setTotalMessages(messagesResult.total);
+    setPageSize(messagesResult.pageSize);
     await markConversationRead(conversationId);
   }, [conversationId]);
 
@@ -59,7 +82,11 @@ export function ConversationThreadPage() {
     const cleanupSubscription = subscribeToMessages(() => {
       if (!active) return;
       getMessages(conversationId, 0)
-        .then((result) => active && setMessages(result.items))
+        .then((result) => {
+          if (!active) return;
+          setMessages((current) => mergeMessages(current, result.items));
+          setTotalMessages(result.total);
+        })
         .catch(() => {
           /* non-fatal: live refresh failed, next manual reload will catch up */
         });
@@ -71,9 +98,32 @@ export function ConversationThreadPage() {
     };
   }, [conversationId]);
 
+  // Keyed on the newest message's id (not messages.length) so that
+  // "load older" -- which only prepends earlier history and never changes
+  // which message is last -- does not yank the reader's scroll position
+  // away from what they just asked to see.
+  const lastMessageId = messages[messages.length - 1]?.id;
+
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages.length]);
+  }, [lastMessageId]);
+
+  async function handleLoadOlder() {
+    if (!conversationId || loadingOlder || !hasMoreOlder) return;
+    setLoadingOlder(true);
+    setError(null);
+    try {
+      const nextPage = oldestPageLoaded + 1;
+      const result = await getMessages(conversationId, nextPage);
+      setMessages((current) => mergeMessages(current, result.items));
+      setOldestPageLoaded(nextPage);
+      setTotalMessages(result.total);
+    } catch (loadError) {
+      setError(loadError instanceof Error ? loadError.message : 'Unable to load older messages.');
+    } finally {
+      setLoadingOlder(false);
+    }
+  }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -85,7 +135,8 @@ export function ConversationThreadPage() {
       await sendMessage(conversationId, body);
       setBody('');
       const result = await getMessages(conversationId, 0);
-      setMessages(result.items);
+      setMessages((current) => mergeMessages(current, result.items));
+      setTotalMessages(result.total);
     } catch (sendError) {
       setError(sendError instanceof Error ? sendError.message : 'Unable to send the message.');
     } finally {
@@ -116,6 +167,18 @@ export function ConversationThreadPage() {
         {error ? <Alert tone="error">{error}</Alert> : null}
 
         <div className="space-y-3 rounded-xl border border-slate-200/70 bg-white p-5 dark:border-white/[0.05] dark:bg-[#161F30]/80">
+          {hasMoreOlder ? (
+            <div className="flex justify-center pb-2">
+              <button
+                type="button"
+                onClick={handleLoadOlder}
+                disabled={loadingOlder}
+                className="rounded-full border border-slate-200/80 px-4 py-1.5 text-xs font-semibold text-slate-600 disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/10 dark:text-slate-300"
+              >
+                {loadingOlder ? 'Loading...' : 'Load older messages'}
+              </button>
+            </div>
+          ) : null}
           {messages.length === 0 ? (
             <p className="py-6 text-center text-sm text-slate-500 dark:text-slate-400">
               No messages yet. Say hello.

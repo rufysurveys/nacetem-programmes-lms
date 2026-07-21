@@ -26,6 +26,7 @@ type ConversationRow = {
     last_read_at: string | null;
     profile: { id: string; full_name: string | null } | null;
   }>;
+  messages: Array<{ body: string; created_at: string }>;
 };
 
 export async function getConversations(page = 0): Promise<Paginated<Conversation>> {
@@ -36,10 +37,12 @@ export async function getConversations(page = 0): Promise<Paginated<Conversation
   const { data, error, count } = await requireSupabase()
     .from('conversations')
     .select(
-      'id, created_at, last_message_at, participants:conversation_participants(user_id, last_read_at, profile:profiles(id, full_name))',
+      'id, created_at, last_message_at, participants:conversation_participants(user_id, last_read_at, profile:profiles(id, full_name)), messages(body, created_at)',
       { count: 'exact' },
     )
     .order('last_message_at', { ascending: false })
+    .order('created_at', { ascending: false, foreignTable: 'messages' })
+    .limit(1, { foreignTable: 'messages' })
     .range(from, to);
 
   if (error) throw error;
@@ -56,6 +59,7 @@ export async function getConversations(page = 0): Promise<Paginated<Conversation
       other_participant: other?.profile ?? null,
       last_read_at: lastReadAt,
       unread: !lastReadAt || new Date(row.last_message_at) > new Date(lastReadAt),
+      last_message_preview: row.messages?.[0]?.body ?? null,
     };
   });
 
@@ -91,6 +95,13 @@ export async function getConversation(conversationId: string): Promise<Conversat
   };
 }
 
+// H-01 fix: page 0 is always the NEWEST PAGE_SIZE messages (not the
+// oldest) -- ordering by created_at DESCENDING for the range, then
+// reversing back to ascending for display. Higher page numbers step
+// further into the past ("load older messages"). Previously this ordered
+// ascending from page 0, so once a thread passed PAGE_SIZE messages the
+// oldest slice was all that was ever fetched and new messages silently
+// stopped appearing.
 export async function getMessages(conversationId: string, page = 0): Promise<Paginated<Message>> {
   const from = page * PAGE_SIZE;
   const to = from + PAGE_SIZE - 1;
@@ -99,13 +110,15 @@ export async function getMessages(conversationId: string, page = 0): Promise<Pag
     .from('messages')
     .select('*, sender:profiles(id, full_name)', { count: 'exact' })
     .eq('conversation_id', conversationId)
-    .order('created_at', { ascending: true })
+    .order('created_at', { ascending: false })
     .range(from, to);
 
   if (error) throw error;
 
+  const items = ((data ?? []) as unknown as Message[]).slice().reverse();
+
   return {
-    items: (data ?? []) as unknown as Message[],
+    items,
     total: count ?? 0,
     page,
     pageSize: PAGE_SIZE,
