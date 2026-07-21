@@ -139,3 +139,22 @@ export type LmsAdminOverview = {
   activeEnrollments: number | null;
   certificatesIssued: number;
 };
+
+export type LmsCourseStudentQuizStatus = {
+  quiz_id: string;
+  title: string;
+  attempted: boolean;
+  best_score: number | null;
+  passed: boolean;
+};
+
+export type LmsCourseStudentProgress = {
+  student_id: string;
+  full_name: string | null;
+  email: string;
+  total_lessons: number;
+  completed_lessons: number;
+  quizzes: LmsCourseStudentQuizStatus[];
+  certificate_issued: boolean;
+  last_activity_at: string | null;
+};

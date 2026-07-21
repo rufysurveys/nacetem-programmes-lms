@@ -1,4 +1,4 @@
-import { MessageCircle } from 'lucide-react';
+import { BarChart3, MessageCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageShell } from '../../components/layout/PageShell';
@@ -68,13 +68,22 @@ export function InstructorCoursesPage() {
                     Unpublished course
                   </p>
                 ) : null}
-                <Link
-                  to={`/lms/courses/${course.id}/forum`}
-                  className="mt-5 inline-flex items-center gap-2 rounded bg-brand-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-600"
-                >
-                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                  Open forum
-                </Link>
+                <div className="mt-5 flex flex-wrap gap-3">
+                  <Link
+                    to={`/lms/courses/${course.id}/forum`}
+                    className="inline-flex items-center gap-2 rounded bg-brand-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-600"
+                  >
+                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                    Open forum
+                  </Link>
+                  <Link
+                    to={`/lms/courses/${course.id}/progress`}
+                    className="inline-flex items-center gap-2 rounded border border-brand-200 bg-white px-4 py-2 text-sm font-semibold text-brand-800 transition hover:bg-brand-50 dark:border-emerald-300/20 dark:bg-white/[0.04] dark:text-emerald-200 dark:hover:bg-emerald-400/10"
+                  >
+                    <BarChart3 className="h-4 w-4" aria-hidden="true" />
+                    View student progress
+                  </Link>
+                </div>
               </article>
             ))}
           </div>

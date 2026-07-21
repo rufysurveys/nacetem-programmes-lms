@@ -15,6 +15,7 @@ import { LoginPage } from '../pages/auth/LoginPage';
 import { RegisterPage } from '../pages/auth/RegisterPage';
 import { LmsDashboardPage } from '../pages/lms/LmsDashboardPage';
 import { LmsCourseDetailPage } from '../pages/lms/LmsCourseDetailPage';
+import { CourseProgressPage } from '../pages/lms/CourseProgressPage';
 import { LmsCertificatesPage } from '../pages/lms/LmsCertificatesPage';
 import { LmsForumPage } from '../pages/lms/LmsForumPage';
 import { LmsForumTopicPage } from '../pages/lms/LmsForumTopicPage';
@@ -226,6 +227,14 @@ export const router = createBrowserRouter([
         element: (
           <ProtectedRoute allowedRoles={['student', 'admin', 'instructor']}>
             <LmsForumPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'lms/courses/:courseId/progress',
+        element: (
+          <ProtectedRoute allowedRoles={['instructor', 'admin']}>
+            <CourseProgressPage />
           </ProtectedRoute>
         ),
       },

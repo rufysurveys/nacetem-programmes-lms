@@ -7,6 +7,7 @@ import type {
   LmsAdminOverview,
   LmsCourse,
   LmsCourseProgress,
+  LmsCourseStudentProgress,
   LmsCourseWithModules,
   LmsCertificate,
   LmsLesson,
@@ -597,4 +598,41 @@ export async function getAdminLmsOverview(role?: UserRole | null) {
     activeEnrollments: canReadAllEnrollments ? enrollmentsResult.count ?? 0 : null,
     certificatesIssued: certificatesIssued ?? 0,
   } as LmsAdminOverview;
+}
+
+export async function getCourseStudentProgress(courseId: string): Promise<LmsCourseStudentProgress[]> {
+  const { data, error } = await requireSupabase().rpc('get_course_student_progress', {
+    p_course_id: courseId,
+  });
+
+  if (error) {
+    throw error;
+  }
+
+  const rows = (data ?? []) as Array<
+    Omit<LmsCourseStudentProgress, 'total_lessons' | 'completed_lessons'> & {
+      total_lessons: number | string;
+      completed_lessons: number | string;
+    }
+  >;
+
+  return rows.map((row) => ({
+    ...row,
+    total_lessons: Number(row.total_lessons),
+    completed_lessons: Number(row.completed_lessons),
+  }));
+}
+
+export async function getLmsCourseSummary(courseId: string): Promise<Pick<LmsCourse, 'id' | 'title'> | null> {
+  const { data, error } = await requireSupabase()
+    .from('lms_courses')
+    .select('id,title')
+    .eq('id', courseId)
+    .maybeSingle();
+
+  if (error) {
+    throw error;
+  }
+
+  return data as Pick<LmsCourse, 'id' | 'title'> | null;
 }
