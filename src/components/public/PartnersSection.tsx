@@ -18,7 +18,13 @@ const partnerLogos = [
   },
   {
     name: 'ARCO Worldwide',
-    logoUrl: '/images/partners/arco-worldwide-cropped.png',
+    logoUrl: '/images/partners/arco-worldwide-carousel.png',
+    isWide: true,
+  },
+  {
+    name: 'Lagos State University of Science and Technology',
+    logoUrl: '/images/partners/lasutech.png',
+    isLarge: true,
   },
 ];
 
@@ -71,19 +77,33 @@ export function PartnersSection({ compact = false }: PartnersSectionProps) {
         </div>
 
         {!compact ? (
-          <div className="mt-8 overflow-hidden py-6">
-            <div className="partner-marquee flex w-max items-stretch gap-6">
-              {[...partnerLogos, ...partnerLogos].map((partner, index) => (
-                <article
-                  key={`${partner.name}-${index}`}
-                  className="group flex h-24 min-w-60 items-center justify-center rounded-xl border border-slate-100 bg-white p-6 shadow-sm transition-all duration-300 hover:scale-[1.02] dark:border-white/10 dark:bg-white/5 dark:shadow-none dark:backdrop-blur-sm"
+          <div className="partner-carousel mt-8 overflow-hidden py-8">
+            <div className="partner-marquee flex w-max items-center">
+              {[0, 1].map((groupIndex) => (
+                <div
+                  key={groupIndex}
+                  className="grid min-w-[100vw] grid-cols-4 place-items-center gap-8 px-6 sm:min-w-[48rem] sm:gap-16 sm:px-10 lg:min-w-[80rem] lg:gap-28 lg:px-16"
+                  aria-hidden={groupIndex === 1}
                 >
-                  <img
-                    src={partner.logoUrl}
-                    alt={`${partner.name} logo`}
-                    className="h-16 w-auto max-w-48 object-contain object-center opacity-70 grayscale transition-all duration-300 group-hover:opacity-100 group-hover:grayscale-0"
-                  />
-                </article>
+                  {partnerLogos.map((partner) => (
+                    <article
+                      key={`${partner.name}-${groupIndex}`}
+                      className="group flex h-24 w-24 items-center justify-center p-1 transition-transform duration-300 hover:-translate-y-1 sm:h-28 sm:w-32"
+                    >
+                      <img
+                        src={partner.logoUrl}
+                        alt={`${partner.name} logo`}
+                        className={`object-contain object-center drop-shadow-[0_2px_2px_rgba(15,23,42,0.08)] transition-transform duration-300 group-hover:scale-105 ${
+                          'isWide' in partner && partner.isWide
+                            ? 'h-[5.2rem] w-[8.45rem] sm:h-[6.5rem] sm:w-[10.15rem]'
+                            : 'isLarge' in partner && partner.isLarge
+                              ? 'h-[6.75rem] w-[8.45rem] sm:h-[8.45rem] sm:w-[10.15rem]'
+                              : 'h-[5.2rem] w-[6.5rem] sm:h-[6.5rem] sm:w-[7.8rem]'
+                        }`}
+                      />
+                    </article>
+                  ))}
+                </div>
               ))}
             </div>
           </div>

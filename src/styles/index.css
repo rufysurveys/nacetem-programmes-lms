@@ -132,9 +132,16 @@ html.dark :where(h1, h2, h3, h4, h5, h6) {
 }
 
 .partner-marquee {
-  animation: partner-marquee 24s linear infinite;
+  animation: partner-marquee 28s linear infinite;
+  will-change: transform;
 }
 
-.partner-marquee:hover {
+.partner-carousel:hover .partner-marquee {
   animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .partner-marquee {
+    animation: none;
+  }
 }
