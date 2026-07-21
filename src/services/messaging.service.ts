@@ -167,17 +167,25 @@ export async function getMessagingContacts(): Promise<MessagingContact[]> {
 
 export function subscribeToMessages(onChange: () => void): () => void {
   const client = requireSupabase();
-  const channel = client
-    .channel('messages-changes')
+  // Supabase reuses an existing channel when the topic matches. Give every
+  // consumer its own topic so all callbacks can be registered before subscribe().
+  const channel = client.channel(`messages-changes:${crypto.randomUUID()}`);
+
+  channel
     .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, () => onChange())
     .on(
       'postgres_changes',
       { event: '*', schema: 'public', table: 'conversation_participants' },
       () => onChange(),
-    )
-    .subscribe();
+    );
+
+  channel.subscribe();
+
+  let removed = false;
 
   return () => {
-    client.removeChannel(channel);
+    if (removed) return;
+    removed = true;
+    void client.removeChannel(channel);
   };
 }

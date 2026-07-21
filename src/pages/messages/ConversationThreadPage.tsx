@@ -47,20 +47,29 @@ export function ConversationThreadPage() {
       .catch((loadError) => mounted && setError(loadError instanceof Error ? loadError.message : 'Unable to load this conversation.'))
       .finally(() => mounted && setLoading(false));
 
-    const unsubscribe = subscribeToMessages(() => {
-      if (!mounted) return;
+    return () => {
+      mounted = false;
+    };
+  }, [conversationId, loadThread]);
+
+  useEffect(() => {
+    if (!conversationId) return;
+
+    let active = true;
+    const cleanupSubscription = subscribeToMessages(() => {
+      if (!active) return;
       getMessages(conversationId, 0)
-        .then((result) => mounted && setMessages(result.items))
+        .then((result) => active && setMessages(result.items))
         .catch(() => {
           /* non-fatal: live refresh failed, next manual reload will catch up */
         });
     });
 
     return () => {
-      mounted = false;
-      unsubscribe();
+      active = false;
+      cleanupSubscription();
     };
-  }, [conversationId, loadThread]);
+  }, [conversationId]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
