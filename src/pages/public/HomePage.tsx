@@ -4,6 +4,7 @@ import {
   BadgeCheck,
   BookMarked,
   BookOpenCheck,
+  CalendarDays,
   CreditCard,
   FileCheck2,
   GraduationCap,
@@ -86,6 +87,29 @@ const impactStats = [
   { value: '25+', label: 'Specialized Programmes' },
   { value: '150+', label: 'Institutions Supported' },
   { value: '100%', label: 'Verified Access' },
+];
+
+const upcomingUpdates = [
+  {
+    date: '15 Aug 2026',
+    category: 'Announcement',
+    title: 'Digital Academy Applications Now Open',
+    description:
+      'Applications are now being accepted for the next cohort of NACETEM Digital Academy programmes.',
+  },
+  {
+    date: '22 Aug 2026',
+    category: 'New Programme',
+    title: 'New AI & Innovation Courses Available',
+    description:
+      'Explore newly added courses focused on emerging technologies and innovation management.',
+  },
+  {
+    date: '05 Sep 2026',
+    category: 'Deadline',
+    title: 'Government Capacity Building Programme Begins',
+    description: 'The next training cycle for public sector participants begins in September.',
+  },
 ];
 
 const consoleOptions: Array<{
@@ -359,6 +383,55 @@ export function HomePage() {
         </div>
       </section>
 
+      <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-3xl">
+            <p className="text-sm font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">
+              Latest from NACETEM
+            </p>
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+              Upcoming News &amp; Updates
+            </h2>
+            <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">
+              Stay informed about programme announcements, application deadlines, new course
+              releases, and institutional updates from NACETEM.
+            </p>
+          </div>
+          <Link
+            to="/notifications"
+            className="inline-flex shrink-0 items-center gap-2 text-sm font-bold text-emerald-700 transition-colors hover:text-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:text-emerald-300 dark:hover:text-emerald-200 dark:focus:ring-offset-slate-900"
+          >
+            View All Updates
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+
+        <div className="mt-8 grid gap-5 md:grid-cols-3">
+          {upcomingUpdates.map((update) => (
+            <article
+              key={update.title}
+              className="rounded-2xl border border-white/50 bg-white/40 p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:bg-white/60 hover:shadow-lg dark:border-slate-700/50 dark:bg-slate-900/40 dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)] dark:hover:bg-slate-800/50 md:backdrop-blur-2xl"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <span className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-slate-400">
+                  <CalendarDays className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                  {update.date}
+                </span>
+                <span className="rounded-full bg-emerald-50 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-wide text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
+                  {update.category}
+                </span>
+              </div>
+              <h3 className="mt-5 text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
+                {update.title}
+              </h3>
+              <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                {update.description}
+              </p>
+            </article>
+          ))}
+        </div>
+      </section>
+
       <section className="border-y border-white/40 bg-white/20 backdrop-blur-lg dark:border-slate-700/40 dark:bg-slate-900/20">
         <div className="mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_0.9fr] lg:items-center lg:px-8">
           <div>
@@ -417,6 +490,33 @@ export function HomePage() {
               </p>
             </div>
           ))}
+        </div>
+      </section>
+
+      <section className="px-4 py-16 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-5xl overflow-hidden rounded-3xl border border-emerald-400/20 bg-[#0a3531] px-6 py-12 text-center shadow-[0_18px_55px_rgba(4,47,46,0.18)] sm:px-10 dark:border-emerald-300/15 dark:bg-[#082c29]">
+          <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            Ready to begin your journey with us?
+          </h2>
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-emerald-50/80 sm:text-lg">
+            Explore NACETEM programmes designed to build practical skills, support innovation, and
+            advance your professional growth.
+          </p>
+          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+            <Link
+              to="/programmes"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg transition hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-300 focus:ring-offset-2 focus:ring-offset-[#0a3531]"
+            >
+              Explore Programmes
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <Link
+              to="/register"
+              className="inline-flex items-center justify-center rounded-xl border border-white/30 bg-white/10 px-6 py-3 text-sm font-bold text-white transition hover:border-white/50 hover:bg-white/15 focus:outline-none focus:ring-2 focus:ring-white/70 focus:ring-offset-2 focus:ring-offset-[#0a3531]"
+            >
+              Create Account
+            </Link>
+          </div>
         </div>
       </section>
     </div>
