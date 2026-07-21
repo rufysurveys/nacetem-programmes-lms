@@ -165,10 +165,17 @@ export async function getMessagingContacts(): Promise<MessagingContact[]> {
   return (data ?? []) as MessagingContact[];
 }
 
+let messagesChannelCounter = 0;
+
 export function subscribeToMessages(onChange: () => void): () => void {
   const client = requireSupabase();
+  // Multiple independent subscribers (the Header's MessagesBell and a
+  // thread page) can be mounted at once. Supabase returns the SAME channel
+  // instance for a repeated channel name, and adding new .on() handlers to
+  // an already-subscribed channel throws -- so each caller needs its own
+  // uniquely-named channel, not one shared name.
   const channel = client
-    .channel('messages-changes')
+    .channel(`messages-changes-${++messagesChannelCounter}`)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, () => onChange())
     .on(
       'postgres_changes',
