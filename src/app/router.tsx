@@ -30,7 +30,7 @@ import { ProgrammeDetailsPage } from '../pages/public/ProgrammeDetailsPage';
 import { ProgrammesPage } from '../pages/public/ProgrammesPage';
 import { AuthRedirect } from '../routes/AuthRedirect';
 import { ProtectedRoute } from '../routes/ProtectedRoute';
-import { LMS_ROUTE_ROLES } from '../lib/auth/roles';
+import { LMS_ROUTE_ROLES, MESSAGING_ROUTE_ROLES } from '../lib/auth/roles';
 
 export const router = createBrowserRouter([
   {
@@ -176,7 +176,7 @@ export const router = createBrowserRouter([
       {
         path: 'messages',
         element: (
-          <ProtectedRoute allowedRoles={['applicant', 'student', 'instructor', 'admin']}>
+          <ProtectedRoute allowedRoles={MESSAGING_ROUTE_ROLES}>
             <MessagesPage />
           </ProtectedRoute>
         ),
@@ -184,7 +184,7 @@ export const router = createBrowserRouter([
       {
         path: 'messages/:conversationId',
         element: (
-          <ProtectedRoute allowedRoles={['applicant', 'student', 'instructor', 'admin']}>
+          <ProtectedRoute allowedRoles={MESSAGING_ROUTE_ROLES}>
             <ConversationThreadPage />
           </ProtectedRoute>
         ),

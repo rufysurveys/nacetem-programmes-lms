@@ -46,9 +46,18 @@ export const LMS_ROUTE_ROLES: UserRole[] = ['student', 'admin'];
 // Roles ProtectedRoute admits onto /messages and /messages/:conversationId
 // (see router.tsx). Header uses this same list to decide whether to show
 // MessagesBell, so nav visibility can never drift from what the route
-// guard actually allows (e.g. admissions_officer/finance_officer are
-// deliberately excluded from both).
-export const MESSAGING_ROUTE_ROLES: UserRole[] = ['applicant', 'student', 'instructor', 'admin'];
+// guard actually allows. Admissions and finance officers are included
+// because the database's approved anyone-to-admin rule lets admins start
+// conversations with them; excluding them here would create conversations
+// that one participant could not open in the application.
+export const MESSAGING_ROUTE_ROLES: UserRole[] = [
+  'applicant',
+  'student',
+  'instructor',
+  'admissions_officer',
+  'finance_officer',
+  'admin',
+];
 
 // The single rule for "does this role get complete LMS access with no
 // tuition-payment condition". Kept next to isAdminRole so nothing else in
