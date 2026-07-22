@@ -1,4 +1,4 @@
-import { Award, BookOpen, CreditCard, FileEdit, FileText, LayoutDashboard, Layers, Megaphone, Users } from 'lucide-react';
+import { Award, BarChart3, BookOpen, CreditCard, FileEdit, FileText, LayoutDashboard, Layers, Megaphone, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -182,6 +182,14 @@ export function AdminDashboardPage() {
       iconClass: 'text-emerald-700 dark:text-emerald-200',
       actions: [{ label: 'View Payments', to: '/admin/finance' }],
       visible: isFinanceRole(profile?.role),
+    },
+    {
+      title: 'Operational Reports',
+      description: 'Review role-scoped admissions, finance, enrolment, and LMS aggregates with controlled CSV export.',
+      icon: BarChart3,
+      iconClass: 'text-emerald-700 dark:text-emerald-200',
+      actions: [{ label: 'Open Reports', to: '/admin/reports' }],
+      visible: true,
     },
     {
       title: 'Announcements',

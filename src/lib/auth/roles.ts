@@ -59,6 +59,12 @@ export const MESSAGING_ROUTE_ROLES: UserRole[] = [
   'admin',
 ];
 
+export const REPORTS_ROUTE_ROLES: UserRole[] = [
+  'admissions_officer',
+  'finance_officer',
+  'admin',
+];
+
 // The single rule for "does this role get complete LMS access with no
 // tuition-payment condition". Kept next to isAdminRole so nothing else in
 // the app needs to redefine or hard-code this population.

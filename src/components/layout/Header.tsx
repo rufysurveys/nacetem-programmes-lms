@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
-import { canAccessRoute, isAdminSectionRole, LMS_ROUTE_ROLES, MESSAGING_ROUTE_ROLES } from '../../lib/auth/roles';
+import { canAccessRoute, isAdminSectionRole, LMS_ROUTE_ROLES, MESSAGING_ROUTE_ROLES, REPORTS_ROUTE_ROLES } from '../../lib/auth/roles';
 import { MessagesBell } from './MessagesBell';
 import { NotificationBell } from './NotificationBell';
 
@@ -24,11 +24,13 @@ export function Header() {
   const canSeeAdminSection = isAuthenticated && isAdminSectionRole(profile?.role);
   const canSeeLmsSection = isAuthenticated && canAccessRoute(profile?.role, LMS_ROUTE_ROLES);
   const canSeeMessaging = isAuthenticated && canAccessRoute(profile?.role, MESSAGING_ROUTE_ROLES);
+  const canSeeReports = isAuthenticated && canAccessRoute(profile?.role, REPORTS_ROUTE_ROLES);
   const visibleNavItems = [
     ...navItems,
     ...(!isAuthenticated ? [{ label: 'Apply', href: '/apply/pgd-technology-management' }] : []),
     ...(canSeeLmsSection ? [{ label: 'LMS', href: '/lms' }] : []),
     ...(canSeeAdminSection ? [{ label: 'Admin', href: '/admin' }] : []),
+    ...(canSeeReports ? [{ label: 'Reports', href: '/admin/reports' }] : []),
   ];
 
   return (

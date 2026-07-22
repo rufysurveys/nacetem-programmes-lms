@@ -6,6 +6,7 @@ import { AdmissionsReviewPage } from '../pages/admin/AdmissionsReviewPage';
 import { CertificatesAdminPage } from '../pages/admin/CertificatesAdminPage';
 import { FinancePaymentsPage } from '../pages/admin/FinancePaymentsPage';
 import { LmsAdminPage } from '../pages/admin/LmsAdminPage';
+import { ReportsPage } from '../pages/admin/ReportsPage';
 import { ProgrammesAdminPage } from '../pages/admin/ProgrammesAdminPage';
 import { ProfilePage } from '../pages/account/ProfilePage';
 import { ApplicantDashboardPage } from '../pages/applicant/ApplicantDashboardPage';
@@ -31,7 +32,7 @@ import { ProgrammeDetailsPage } from '../pages/public/ProgrammeDetailsPage';
 import { ProgrammesPage } from '../pages/public/ProgrammesPage';
 import { AuthRedirect } from '../routes/AuthRedirect';
 import { ProtectedRoute } from '../routes/ProtectedRoute';
-import { LMS_ROUTE_ROLES, MESSAGING_ROUTE_ROLES } from '../lib/auth/roles';
+import { LMS_ROUTE_ROLES, MESSAGING_ROUTE_ROLES, REPORTS_ROUTE_ROLES } from '../lib/auth/roles';
 
 export const router = createBrowserRouter([
   {
@@ -227,6 +228,14 @@ export const router = createBrowserRouter([
         element: (
           <ProtectedRoute allowedRoles={['student', 'admin', 'instructor']}>
             <LmsForumPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'admin/reports',
+        element: (
+          <ProtectedRoute allowedRoles={REPORTS_ROUTE_ROLES}>
+            <ReportsPage />
           </ProtectedRoute>
         ),
       },
