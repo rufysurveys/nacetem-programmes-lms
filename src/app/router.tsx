@@ -27,6 +27,7 @@ import { MessagesPage } from '../pages/messages/MessagesPage';
 import { NotificationsPage } from '../pages/notifications/NotificationsPage';
 import { ApplyPage } from '../pages/public/ApplyPage';
 import { CertificateVerificationPage } from '../pages/public/CertificateVerificationPage';
+import { FacilitatorsPage } from '../pages/public/FacilitatorsPage';
 import { HomePage } from '../pages/public/HomePage';
 import { ProgrammeDetailsPage } from '../pages/public/ProgrammeDetailsPage';
 import { ProgrammesPage } from '../pages/public/ProgrammesPage';
@@ -42,6 +43,10 @@ export const router = createBrowserRouter([
       {
         index: true,
         element: <HomePage />,
+      },
+      {
+        path: 'facilitators',
+        element: <FacilitatorsPage />,
       },
       {
         path: 'programmes',

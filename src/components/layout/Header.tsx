@@ -15,6 +15,7 @@ import { NotificationBell } from './NotificationBell';
 const navItems = [
   { label: 'Home', href: '/' },
   { label: 'Programmes', href: '/programmes' },
+  { label: 'Meet Our Facilitators', href: '/facilitators' },
 ];
 
 export function Header() {

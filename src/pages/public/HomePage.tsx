@@ -200,6 +200,12 @@ export function HomePage() {
                 Explore Programmes
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
+              <Link
+                to="/facilitators"
+                className="inline-flex items-center gap-2 rounded-xl border border-emerald-600 bg-white px-6 py-3 text-sm font-bold text-emerald-700 transition-all duration-200 hover:-translate-y-1 hover:bg-emerald-50 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 active:scale-95 dark:border-emerald-300/70 dark:bg-white/10 dark:text-emerald-100 dark:hover:bg-white/15 dark:hover:text-white dark:focus:ring-offset-slate-900"
+              >
+                Meet our facilitators
+              </Link>
               {!isAuthenticated ? (
                 <Link
                   to="/login"
