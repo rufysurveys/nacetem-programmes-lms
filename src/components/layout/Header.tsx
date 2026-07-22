@@ -6,7 +6,7 @@ import {
   ShieldCheck,
   UserCircle,
 } from 'lucide-react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { canAccessRoute, isAdminSectionRole, LMS_ROUTE_ROLES, MESSAGING_ROUTE_ROLES, REPORTS_ROUTE_ROLES } from '../../lib/auth/roles';
 import { MessagesBell } from './MessagesBell';
@@ -19,6 +19,7 @@ const navItems = [
 
 export function Header() {
   const { isAuthenticated, profile } = useAuth();
+  const location = useLocation();
   const navigate = useNavigate();
   const accountLabel = profile?.full_name || profile?.email || profile?.role || 'Account';
   const canSeeAdminSection = isAuthenticated && isAdminSectionRole(profile?.role);
@@ -54,14 +55,19 @@ export function Header() {
               <NavLink
                 key={item.href}
                 to={item.href}
-                className={({ isActive }) =>
-                  [
+                end={item.href === '/admin'}
+                className={({ isActive }) => {
+                  const itemIsActive = item.href === '/admin'
+                    ? location.pathname === '/admin'
+                    : isActive;
+
+                  return [
                     'rounded-full px-4 py-2 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2 focus:ring-offset-white active:scale-95 dark:focus:ring-emerald-300 dark:focus:ring-offset-[#0B0F19]',
-                    isActive
+                    itemIsActive
                       ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80 shadow-sm dark:bg-[#10B981]/10 dark:text-[#10B981] dark:ring-[#10B981]/30 dark:shadow-[0_0_24px_rgba(16,185,129,0.16)]'
                       : 'text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 dark:text-gray-200 dark:hover:bg-[#10B981]/10 dark:hover:text-[#10B981]',
-                  ].join(' ')
-                }
+                  ].join(' ');
+                }}
               >
                 {item.label}
               </NavLink>
