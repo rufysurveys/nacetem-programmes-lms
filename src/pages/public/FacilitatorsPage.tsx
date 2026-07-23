@@ -1,5 +1,6 @@
 import {
   Award,
+  BookOpenCheck,
   BriefcaseBusiness,
   ExternalLink,
   FlaskConical,
@@ -50,6 +51,15 @@ const marufExpertise = [
   'Technological change',
   'Environmental sustainability',
   'Technology management education',
+];
+
+const rachaelExpertise = [
+  'Science, technology and innovation policy',
+  'Sustainable development practice',
+  'Biochemistry and molecular biology',
+  'Policy-oriented research',
+  'Technology management',
+  'Research project coordination',
 ];
 
 export function FacilitatorsPage() {
@@ -282,6 +292,113 @@ export function FacilitatorsPage() {
               </span>
               <div className="mt-5">
                 <p className="text-lg font-extrabold text-white">Meet Dr. Maruf Sanni</p>
+                <p className="mt-1 text-sm text-slate-300">Facilitator video coming soon</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section className="relative isolate overflow-hidden">
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_15%_20%,rgba(139,92,246,0.1),transparent_30%),radial-gradient(circle_at_85%_75%,rgba(16,185,129,0.12),transparent_34%)]" />
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+          <div className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+            <div className="order-2 lg:order-1">
+              <span className="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-violet-50 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-violet-800 dark:border-violet-400/20 dark:bg-violet-400/10 dark:text-violet-200">
+                <BookOpenCheck className="h-4 w-4" aria-hidden="true" />
+                Policy research &amp; sustainable development
+              </span>
+              <h2 className="mt-5 text-4xl font-extrabold tracking-[-0.03em] text-slate-950 dark:text-white sm:text-5xl">
+                Dr. Rachael Aderonke Ayo-Lawal
+              </h2>
+              <p className="mt-3 text-lg font-bold text-emerald-700 dark:text-emerald-300">
+                Deputy Director of Research, NACETEM
+              </p>
+              <p className="mt-5 max-w-3xl text-base leading-8 text-slate-700 dark:text-slate-200">
+                A seasoned policy researcher whose work bridges biochemistry, sustainable
+                development, and science, technology and innovation policy. Since joining NACETEM
+                in 2010, she has contributed to policy-oriented studies and coordinated research
+                projects of national and international relevance.
+              </p>
+
+              <div className="mt-7 grid gap-3 sm:grid-cols-3">
+                {[
+                  ['PhD', 'Biochemistry & molecular biology'],
+                  ['20', 'Peer-reviewed articles'],
+                  ['Since 2010', 'Serving at NACETEM'],
+                ].map(([value, label]) => (
+                  <div key={label} className="rounded-2xl border border-slate-200/80 bg-white/75 p-4 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/[0.06]">
+                    <p className="text-xl font-extrabold text-slate-950 dark:text-white">{value}</p>
+                    <p className="mt-1 text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">{label}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="order-1 relative mx-auto w-full max-w-md lg:order-2">
+              <div className="absolute -inset-4 -z-10 rounded-[2rem] bg-gradient-to-br from-violet-400/20 to-emerald-300/25 blur-2xl" />
+              <div className="overflow-hidden rounded-[2rem] border border-white/80 bg-white/70 p-2 shadow-[0_24px_70px_rgba(15,23,42,0.15)] dark:border-white/10 dark:bg-white/5">
+                <img
+                  src="/images/facilitators/rachael-ayo-lawal.jpeg"
+                  alt="Dr. Rachael Aderonke Ayo-Lawal"
+                  className="aspect-[4/5] w-full rounded-[1.55rem] object-cover object-center"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-12 grid gap-8 lg:grid-cols-2">
+            <article className="surface-card p-6 sm:p-8">
+              <div className="flex items-center gap-3">
+                <FlaskConical className="h-6 w-6 text-violet-700 dark:text-violet-300" aria-hidden="true" />
+                <h3 className="text-2xl font-extrabold">Areas of expertise</h3>
+              </div>
+              <div className="mt-6 flex flex-wrap gap-3">
+                {rachaelExpertise.map((item) => (
+                  <span key={item} className="rounded-full border border-violet-200 bg-violet-50 px-4 py-2 text-sm font-semibold text-violet-800 dark:border-violet-400/20 dark:bg-violet-500/10 dark:text-violet-200">
+                    {item}
+                  </span>
+                ))}
+              </div>
+              <div className="mt-7 rounded-2xl border border-violet-200/70 bg-violet-50/70 p-5 dark:border-violet-400/15 dark:bg-violet-500/[0.08]">
+                <p className="text-xs font-bold uppercase tracking-wide text-violet-700 dark:text-violet-300">Research contribution</p>
+                <p className="mt-2 text-sm leading-6 text-slate-700 dark:text-slate-300">
+                  Contributor to and coordinator of policy research projects supported by the
+                  Federal Government of Nigeria and international partners, including the African
+                  Centre for Technology Studies.
+                </p>
+              </div>
+            </article>
+
+            <article className="surface-card p-6 sm:p-8">
+              <div className="flex items-center gap-3">
+                <GraduationCap className="h-6 w-6 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
+                <h3 className="text-2xl font-extrabold">Education</h3>
+              </div>
+              <ul className="mt-6 space-y-5">
+                {[
+                  'PhD in Biochemistry and Molecular Biology — Obafemi Awolowo University, Ile-Ife',
+                  'Master’s degree in Sustainable Development Practice',
+                  'Postgraduate Diploma in Technology Management — NACETEM',
+                  'MSc in Biochemistry',
+                  'BSc in Biochemistry',
+                ].map((item) => (
+                  <li key={item} className="flex gap-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600 dark:bg-emerald-400" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          </div>
+
+          <article className="mt-8 overflow-hidden rounded-2xl border border-slate-200/70 bg-slate-950 shadow-[0_20px_60px_rgba(15,23,42,0.16)] dark:border-white/10">
+            <div className="relative grid min-h-64 place-items-center bg-[radial-gradient(circle_at_center,rgba(139,92,246,0.2),transparent_42%),linear-gradient(135deg,#0f172a,#12352f)] px-8 py-12 text-center">
+              <span className="grid h-16 w-16 place-items-center rounded-full border border-white/20 bg-white/10 text-white shadow-xl backdrop-blur">
+                <Play className="ml-1 h-7 w-7" aria-hidden="true" />
+              </span>
+              <div className="mt-5">
+                <p className="text-lg font-extrabold text-white">Meet Dr. Rachael Ayo-Lawal</p>
                 <p className="mt-1 text-sm text-slate-300">Facilitator video coming soon</p>
               </div>
             </div>
