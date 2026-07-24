@@ -10,6 +10,7 @@ import {
   Lightbulb,
   Play,
 } from 'lucide-react';
+import kazeemAbubakarPhoto from '../../assets/facilitators/kazeem-abubakar.jpg';
 
 const expertise = [
   'Nanoparticle development and functionalization',
@@ -70,6 +71,15 @@ const calebExpertise = [
   'Business development',
   'Science-to-business linkages',
   'Technology management',
+];
+
+const kazeemExpertise = [
+  'Materials engineering and characterization',
+  'Mechanical engineering',
+  'Science, technology and innovation policy',
+  'Recycling and circular waste management',
+  'Technology and innovation management',
+  'Research methodology',
 ];
 
 export function FacilitatorsPage() {
@@ -522,6 +532,113 @@ export function FacilitatorsPage() {
               </span>
               <div className="mt-5">
                 <p className="text-lg font-extrabold text-white">Meet Dr. Caleb Adelowo</p>
+                <p className="mt-1 text-sm text-slate-300">Facilitator video coming soon</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section className="relative isolate overflow-hidden border-t border-slate-200/70 dark:border-white/10">
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_15%_25%,rgba(14,165,233,0.12),transparent_32%),radial-gradient(circle_at_85%_75%,rgba(16,185,129,0.12),transparent_34%)]" />
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+          <div className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+            <div className="order-2 lg:order-1">
+              <span className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-sky-800 dark:border-sky-400/20 dark:bg-sky-400/10 dark:text-sky-200">
+                <FlaskConical className="h-4 w-4" aria-hidden="true" />
+                Materials engineering &amp; STI policy
+              </span>
+              <h2 className="mt-5 text-4xl font-extrabold tracking-[-0.03em] text-slate-950 dark:text-white sm:text-5xl">
+                Dr. Abubakar Kazeem
+              </h2>
+              <p className="mt-3 text-lg font-bold text-emerald-700 dark:text-emerald-300">
+                Assistant Director (Research) &amp; Head, Science Policy and Innovation Studies, NACETEM
+              </p>
+              <p className="mt-5 max-w-3xl text-base leading-8 text-slate-700 dark:text-slate-200">
+                A mechanical and materials engineer whose work connects materials characterization,
+                recycling, technology management, and science and innovation policy. He also serves
+                as an adjunct lecturer in Mechanical Engineering at the University of Abuja and
+                supports the development of researchers and technology-management professionals.
+              </p>
+
+              <div className="mt-7 grid gap-3 sm:grid-cols-3">
+                {[
+                  ['20 years', 'Combined experience'],
+                  ['40+', 'Research publications'],
+                  ['10+', 'Postgraduate students supervised'],
+                ].map(([value, label]) => (
+                  <div key={label} className="rounded-2xl border border-slate-200/80 bg-white/75 p-4 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/[0.06]">
+                    <p className="text-xl font-extrabold text-slate-950 dark:text-white">{value}</p>
+                    <p className="mt-1 text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">{label}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="order-1 relative mx-auto w-full max-w-md lg:order-2">
+              <div className="absolute -inset-4 -z-10 rounded-[2rem] bg-gradient-to-br from-sky-400/20 to-emerald-300/25 blur-2xl" />
+              <div className="overflow-hidden rounded-[2rem] border border-white/80 bg-white/70 p-2 shadow-[0_24px_70px_rgba(15,23,42,0.15)] dark:border-white/10 dark:bg-white/5">
+                <img
+                  src={kazeemAbubakarPhoto}
+                  alt="Dr. Abubakar Kazeem"
+                  className="aspect-[4/5] w-full rounded-[1.55rem] object-cover object-center"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-12 grid gap-8 lg:grid-cols-2">
+            <article className="surface-card p-6 sm:p-8">
+              <div className="flex items-center gap-3">
+                <FlaskConical className="h-6 w-6 text-sky-700 dark:text-sky-300" aria-hidden="true" />
+                <h3 className="text-2xl font-extrabold">Areas of expertise</h3>
+              </div>
+              <div className="mt-6 flex flex-wrap gap-3">
+                {kazeemExpertise.map((item) => (
+                  <span key={item} className="rounded-full border border-sky-200 bg-sky-50 px-4 py-2 text-sm font-semibold text-sky-800 dark:border-sky-400/20 dark:bg-sky-500/10 dark:text-sky-200">
+                    {item}
+                  </span>
+                ))}
+              </div>
+              <div className="mt-7 rounded-2xl border border-sky-200/70 bg-sky-50/70 p-5 dark:border-sky-400/15 dark:bg-sky-500/[0.08]">
+                <p className="text-xs font-bold uppercase tracking-wide text-sky-700 dark:text-sky-300">Research innovation</p>
+                <p className="mt-2 text-sm leading-6 text-slate-700 dark:text-slate-300">
+                  Initiated research that converts recycled beverage cans into new 7xxx aluminium
+                  alloys for automotive applications, linking advanced materials research with
+                  circular-economy solutions.
+                </p>
+              </div>
+            </article>
+
+            <article className="surface-card p-6 sm:p-8">
+              <div className="flex items-center gap-3">
+                <GraduationCap className="h-6 w-6 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
+                <h3 className="text-2xl font-extrabold">Education &amp; teaching</h3>
+              </div>
+              <ul className="mt-6 space-y-5">
+                {[
+                  'PhD in Mechanical Engineering — Universiti Tun Hussein Onn Malaysia',
+                  'MEng in Mechanical Engineering — University of Agriculture, Makurdi',
+                  'Postgraduate Diploma in Technology Management — NACETEM',
+                  'BEng in Mechanical Engineering — University of Maiduguri',
+                  'Lecturer in engineering management, mechanics, economics, research methodology, and technology management',
+                ].map((item) => (
+                  <li key={item} className="flex gap-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600 dark:bg-emerald-400" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          </div>
+
+          <article className="mt-8 overflow-hidden rounded-2xl border border-slate-200/70 bg-slate-950 shadow-[0_20px_60px_rgba(15,23,42,0.16)] dark:border-white/10">
+            <div className="relative grid min-h-64 place-items-center bg-[radial-gradient(circle_at_center,rgba(14,165,233,0.2),transparent_42%),linear-gradient(135deg,#0f172a,#0b3b36)] px-8 py-12 text-center">
+              <span className="grid h-16 w-16 place-items-center rounded-full border border-white/20 bg-white/10 text-white shadow-xl backdrop-blur">
+                <Play className="ml-1 h-7 w-7" aria-hidden="true" />
+              </span>
+              <div className="mt-5">
+                <p className="text-lg font-extrabold text-white">Meet Dr. Abubakar Kazeem</p>
                 <p className="mt-1 text-sm text-slate-300">Facilitator video coming soon</p>
               </div>
             </div>
