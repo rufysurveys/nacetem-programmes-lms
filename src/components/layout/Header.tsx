@@ -15,6 +15,7 @@ import { NotificationBell } from './NotificationBell';
 const navItems = [
   { label: 'Home', href: '/' },
   { label: 'Programmes', href: '/programmes' },
+  { label: 'Why Study with NACETEM?', href: '/why-nacetem' },
   { label: 'Meet Our Facilitators', href: '/facilitators' },
 ];
 

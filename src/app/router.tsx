@@ -31,6 +31,7 @@ import { FacilitatorsPage } from '../pages/public/FacilitatorsPage';
 import { HomePage } from '../pages/public/HomePage';
 import { ProgrammeDetailsPage } from '../pages/public/ProgrammeDetailsPage';
 import { ProgrammesPage } from '../pages/public/ProgrammesPage';
+import { WhyNacetemPage } from '../pages/public/WhyNacetemPage';
 import { AuthRedirect } from '../routes/AuthRedirect';
 import { ProtectedRoute } from '../routes/ProtectedRoute';
 import { LMS_ROUTE_ROLES, MESSAGING_ROUTE_ROLES, REPORTS_ROUTE_ROLES } from '../lib/auth/roles';
@@ -47,6 +48,10 @@ export const router = createBrowserRouter([
       {
         path: 'facilitators',
         element: <FacilitatorsPage />,
+      },
+      {
+        path: 'why-nacetem',
+        element: <WhyNacetemPage />,
       },
       {
         path: 'programmes',
